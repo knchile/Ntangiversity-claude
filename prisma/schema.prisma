@@ -1,0 +1,375 @@
+// Ntangiversity data model.
+// SQLite stands in for Hostinger Horizons' built-in database — same relational
+// shape, so the "why the schema survives migration" argument in the blueprint
+// (Section 10) holds: swapping the datasource block is the only change needed
+// to run this against Postgres later.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// role: student | instructor | admin
+// status: active | suspended | pending_verification
+model User {
+  id                String   @id @default(uuid())
+  fullName          String
+  phone             String   @unique
+  email             String?  @unique
+  passwordHash      String
+  role              String   @default("student")
+  status            String   @default("pending_verification")
+  avatarUrl         String?
+  preferredLanguage String   @default("en")
+  cityRegion        String?
+  whatsappOptIn     Boolean  @default(true)
+  interests         String? // JSON string array
+  referralCode      String   @unique
+  referredBy        String? // another user's referralCode
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  coursesTaught         Course[]               @relation("InstructorCourses")
+  enrollments           Enrollment[]
+  payments              Payment[]
+  certificates          Certificate[]
+  quizResponses         QuizResponse[]
+  assignmentSubmissions AssignmentSubmission[]
+  courseReviews         CourseReview[]
+  notifications         NotificationLog[]
+  instructorApplication InstructorApplication?
+  subscription          Subscription?
+  referralRewardsEarned ReferralReward[]        @relation("Referrer")
+  lessonQuestions       LessonQuestion[]
+  lessonAnswers         LessonAnswer[]
+}
+
+// category: ai_skills | digital_skills | entrepreneurship | technology | income_generation
+// level: beginner | intermediate | advanced
+// status: draft | pending_review | published | archived
+model Course {
+  id                    String   @id @default(uuid())
+  instructorId          String
+  instructor            User     @relation("InstructorCourses", fields: [instructorId], references: [id])
+  title                 String
+  slug                  String   @unique
+  category              String
+  level                 String   @default("beginner")
+  description           String
+  shortPitch            String   @default("")
+  learningOutcomes      String   @default("[]") // JSON string array
+  requirements          String   @default("")
+  thumbnailUrl          String   @default("")
+  priceZmw              Float    @default(0)
+  priceUsd              Float?
+  isFree                Boolean  @default(false)
+  status                String   @default("draft")
+  dataSaverAvailable    Boolean  @default(false)
+  totalDurationMinutes  Int      @default(0)
+  isFeatured            Boolean  @default(false)
+  reviewFeedback        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  modules     Module[]
+  enrollments Enrollment[]
+  reviews     CourseReview[]
+  bundleCourses BundleCourse[]
+  subscriptionCourses SubscriptionCourse[]
+  certificates Certificate[]
+}
+
+model Module {
+  id         String   @id @default(uuid())
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title      String
+  orderIndex Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  lessons Lesson[]
+}
+
+// lessonType: video | text | quiz | assignment | live_session_link
+model Lesson {
+  id                   String  @id @default(uuid())
+  moduleId             String
+  module               Module  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title                String
+  lessonType           String
+  contentUrl           String?
+  contentBody          String?
+  lowBandwidthAudioUrl String?
+  videoDurationSeconds Int?
+  isPreviewable        Boolean @default(false)
+  orderIndex           Int     @default(0)
+
+  quizQuestions          QuizQuestion[]
+  quizResponses          QuizResponse[]
+  assignmentSubmissions  AssignmentSubmission[]
+  lessonProgress         LessonProgress[]
+  questions              LessonQuestion[]
+}
+
+// source: purchase | free | admin_grant | bundle
+// status: active | completed | refunded | expired
+model Enrollment {
+  id          String    @id @default(uuid())
+  studentId   String
+  student     User      @relation(fields: [studentId], references: [id])
+  courseId    String
+  course      Course    @relation(fields: [courseId], references: [id])
+  source      String    @default("purchase")
+  status      String    @default("active")
+  enrolledAt  DateTime  @default(now())
+  completedAt DateTime?
+
+  payments       Payment[]
+  lessonProgress LessonProgress[]
+  certificate    Certificate?
+
+  @@unique([studentId, courseId])
+}
+
+// currency: ZMW | USD
+// paymentMethod: mtn_momo | airtel_money | card | bank_transfer
+// status: pending | successful | failed | refunded
+model Payment {
+  id                 String    @id @default(uuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id])
+  enrollmentId       String?
+  enrollment         Enrollment? @relation(fields: [enrollmentId], references: [id])
+  amount             Float
+  currency           String    @default("ZMW")
+  paymentMethod      String
+  providerReference  String    @unique
+  status             String    @default("pending")
+  couponCode         String?
+  bundleId           String?
+  isSubscription     Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+}
+
+model Certificate {
+  id                String   @id @default(uuid())
+  studentId         String
+  student           User     @relation(fields: [studentId], references: [id])
+  courseId          String
+  course            Course   @relation(fields: [courseId], references: [id])
+  enrollmentId      String   @unique
+  enrollment        Enrollment @relation(fields: [enrollmentId], references: [id])
+  certificateNumber String   @unique
+  gradeOrScore      Float?
+  issuedAt          DateTime @default(now())
+}
+
+// status: not_started | in_progress | completed
+model LessonProgress {
+  id                   String    @id @default(uuid())
+  enrollmentId         String
+  enrollment           Enrollment @relation(fields: [enrollmentId], references: [id])
+  lessonId             String
+  lesson               Lesson    @relation(fields: [lessonId], references: [id])
+  status               String    @default("not_started")
+  lastPositionSeconds  Int       @default(0)
+  completedAt          DateTime?
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([enrollmentId, lessonId])
+}
+
+// questionType: multiple_choice | true_false
+model QuizQuestion {
+  id            String @id @default(uuid())
+  lessonId      String
+  lesson        Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questionText  String
+  questionType  String @default("multiple_choice")
+  options       String @default("[]") // JSON string array
+  correctAnswer String
+  orderIndex    Int    @default(0)
+}
+
+model QuizResponse {
+  id               String   @id @default(uuid())
+  lessonId         String
+  lesson           Lesson   @relation(fields: [lessonId], references: [id])
+  studentId        String
+  student          User     @relation(fields: [studentId], references: [id])
+  enrollmentId     String
+  selectedAnswers  String // JSON string map questionId -> answer
+  score            Float
+  passed           Boolean
+  submittedAt      DateTime @default(now())
+}
+
+// status: submitted | reviewed
+model AssignmentSubmission {
+  id           String   @id @default(uuid())
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id])
+  studentId    String
+  student      User     @relation(fields: [studentId], references: [id])
+  enrollmentId String
+  textResponse String?
+  fileUrl      String?
+  status       String   @default("submitted")
+  feedback     String?
+  submittedAt  DateTime @default(now())
+}
+
+model CourseReview {
+  id        String   @id @default(uuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id])
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id])
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+
+  @@unique([courseId, studentId])
+}
+
+// discountType: percentage | fixed
+model Coupon {
+  id            String    @id @default(uuid())
+  code          String    @unique
+  discountType  String    @default("percentage")
+  discountValue Float
+  expiresAt     DateTime?
+  usageLimit    Int?
+  timesUsed     Int       @default(0)
+  active        Boolean   @default(true)
+}
+
+// status: pending | paid
+model InstructorPayout {
+  id               String    @id @default(uuid())
+  instructorId     String
+  periodStart      DateTime
+  periodEnd        DateTime
+  grossAmount      Float
+  commissionAmount Float
+  netAmount        Float
+  status           String    @default("pending")
+  paidAt           DateTime?
+  createdAt        DateTime  @default(now())
+}
+
+// channel: whatsapp | sms | email | in_app
+// status: sent | failed | logged_only
+model NotificationLog {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  channel      String   @default("in_app")
+  templateName String
+  body         String
+  linkUrl      String?
+  status       String   @default("logged_only")
+  readAt       DateTime?
+  createdAt    DateTime @default(now())
+}
+
+model Bundle {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  description String
+  priceZmw    Float
+  createdAt   DateTime @default(now())
+
+  courses BundleCourse[]
+}
+
+model BundleCourse {
+  bundleId String
+  bundle   Bundle @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id])
+
+  @@id([bundleId, courseId])
+}
+
+// status: active | cancelled
+model Subscription {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id])
+  status            String   @default("active")
+  priceZmw           Float    @default(60)
+  currentPeriodEnd  DateTime
+  providerReference String?
+  createdAt         DateTime @default(now())
+}
+
+// A global flag list of which published courses are included in Ntangiversity Pro.
+model SubscriptionCourse {
+  id       String @id @default(uuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id])
+
+  @@unique([courseId])
+}
+
+// status: credited | expired
+model ReferralReward {
+  id           String   @id @default(uuid())
+  referrerId   String
+  referrer     User     @relation("Referrer", fields: [referrerId], references: [id])
+  referredUserPhone String
+  rewardType   String   @default("free_month_pro")
+  status       String   @default("credited")
+  createdAt    DateTime @default(now())
+}
+
+// status: pending | approved | rejected
+model InstructorApplication {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id])
+  areaOfExpertise String
+  bio            String
+  sampleLessonIdea String
+  status         String   @default("pending")
+  createdAt      DateTime @default(now())
+}
+
+// purpose: signup | login | reset
+model OtpCode {
+  id        String   @id @default(uuid())
+  phone     String
+  code      String
+  purpose   String   @default("signup")
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model LessonQuestion {
+  id        String   @id @default(uuid())
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id])
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  answers LessonAnswer[]
+}
+
+model LessonAnswer {
+  id         String        @id @default(uuid())
+  questionId String
+  question   LessonQuestion @relation(fields: [questionId], references: [id])
+  authorId   String
+  author     User          @relation(fields: [authorId], references: [id])
+  body       String
+  createdAt  DateTime      @default(now())
+}

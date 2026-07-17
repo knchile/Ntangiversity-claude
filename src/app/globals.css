@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #ecebdd;
+  --paper-raised: #f5f4ea;
+  --paper-sunk: #e2e0d0;
+  --ink: #16211c;
+  --ink-soft: #45524a;
+  --slate: #5b665f;
+  --line: rgba(22, 33, 28, 0.14);
+  --line-strong: rgba(22, 33, 28, 0.28);
+  --copper: #a85a22;
+  --copper-strong: #8b4718;
+  --copper-soft: #f1e1ce;
+  --pine: #2f5943;
+  --pine-soft: #deeae1;
+  --good: #2f7d53;
+  --warn: #96631a;
+  --crit: #a63b2e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121814;
+    --paper-raised: #19211b;
+    --paper-sunk: #0d120e;
+    --ink: #ece7d9;
+    --ink-soft: #b9c2ba;
+    --slate: #8a9690;
+    --line: rgba(236, 231, 217, 0.14);
+    --line-strong: rgba(236, 231, 217, 0.26);
+    --copper: #e08a45;
+    --copper-strong: #f0a868;
+    --copper-soft: #2b2117;
+    --pine: #6fbe95;
+    --pine-soft: #1b2621;
+    --good: #5fbe86;
+    --warn: #e0a63f;
+    --crit: #e2685b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.card-surface {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+}
+
+::selection {
+  background: var(--copper-soft);
+}

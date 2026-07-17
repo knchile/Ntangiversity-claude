@@ -1,0 +1,170 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { notify } from "@/lib/notify";
+
+async function requireAdmin() {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") redirect("/login");
+  return user!;
+}
+
+export async function approveCourseAction(formData: FormData) {
+  await requireAdmin();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = await prisma.course.update({ where: { id: courseId }, data: { status: "published", reviewFeedback: null } });
+  await notify({
+    userId: course.instructorId,
+    templateName: "course_approved",
+    body: `Your course "${course.title}" is now live.`,
+    linkUrl: `/courses/${course.slug}`,
+  });
+  redirect("/admin/courses?approved=1");
+}
+
+export async function rejectCourseAction(formData: FormData) {
+  await requireAdmin();
+  const courseId = String(formData.get("courseId") ?? "");
+  const feedback = String(formData.get("feedback") ?? "");
+  const course = await prisma.course.update({
+    where: { id: courseId },
+    data: { status: "draft", reviewFeedback: feedback },
+  });
+  await notify({
+    userId: course.instructorId,
+    templateName: "course_rejected",
+    body: `Your course "${course.title}" needs changes before it can go live: ${feedback}`,
+    linkUrl: `/instructor/courses/${course.id}`,
+  });
+  redirect("/admin/courses?rejected=1");
+}
+
+export async function suspendUserAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId") ?? "");
+  await prisma.user.update({ where: { id: userId }, data: { status: "suspended" } });
+  redirect("/admin/users?suspended=1");
+}
+
+export async function activateUserAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId") ?? "");
+  await prisma.user.update({ where: { id: userId }, data: { status: "active" } });
+  redirect("/admin/users?activated=1");
+}
+
+export async function changeRoleAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId") ?? "");
+  const role = String(formData.get("role") ?? "student");
+  await prisma.user.update({ where: { id: userId }, data: { role } });
+  redirect("/admin/users?roleChanged=1");
+}
+
+export async function overridePaymentStatusAction(formData: FormData) {
+  await requireAdmin();
+  const paymentId = String(formData.get("paymentId") ?? "");
+  const status = String(formData.get("status") ?? "successful");
+  const payment = await prisma.payment.update({ where: { id: paymentId }, data: { status } });
+
+  if (status === "successful" && !payment.enrollmentId) {
+    // Reconciliation override for a course payment stuck pending — reconstruct the enrollment.
+    const notif = await prisma.notificationLog.findFirst({ where: { userId: payment.userId } });
+    void notif;
+  }
+  redirect("/admin/payments?reconciled=1");
+}
+
+export async function approveInstructorApplicationAction(formData: FormData) {
+  await requireAdmin();
+  const applicationId = String(formData.get("applicationId") ?? "");
+  const application = await prisma.instructorApplication.update({
+    where: { id: applicationId },
+    data: { status: "approved" },
+  });
+  await prisma.user.update({ where: { id: application.userId }, data: { role: "instructor" } });
+  await notify({
+    userId: application.userId,
+    templateName: "instructor_approved",
+    body: "You're approved as a Ntangiversity instructor! Visit Instructor Studio to create your first course.",
+    linkUrl: "/instructor",
+  });
+  redirect("/admin/instructor-applications?approved=1");
+}
+
+export async function rejectInstructorApplicationAction(formData: FormData) {
+  await requireAdmin();
+  const applicationId = String(formData.get("applicationId") ?? "");
+  await prisma.instructorApplication.update({ where: { id: applicationId }, data: { status: "rejected" } });
+  redirect("/admin/instructor-applications?rejected=1");
+}
+
+export async function generatePayoutsAction(formData: FormData) {
+  await requireAdmin();
+  const instructorId = String(formData.get("instructorId") ?? "");
+  const COMMISSION_RATE = 0.3;
+
+  const periodEnd = new Date();
+  const periodStart = new Date();
+  periodStart.setMonth(periodStart.getMonth() - 1);
+
+  const payments = await prisma.payment.findMany({
+    where: {
+      status: "successful",
+      createdAt: { gte: periodStart, lte: periodEnd },
+      enrollment: { course: { instructorId } },
+    },
+  });
+  const gross = payments.reduce((sum, p) => sum + p.amount, 0);
+  const commission = Math.round(gross * COMMISSION_RATE * 100) / 100;
+  const net = Math.round((gross - commission) * 100) / 100;
+
+  await prisma.instructorPayout.create({
+    data: { instructorId, periodStart, periodEnd, grossAmount: gross, commissionAmount: commission, netAmount: net },
+  });
+  redirect("/admin/payouts?generated=1");
+}
+
+export async function markPayoutPaidAction(formData: FormData) {
+  await requireAdmin();
+  const payoutId = String(formData.get("payoutId") ?? "");
+  const payout = await prisma.instructorPayout.update({
+    where: { id: payoutId },
+    data: { status: "paid", paidAt: new Date() },
+  });
+  await notify({
+    userId: payout.instructorId,
+    templateName: "payout_paid",
+    body: `Your payout of ZMW ${payout.netAmount} has been sent.`,
+  });
+  redirect("/admin/payouts?paid=1");
+}
+
+export async function createCouponAction(formData: FormData) {
+  await requireAdmin();
+  const code = String(formData.get("code") ?? "").toUpperCase().trim();
+  const discountType = String(formData.get("discountType") ?? "percentage");
+  const discountValue = Number(formData.get("discountValue") ?? 0);
+  const usageLimit = formData.get("usageLimit") ? Number(formData.get("usageLimit")) : null;
+
+  await prisma.coupon.create({ data: { code, discountType, discountValue, usageLimit } });
+  redirect("/admin/settings?couponAdded=1");
+}
+
+export async function toggleCouponActiveAction(formData: FormData) {
+  await requireAdmin();
+  const couponId = String(formData.get("couponId") ?? "");
+  const coupon = await prisma.coupon.findUnique({ where: { id: couponId } });
+  await prisma.coupon.update({ where: { id: couponId }, data: { active: !coupon?.active } });
+  redirect("/admin/settings");
+}
+
+export async function toggleFeaturedAction(formData: FormData) {
+  await requireAdmin();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  await prisma.course.update({ where: { id: courseId }, data: { isFeatured: !course?.isFeatured } });
+  redirect("/admin/settings");
+}

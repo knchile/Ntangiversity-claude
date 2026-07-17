@@ -1,0 +1,110 @@
+import { prisma } from "@/lib/db";
+import { CourseCard } from "@/components/CourseCard";
+import { toCourseCards } from "@/lib/courses";
+import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/format";
+
+type SearchParams = {
+  q?: string;
+  category?: string;
+  level?: string;
+  price?: string; // "free" | "paid"
+  dataSaver?: string; // "1"
+};
+
+export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
+  const where: Record<string, unknown> = { status: "published" };
+  if (searchParams.q) where.title = { contains: searchParams.q };
+  if (searchParams.category) where.category = searchParams.category;
+  if (searchParams.level) where.level = searchParams.level;
+  if (searchParams.price === "free") where.isFree = true;
+  if (searchParams.price === "paid") where.isFree = false;
+  if (searchParams.dataSaver === "1") where.dataSaverAvailable = true;
+
+  const courses = await prisma.course.findMany({ where, orderBy: { createdAt: "desc" } });
+  const cards = await toCourseCards(courses);
+
+  const chip = (active: boolean) =>
+    `px-3 py-1.5 rounded-full text-sm border ${
+      active
+        ? "bg-[var(--copper)] text-white border-[var(--copper)]"
+        : "border-[var(--line-strong)] hover:bg-[var(--paper-sunk)]"
+    }`;
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <h1 className="font-display font-bold text-3xl mb-6">Course catalog</h1>
+
+      <form method="GET" className="mb-6">
+        <input
+          name="q"
+          defaultValue={searchParams.q}
+          placeholder="Search courses..."
+          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-4 py-2.5 mb-4"
+        />
+        {searchParams.category && <input type="hidden" name="category" value={searchParams.category} />}
+        {searchParams.level && <input type="hidden" name="level" value={searchParams.level} />}
+        {searchParams.price && <input type="hidden" name="price" value={searchParams.price} />}
+        {searchParams.dataSaver && <input type="hidden" name="dataSaver" value={searchParams.dataSaver} />}
+        <button className="sr-only">Search</button>
+      </form>
+
+      <div className="flex flex-wrap gap-2 mb-3">
+        <a href={buildUrl(searchParams, { category: undefined })} className={chip(!searchParams.category)}>
+          All categories
+        </a>
+        {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+          <a key={value} href={buildUrl(searchParams, { category: value })} className={chip(searchParams.category === value)}>
+            {label}
+          </a>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2 mb-3">
+        <a href={buildUrl(searchParams, { level: undefined })} className={chip(!searchParams.level)}>
+          Any level
+        </a>
+        {Object.entries(LEVEL_LABELS).map(([value, label]) => (
+          <a key={value} href={buildUrl(searchParams, { level: value })} className={chip(searchParams.level === value)}>
+            {label}
+          </a>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2 mb-8">
+        <a href={buildUrl(searchParams, { price: undefined })} className={chip(!searchParams.price)}>
+          Any price
+        </a>
+        <a href={buildUrl(searchParams, { price: "free" })} className={chip(searchParams.price === "free")}>
+          Free
+        </a>
+        <a href={buildUrl(searchParams, { price: "paid" })} className={chip(searchParams.price === "paid")}>
+          Paid
+        </a>
+        <a
+          href={buildUrl(searchParams, { dataSaver: searchParams.dataSaver === "1" ? undefined : "1" })}
+          className={chip(searchParams.dataSaver === "1")}
+        >
+          Data Saver available
+        </a>
+      </div>
+
+      {cards.length === 0 ? (
+        <p className="text-[var(--ink-soft)] py-12 text-center">No courses match yet — try clearing a filter.</p>
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {cards.map((c) => (
+            <CourseCard key={c.slug} course={c} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function buildUrl(current: SearchParams, patch: Partial<SearchParams>) {
+  const merged: SearchParams = { ...current, ...patch };
+  const params = new URLSearchParams();
+  Object.entries(merged).forEach(([k, v]) => {
+    if (v) params.set(k, v);
+  });
+  const qs = params.toString();
+  return qs ? `/courses?${qs}` : "/courses";
+}
