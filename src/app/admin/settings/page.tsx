@@ -1,14 +1,77 @@
 import { prisma } from "@/lib/db";
 import { formatZmw } from "@/lib/format";
-import { createCouponAction, toggleCouponActiveAction, toggleFeaturedAction } from "@/actions/admin";
+import {
+  createCouponAction,
+  toggleCouponActiveAction,
+  toggleFeaturedAction,
+  publishLaunchCoursesAction,
+} from "@/actions/admin";
+import { LAUNCH_COURSES } from "@/lib/launchContent";
 
-export default async function AdminSettingsPage() {
+export default async function AdminSettingsPage({
+  searchParams,
+}: {
+  searchParams: { published?: string; skipped?: string; newInstructor?: string; tempPassword?: string };
+}) {
   const coupons = await prisma.coupon.findMany({ orderBy: { id: "desc" } });
   const courses = await prisma.course.findMany({ where: { status: "published" }, orderBy: { title: "asc" } });
+  const launchSlugs = LAUNCH_COURSES.map((c) => c.slug);
+  const publishedLaunchCount = await prisma.course.count({ where: { slug: { in: launchSlugs } } });
+  const justRan = searchParams.published !== undefined || searchParams.skipped !== undefined;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-10">
       <h1 className="font-display font-bold text-3xl">Settings</h1>
+
+      <section>
+        <h2 className="font-display font-bold text-lg mb-4">Launch content</h2>
+        <p className="text-sm text-[var(--ink-soft)] mb-4 max-w-prose">
+          Publishes the first three real Ntangiversity courses (full curricula, no placeholders) to the live
+          catalog. Safe to click more than once — it skips anything already published.
+        </p>
+
+        {justRan && (
+          <div className="mb-4 border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm space-y-1">
+            <div>
+              {searchParams.published} course{searchParams.published === "1" ? "" : "s"} published
+              {Number(searchParams.skipped) > 0 ? `, ${searchParams.skipped} already existed` : ""}.
+            </div>
+            {searchParams.newInstructor && (
+              <div>
+                Created the <strong>Ntangiversity Team</strong> instructor account (team@ntangiversity.com).
+                Temporary password: <span className="font-mono">{searchParams.tempPassword}</span> — save this
+                somewhere safe, it won't be shown again. Log in once to change it, or reassign these courses to a
+                named instructor later from Instructor Studio.
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
+          <div className="text-sm mb-4">
+            <strong>{publishedLaunchCount} of {LAUNCH_COURSES.length}</strong> launch courses are currently live:
+            <ul className="mt-2 space-y-1">
+              {LAUNCH_COURSES.map((c) => {
+                const isLive = courses.some((live) => live.slug === c.slug);
+                return (
+                  <li key={c.slug} className="flex items-center gap-2">
+                    <span className={isLive ? "text-[var(--good)]" : "text-[var(--slate)]"}>
+                      {isLive ? "●" : "○"}
+                    </span>
+                    <span>{c.title}</span>
+                    <span className="text-[var(--slate)] font-mono text-xs">{formatZmw(c.priceZmw)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <form action={publishLaunchCoursesAction}>
+            <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5 text-sm">
+              {publishedLaunchCount === LAUNCH_COURSES.length ? "Re-check launch content" : "Publish launch courses"}
+            </button>
+          </form>
+        </div>
+      </section>
 
       <section>
         <h2 className="font-display font-bold text-lg mb-4">Coupons</h2>

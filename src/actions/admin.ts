@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { notify } from "@/lib/notify";
+import { publishLaunchContent } from "@/lib/launchContent";
 
 async function requireAdmin() {
   const user = await getCurrentUser();
@@ -167,4 +168,18 @@ export async function toggleFeaturedAction(formData: FormData) {
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   await prisma.course.update({ where: { id: courseId }, data: { isFeatured: !course?.isFeatured } });
   redirect("/admin/settings");
+}
+
+export async function publishLaunchCoursesAction() {
+  await requireAdmin();
+  const result = await publishLaunchContent(prisma);
+
+  const params = new URLSearchParams();
+  params.set("published", String(result.published.length));
+  params.set("skipped", String(result.skipped.length));
+  if (result.instructorTemporaryPassword) {
+    params.set("newInstructor", "1");
+    params.set("tempPassword", result.instructorTemporaryPassword);
+  }
+  redirect(`/admin/settings?${params.toString()}`);
 }
