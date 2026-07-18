@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#171009"/>
+<circle cx="560" cy="40" r="140" fill="#E07A1F" opacity="0.35"/>
+<circle cx="60" cy="340" r="120" fill="#0F7A4C" opacity="0.3"/>
+<text x="40" y="150" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">AI Fundamentals</text>
+<text x="40" y="188" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">for the Modern</text>
+<text x="40" y="226" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">Workplace</text>
+<text x="40" y="270" font-family="monospace" font-size="15" fill="#E07A1F">AI SKILLS · GET HIRED</text>
+</svg>

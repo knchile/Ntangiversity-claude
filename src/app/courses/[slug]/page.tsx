@@ -174,10 +174,10 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
         <section className="py-8 border-b border-[var(--line)]">
           <h2 className="font-display font-bold text-xl mb-4">FAQ</h2>
           <details className="border-b border-[var(--line)] py-3">
-            <summary className="cursor-pointer font-medium">Do I need a lot of data to watch the videos?</summary>
+            <summary className="cursor-pointer font-medium">Do I need a lot of data to complete this course?</summary>
             <p className="text-sm text-[var(--ink-soft)] mt-2">
-              No — every video lesson has a Data Saver toggle for audio-only playback, and text lessons can be
-              downloaded for offline reading.
+              No — lessons are text-based and lightweight to load, and can be downloaded for offline reading. Any
+              video lessons include a Data Saver toggle for audio-only playback.
             </p>
           </details>
           <details className="border-b border-[var(--line)] py-3">

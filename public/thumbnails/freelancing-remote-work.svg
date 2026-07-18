@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#171009"/>
+<circle cx="80" cy="300" r="140" fill="#E07A1F" opacity="0.3"/>
+<circle cx="580" cy="60" r="130" fill="#0F7A4C" opacity="0.35"/>
+<text x="40" y="150" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">Freelancing &amp;</text>
+<text x="40" y="188" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">Remote Work</text>
+<text x="40" y="230" font-family="monospace" font-size="15" fill="#E07A1F">INCOME GENERATION · CREATE INCOME</text>
+</svg>
