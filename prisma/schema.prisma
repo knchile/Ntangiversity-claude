@@ -19,7 +19,7 @@ model User {
   id                String   @id @default(uuid())
   fullName          String
   phone             String   @unique
-  email             String?  @unique
+  email             String   @unique // required — this is where OTP codes are actually delivered (see src/lib/email.ts)
   passwordHash      String
   role              String   @default("student")
   status            String   @default("pending_verification")

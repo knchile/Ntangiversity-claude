@@ -3,6 +3,13 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 
 const COOKIE_NAME = "ntv_session";
+
+if (!process.env.SESSION_SECRET && process.env.NODE_ENV === "production") {
+  throw new Error(
+    "SESSION_SECRET is not set. Refusing to start in production with no session secret — " +
+      "set it in your hosting provider's environment variables (see .env.example)."
+  );
+}
 const secret = new TextEncoder().encode(
   process.env.SESSION_SECRET ?? "dev-only-secret-change-in-production-please-please-please"
 );

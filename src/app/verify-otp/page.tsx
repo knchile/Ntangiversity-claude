@@ -1,24 +1,26 @@
 import { verifyOtpAction, resendOtpAction } from "@/actions/auth";
+import { prisma } from "@/lib/db";
 
-export default function VerifyOtpPage({
+export default async function VerifyOtpPage({
   searchParams,
 }: {
   searchParams: { phone?: string; purpose?: string; error?: string; devcode?: string; resent?: string };
 }) {
   const phone = searchParams.phone ?? "";
   const purpose = searchParams.purpose ?? "signup";
+  const user = phone ? await prisma.user.findUnique({ where: { phone } }) : null;
 
   return (
     <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
       <h1 className="font-display font-bold text-3xl mb-2">Enter your code</h1>
       <p className="text-[var(--ink-soft)] mb-2">
-        We sent a 6-digit code to <span className="font-mono">{phone}</span>.
+        We sent a 6-digit code to <span className="font-mono">{user?.email ?? "your email"}</span>.
       </p>
 
       {searchParams.devcode && (
         <div className="mb-6 border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
-          <strong>Dev mode:</strong> no WhatsApp/SMS gateway is connected yet, so here's the code Horizons-in-a-box
-          would have sent — <span className="font-mono text-base">{searchParams.devcode}</span>
+          <strong>Dev mode:</strong> no email provider is connected in this environment, so here's the code that
+          would have been emailed — <span className="font-mono text-base">{searchParams.devcode}</span>
         </div>
       )}
       {searchParams.resent && !searchParams.devcode && (

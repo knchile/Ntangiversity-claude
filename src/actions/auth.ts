@@ -3,8 +3,9 @@
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
-import { createSession, clearSession, randomOtp } from "@/lib/auth";
+import { createSession, clearSession } from "@/lib/auth";
 import { issueOtp, verifyOtp } from "@/lib/otp";
+import { sendOtpEmail, EmailSendError } from "@/lib/email";
 
 function randomReferralCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -13,20 +14,56 @@ function randomReferralCode() {
   return out;
 }
 
+/**
+ * Issues an OTP and gets it to the user. Real delivery happens over email
+ * via Brevo when BREVO_API_KEY is configured; otherwise falls back to
+ * showing the code on the verify screen so local development still works
+ * without a Brevo account. Throws a redirect either way — never returns.
+ */
+async function issueAndDeliverOtp(params: {
+  phone: string;
+  fullName: string;
+  email: string;
+  purpose: "signup" | "login" | "reset";
+  errorRedirectPath: string;
+  extraQuery?: string;
+}) {
+  const code = await issueOtp(params.phone, params.purpose);
+
+  let delivered: { sent: boolean };
+  try {
+    delivered = await sendOtpEmail({ to: params.email, toName: params.fullName, code, purpose: params.purpose });
+  } catch (err) {
+    const message = err instanceof EmailSendError ? err.message : "Could not send the verification email.";
+    redirect(`${params.errorRedirectPath}?error=${encodeURIComponent(message)}`);
+  }
+
+  const base = `/verify-otp?phone=${encodeURIComponent(params.phone)}&purpose=${params.purpose}${params.extraQuery ?? ""}`;
+  redirect(delivered!.sent ? base : `${base}&devcode=${code}`);
+}
+
 export async function signupAction(formData: FormData) {
   const fullName = String(formData.get("fullName") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim() || undefined;
+  const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const referredByCode = String(formData.get("ref") ?? "").trim() || undefined;
 
-  if (!fullName || !phone || password.length < 6) {
-    redirect(`/signup?error=${encodeURIComponent("Please fill in your name, phone, and a password of at least 6 characters.")}`);
+  if (!fullName || !phone || !email || password.length < 6) {
+    redirect(
+      `/signup?error=${encodeURIComponent(
+        "Please fill in your name, phone, email, and a password of at least 6 characters."
+      )}`
+    );
   }
 
-  const existing = await prisma.user.findUnique({ where: { phone } });
-  if (existing) {
+  const existingPhone = await prisma.user.findUnique({ where: { phone } });
+  if (existingPhone) {
     redirect(`/signup?error=${encodeURIComponent("That phone number is already registered — try logging in instead.")}`);
+  }
+  const existingEmail = await prisma.user.findUnique({ where: { email } });
+  if (existingEmail) {
+    redirect(`/signup?error=${encodeURIComponent("That email is already registered — try logging in instead.")}`);
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
@@ -42,15 +79,23 @@ export async function signupAction(formData: FormData) {
     },
   });
 
-  const code = await issueOtp(phone, "signup");
-  redirect(`/verify-otp?phone=${encodeURIComponent(phone)}&purpose=signup&devcode=${code}`);
+  await issueAndDeliverOtp({ phone, fullName, email, purpose: "signup", errorRedirectPath: "/signup" });
 }
 
 export async function resendOtpAction(formData: FormData) {
   const phone = String(formData.get("phone") ?? "");
-  const purpose = (String(formData.get("purpose") ?? "signup") as "signup" | "login" | "reset");
-  const code = await issueOtp(phone, purpose);
-  redirect(`/verify-otp?phone=${encodeURIComponent(phone)}&purpose=${purpose}&devcode=${code}&resent=1`);
+  const purpose = String(formData.get("purpose") ?? "signup") as "signup" | "login" | "reset";
+  const user = await prisma.user.findUnique({ where: { phone } });
+  if (!user) redirect("/signup");
+
+  await issueAndDeliverOtp({
+    phone,
+    fullName: user!.fullName,
+    email: user!.email,
+    purpose,
+    errorRedirectPath: "/verify-otp",
+    extraQuery: "&resent=1",
+  });
 }
 
 export async function verifyOtpAction(formData: FormData) {
@@ -100,8 +145,13 @@ export async function loginAction(formData: FormData) {
     redirect(`/login?error=${encodeURIComponent("No account found with that phone number.")}`);
   }
   if (user!.status === "pending_verification") {
-    const code = await issueOtp(phone, "signup");
-    redirect(`/verify-otp?phone=${encodeURIComponent(phone)}&purpose=signup&devcode=${code}`);
+    await issueAndDeliverOtp({
+      phone,
+      fullName: user!.fullName,
+      email: user!.email,
+      purpose: "signup",
+      errorRedirectPath: "/login",
+    });
   }
   if (user!.status === "suspended") {
     redirect(`/login?error=${encodeURIComponent("This account has been suspended. Contact support.")}`);
@@ -123,8 +173,13 @@ export async function forgotPasswordAction(formData: FormData) {
   if (!user) {
     redirect(`/forgot-password?error=${encodeURIComponent("No account found with that phone number.")}`);
   }
-  const code = await issueOtp(phone, "reset");
-  redirect(`/verify-otp?phone=${encodeURIComponent(phone)}&purpose=reset&devcode=${code}`);
+  await issueAndDeliverOtp({
+    phone,
+    fullName: user!.fullName,
+    email: user!.email,
+    purpose: "reset",
+    errorRedirectPath: "/forgot-password",
+  });
 }
 
 export async function resetPasswordAction(formData: FormData) {

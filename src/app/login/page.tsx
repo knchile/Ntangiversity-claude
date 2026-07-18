@@ -52,10 +52,6 @@ export default function LoginPage({ searchParams }: { searchParams: { error?: st
           Create a free account
         </Link>
       </p>
-
-      <div className="mt-10 border-t border-[var(--line)] pt-6 text-xs text-[var(--slate)] font-mono">
-        Demo logins (password123): +260971000001 (admin) · +260971000002 (instructor) · +260971000003 (student)
-      </div>
     </div>
   );
 }

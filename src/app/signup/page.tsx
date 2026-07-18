@@ -10,7 +10,7 @@ export default function SignupPage({
     <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
       <h1 className="font-display font-bold text-3xl mb-2">Start learning free</h1>
       <p className="text-[var(--ink-soft)] mb-8">
-        Your phone number is all you need — we'll send a one-time code to verify it.
+        Tell us your phone and email — we'll send a one-time code to your email to verify it.
       </p>
 
       {searchParams.error && (
@@ -41,12 +41,11 @@ export default function SignupPage({
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">
-            Email <span className="text-[var(--slate)] font-normal">(optional)</span>
-          </label>
+          <label className="block text-sm font-medium mb-1">Email</label>
           <input
             name="email"
             type="email"
+            required
             className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
             placeholder="you@example.com"
           />

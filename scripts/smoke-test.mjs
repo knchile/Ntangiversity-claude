@@ -48,6 +48,7 @@ async function run() {
   await page.goto(BASE + "/signup");
   await page.fill('input[name="fullName"]', "Test Learner");
   await page.fill('input[name="phone"]', phone);
+  await page.fill('input[name="email"]', `test-learner-${Date.now()}@example.com`);
   await page.fill('input[name="password"]', "password123");
   await page.click('button[type="submit"]');
   await page.waitForURL(/verify-otp/);
@@ -103,6 +104,7 @@ async function run() {
   const phone2 = "+26097" + Math.floor(1000000 + Math.random() * 8999999);
   await page.fill('input[name="fullName"]', "Checkout Tester");
   await page.fill('input[name="phone"]', phone2);
+  await page.fill('input[name="email"]', `checkout-tester-${Date.now()}@example.com`);
   await page.fill('input[name="password"]', "password123");
   await page.click('button[type="submit"]');
   await page.waitForURL(/verify-otp/);

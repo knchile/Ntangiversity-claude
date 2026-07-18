@@ -36,7 +36,15 @@ npm run db:reset       # runs migrations and loads realistic seed data
 npm run dev            # http://localhost:3000
 ```
 
-Seed logins (password `password123` for all):
+Signup requires a real email address — the verification code is sent there
+(see "Authentication" below). Without `BREVO_API_KEY` set, the app shows the
+code directly on the verify screen instead, so local development works
+without a Brevo account.
+
+Seed logins (password `password123` for all — **these are demo accounts.
+Never load `prisma/seed.ts` against a production database**; if you already
+have, change these passwords or delete these accounts immediately, since
+they're documented here in plain text):
 
 | Role       | Phone           | Name          |
 |------------|-----------------|---------------|
@@ -44,6 +52,30 @@ Seed logins (password `password123` for all):
 | Instructor | +260971000002   | Mwansa Banda   |
 | Instructor | +260971000004   | Natasha Phiri  |
 | Student    | +260971000003   | Chanda Zulu    |
+
+## Authentication
+
+Sign-up, login-reverification, and password reset all go through a 6-digit
+OTP. Delivery is real transactional email via
+[Brevo](https://app.brevo.com):
+
+- Set `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` (must be a sender verified in
+  your Brevo account) as environment variables, and codes are actually
+  emailed via `src/lib/email.ts`.
+- Leave `BREVO_API_KEY` unset, and the app falls back to displaying the code
+  directly on the verify screen — useful for local dev, unsafe for
+  production. The login page and every other screen never display demo
+  credentials or codes; only the verify screen does, and only in this
+  fallback mode.
+- Sessions are signed JWTs (`jose`, HS256) using `SESSION_SECRET`. The app
+  refuses to start in production (`NODE_ENV=production`) if that's unset,
+  rather than silently falling back to a known default.
+- Passwords are hashed with bcrypt; nothing is ever stored in plain text.
+
+Phone number remains the primary account identifier (used for the mobile
+money and WhatsApp-community flows), but email is now required at signup
+specifically because it's the verification channel that's actually wired
+up today.
 
 ## Deploying (e.g. to Vercel)
 
@@ -60,8 +92,11 @@ history in `prisma/migrations/` (not just `db push`) backing this.
    branch `claude/ntangiversity-mvp-architecture-p9d5tu` (Vercel auto-detects
    Next.js — no build config needed).
 3. **Set environment variables** on the Vercel project: `DATABASE_URL` (from
-   step 1) and `SESSION_SECRET` (any long random string, e.g. `openssl rand
-   -base64 32`).
+   step 1), `SESSION_SECRET` (any long random string, e.g. `openssl rand
+   -base64 32`), and `BREVO_API_KEY` + `BREVO_SENDER_EMAIL` (+ optionally
+   `BREVO_SENDER_NAME`) so real signup/login/reset codes actually get
+   emailed — without these, the app will throw rather than silently leave
+   users unable to verify (see "Authentication" below).
 4. Deploy. Vercel's build runs the migration for you — the database ends up
    schema-complete with no separate manual step. Every push to the branch
    redeploys automatically once the project is connected.
@@ -94,17 +129,23 @@ create on your behalf:
 - **Mobile money (MTN/Airtel).** Checkout creates a real `payments` row and
   walks through the real "waiting for approval" UI, but there's no live
   aggregator wired up, so approval is a "Simulate approval on phone" button
-  standing in for the provider's webhook. Swap that button for a real
-  webhook handler once you have a Flutterwave/DPO/aggregator account — the
-  finalize logic it calls (`simulateApprovalAction` in
-  `src/actions/checkout.ts`) is exactly what a real webhook would invoke.
-- **WhatsApp/SMS delivery.** Every notification trigger point (enrollment,
-  payment receipt, certificate issued, course approved, etc.) writes a real
-  row to `notifications_log` and is visible in the in-app notification
-  center (`/notifications`), but no message is actually sent over WhatsApp
-  or SMS yet. See `src/lib/notify.ts` and `src/lib/otp.ts` — both are built
-  so that connecting a real WhatsApp Business API or SMS gateway account is
-  a one-line change at the send call, not a redesign.
+  standing in for the provider's webhook. This is the biggest remaining gap
+  for a real platform: right now anyone can grant themselves a paid
+  enrollment for free by clicking that button. Swap it for a real webhook
+  handler once you have a Flutterwave/DPO/aggregator account — the finalize
+  logic it calls (`simulateApprovalAction` in `src/actions/checkout.ts`) is
+  exactly what a real webhook would invoke.
+- **Auth OTP delivery is real** (email via Brevo — see "Authentication"
+  above) once `BREVO_API_KEY` is configured; it's the one piece of "mocked"
+  functionality from the original build that's now actually wired up.
+- **Broader notifications (WhatsApp/SMS).** Non-auth notification triggers
+  (enrollment confirmed, payment receipt, certificate issued, course
+  approved, etc.) still only write to `notifications_log` and the in-app
+  center (`/notifications`) — no WhatsApp Business API or SMS gateway is
+  connected for these yet. See `src/lib/notify.ts`; the pattern used for
+  email OTP (throw in production if unconfigured, fall back only in dev)
+  is the template to follow when wiring up a real WhatsApp/SMS provider
+  here too.
 - **Video hosting.** Lesson videos render as a labeled placeholder frame
   rather than a real player, since there's no CDN video host connected yet
   (that's a Phase 2 item in the scalability plan, not an MVP blocker). The
@@ -142,10 +183,12 @@ scripts/smoke-test.mjs      End-to-end Playwright smoke test
 ## Next steps toward production
 
 1. Connect a real mobile money aggregator and replace the simulated
-   approval with a signed webhook handler.
-2. Connect the WhatsApp Business API (or an SMS gateway as fallback) and
-   swap the `logged_only` status in `notify()` for a real send.
+   approval with a signed webhook handler — this is the top priority; it's
+   the one place real money is still faked.
+2. Connect the WhatsApp Business API (or an SMS gateway) for the broader
+   notification triggers in `notify()`, following the same pattern already
+   used for email OTP delivery.
 3. Move video to a CDN-backed host (Bunny Stream, Cloudflare Stream, or
    similar) once course catalog size and viewership justify it.
-4. Deploy (see above) — the only remaining step is supplying your own
-   Postgres and Vercel credentials.
+4. Deploy (see above) — Postgres, Vercel, and Brevo are the accounts you
+   need; everything else is already committed and verified.
