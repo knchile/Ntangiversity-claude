@@ -4,79 +4,112 @@ import { CourseCard } from "@/components/CourseCard";
 import { toCourseCards } from "@/lib/courses";
 import { CATEGORY_LABELS } from "@/lib/format";
 
+const OUTCOMES = [
+  {
+    title: "Get Hired",
+    body: "Build the skills employers are actively looking for in the AI era.",
+  },
+  {
+    title: "Grow a Business",
+    body: "Apply practical AI and digital tools to run and scale what you're building.",
+  },
+  {
+    title: "Create Income",
+    body: "Turn new skills into freelance work, side income, or your next opportunity.",
+  },
+];
+
+const VALUE_PROPS = [
+  {
+    title: "Built for the AI Era",
+    body: "Practical, job-ready skills — not outdated theory.",
+  },
+  {
+    title: "Made for Africa",
+    body: "Mobile-first and priced for real life, launching in Zambia and expanding across Southern Africa.",
+  },
+  {
+    title: "Credentials That Count",
+    body: "Verifiable certificates that prove what you can actually do.",
+  },
+  {
+    title: "Learn, Then Earn",
+    body: "Every course is built around a real outcome — a job, a business, or new income.",
+  },
+];
+
+const HOW_IT_WORKS = [
+  ["Create Your Account", "Sign up free in under a minute."],
+  ["Enroll With Mobile Money", "Pay with MTN Mobile Money or Airtel Money — no card required."],
+  ["Learn and Get Certified", "Complete the curriculum and earn a certificate that verifies your skills."],
+];
+
 export default async function LandingPage() {
-  const [featured, studentCount, courseCount] = await Promise.all([
-    prisma.course.findMany({
-      where: { status: "published" },
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-      take: 6,
-    }),
-    prisma.user.count({ where: { role: "student" } }),
-    prisma.course.count({ where: { status: "published" } }),
-  ]);
+  const featured = await prisma.course.findMany({
+    where: { status: "published" },
+    orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+    take: 6,
+  });
   const featuredCards = await toCourseCards(featured);
 
   return (
     <div>
-      {/* Hero */}
-      <section className="border-b border-[var(--line)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid sm:grid-cols-2 gap-10 items-center">
-          <div>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl leading-tight text-balance">
-              Learn AI, digital skills, and how to earn from them — on your phone, in Kwacha.
-            </h1>
-            <p className="mt-4 text-lg text-[var(--ink-soft)] max-w-prose">
-              Bite-sized courses built for Zambia: mobile money checkout, WhatsApp community, and lessons that work
-              even when data is tight.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/signup"
-                className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-3"
-              >
-                Start Learning Free
-              </Link>
-              <Link
-                href="/courses"
-                className="border border-[var(--line-strong)] font-semibold rounded px-5 py-3 hover:bg-[var(--paper-sunk)]"
-              >
-                Browse courses
-              </Link>
-            </div>
+      {/* Hero — deliberately dark/premium regardless of system theme */}
+      <section className="relative overflow-hidden bg-[var(--deep)] text-[#F5EFE6]">
+        <div className="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[var(--copper)] opacity-30 blur-[90px]" />
+        <div className="pointer-events-none absolute top-1/2 -left-32 w-[360px] h-[360px] rounded-full bg-[var(--pine)] opacity-25 blur-[100px]" />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <div className="text-xs font-display font-semibold uppercase tracking-[0.18em] text-[var(--copper)] mb-5">
+            Africa's AI &amp; Digital Skills Platform
           </div>
-          <div className="mx-auto w-full max-w-[280px]">
-            <div className="rounded-[28px] border-4 border-[var(--ink)] bg-[var(--paper-raised)] p-3 shadow-lg">
-              <div className="rounded-2xl bg-[var(--paper-sunk)] p-4 space-y-3">
-                <div className="text-xs font-mono text-[var(--slate)]">Continue learning</div>
-                <div className="font-display font-bold text-sm">AI for Small Business</div>
-                <div className="h-2 rounded-full bg-[var(--line-strong)] overflow-hidden">
-                  <div className="h-full bg-[var(--pine)]" style={{ width: "40%" }} />
-                </div>
-                <div className="text-xs text-[var(--slate)] font-mono">40% complete</div>
-              </div>
-            </div>
+          <h1 className="font-display font-bold text-4xl sm:text-6xl leading-[1.05] text-balance max-w-3xl">
+            Where Africa's Next Innovators Are Built.
+          </h1>
+          <p className="mt-5 text-lg sm:text-xl text-[#D8CFC3] max-w-2xl">
+            Practical AI and digital skills that help you get hired, grow a business, or create new income —
+            designed for Africa, launching in Zambia.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/signup"
+              className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-[var(--deep)] font-display font-bold rounded px-6 py-3.5"
+            >
+              Start Learning Free
+            </Link>
+            <Link
+              href="/courses"
+              className="border border-white/25 font-display font-semibold rounded px-6 py-3.5 hover:bg-white/10"
+            >
+              Explore Courses
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Trust bar */}
+      {/* Outcomes strip */}
       <section className="border-b border-[var(--line)] bg-[var(--paper-raised)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap gap-x-10 gap-y-2 text-sm font-mono text-[var(--ink-soft)]">
-          <span>{studentCount}+ Zambian learners</span>
-          <span>{courseCount}+ courses</span>
-          <span>Built in Lusaka</span>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-3 gap-8">
+          {OUTCOMES.map((o) => (
+            <div key={o.title}>
+              <div className="font-display font-bold text-lg mb-1">{o.title}</div>
+              <p className="text-sm text-[var(--ink-soft)]">{o.body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Category grid */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <h2 className="font-display font-bold text-2xl mb-6">What do you want to learn?</h2>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <h2 className="font-display font-bold text-3xl mb-2">Choose Your Path</h2>
+        <p className="text-[var(--ink-soft)] mb-7 max-w-prose">
+          Five tracks built around what Africa's job market and economy need next.
+        </p>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
             <Link
               key={value}
               href={`/courses?category=${value}`}
-              className="rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] p-4 text-center font-display font-semibold hover:bg-[var(--paper-sunk)]"
+              className="rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] p-4 text-center font-display font-semibold hover:border-[var(--copper)] hover:text-[var(--copper-strong)] transition-colors"
             >
               {label}
             </Link>
@@ -84,12 +117,12 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* Featured courses */}
-      {featuredCards.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="font-display font-bold text-2xl">Featured courses</h2>
-            <Link href="/courses" className="text-sm text-[var(--copper-strong)] font-medium">
+      {/* Featured courses, or a launching-soon placeholder if the catalog is still empty */}
+      {featuredCards.length > 0 ? (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--line)]">
+          <div className="flex items-center justify-between mb-7">
+            <h2 className="font-display font-bold text-3xl">Featured Courses</h2>
+            <Link href="/courses" className="text-sm text-[var(--copper-strong)] font-semibold">
               See all →
             </Link>
           </div>
@@ -99,17 +132,53 @@ export default async function LandingPage() {
             ))}
           </div>
         </section>
+      ) : (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--line)]">
+          <h2 className="font-display font-bold text-3xl mb-2">The First Courses Are Coming</h2>
+          <p className="text-[var(--ink-soft)] mb-8 max-w-prose">
+            We're building a curriculum shaped with employers and industry practitioners — not just theory.
+          </p>
+          <div className="grid sm:grid-cols-3 gap-4 mb-8">
+            {["01", "02", "03"].map((n) => (
+              <div
+                key={n}
+                className="rounded border border-dashed border-[var(--line-strong)] bg-[var(--paper-raised)] p-6"
+              >
+                <div className="font-mono text-xs text-[var(--slate)] mb-3">COURSE {n}</div>
+                <div className="font-display font-bold text-lg mb-1">In Development</div>
+                <div className="text-sm text-[var(--ink-soft)]">Curriculum details coming soon.</div>
+              </div>
+            ))}
+          </div>
+          <Link
+            href="/signup"
+            className="inline-block bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-display font-bold rounded px-6 py-3"
+          >
+            Get Notified When Enrollment Opens
+          </Link>
+        </section>
       )}
 
+      {/* Why Ntangiversity */}
+      <section className="border-t border-[var(--line)] bg-[var(--paper-raised)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+          <h2 className="font-display font-bold text-3xl mb-7">Why Ntangiversity</h2>
+          <div className="grid sm:grid-cols-2 gap-6">
+            {VALUE_PROPS.map((v) => (
+              <div key={v.title} className="border-l-2 border-[var(--copper)] pl-5">
+                <div className="font-display font-bold text-lg mb-1">{v.title}</div>
+                <p className="text-sm text-[var(--ink-soft)]">{v.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* How it works */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 border-t border-[var(--line)]">
-        <h2 className="font-display font-bold text-2xl mb-6">How it works</h2>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <h2 className="font-display font-bold text-3xl mb-7">How It Works</h2>
         <div className="grid sm:grid-cols-3 gap-6">
-          {[
-            ["Sign up free", "Just your name and phone number — verified with a one-time code."],
-            ["Enroll with mobile money", "Pay with MTN Mobile Money or Airtel Money, right from checkout."],
-            ["Learn and earn a certificate", "Complete the course and get a certificate you can verify and share."],
-          ].map(([title, body], i) => (
+          {HOW_IT_WORKS.map(([title, body], i) => (
             <div key={title} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
               <div className="font-mono text-xs text-[var(--copper-strong)] mb-2">STEP {i + 1}</div>
               <div className="font-display font-bold mb-1.5">{title}</div>
@@ -119,52 +188,63 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* Success story */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 border-t border-[var(--line)]">
-        <blockquote className="max-w-2xl">
-          <p className="font-body italic text-xl text-[var(--ink)]">
-            "After the AI for Small Business course I started taking design orders on WhatsApp."
+      {/* Regional ambition */}
+      <section className="border-t border-[var(--line)] bg-[var(--deep)] text-[#F5EFE6]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center">
+          <h2 className="font-display font-bold text-2xl sm:text-3xl mb-3">
+            Launching in Zambia. Built for Southern Africa.
+          </h2>
+          <p className="text-[#D8CFC3] max-w-2xl mx-auto">
+            Ntangiversity starts in Zambia and is expanding across Zimbabwe and Namibia — built to become Africa's
+            leading AI and digital skills platform.
           </p>
-          <footer className="mt-3 text-sm text-[var(--ink-soft)] font-mono">— Chanda, Ndola</footer>
-        </blockquote>
+        </div>
       </section>
 
       {/* Instructor CTA */}
       <section className="border-t border-[var(--line)] bg-[var(--pine-soft)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <h2 className="font-display font-bold text-2xl mb-2">Have a skill worth teaching?</h2>
+            <h2 className="font-display font-bold text-2xl mb-2">Teach the Skills That Matter</h2>
             <p className="text-[var(--ink-soft)] max-w-prose">
-              Apply to become an instructor and earn from every student who enrolls in your course.
+              We're building a faculty of practitioners, not lecturers. If you have real expertise in AI, digital
+              skills, or entrepreneurship, help shape the curriculum.
             </p>
           </div>
           <Link
             href="/instructor/apply"
-            className="bg-[var(--pine)] hover:opacity-90 text-white font-semibold rounded px-5 py-3 whitespace-nowrap"
+            className="bg-[var(--pine)] hover:opacity-90 text-white font-display font-bold rounded px-6 py-3.5 whitespace-nowrap"
           >
-            Apply to teach
+            Apply to Teach
           </Link>
         </div>
       </section>
 
       {/* WhatsApp CTA */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 border-t border-[var(--line)] text-center">
-        <p className="font-display font-bold text-xl mb-2">Join the Ntangiversity community on WhatsApp</p>
-        <p className="text-[var(--ink-soft)] mb-4">
-          Study groups, course announcements, and support — right where you already check messages.
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--line)] text-center">
+        <h2 className="font-display font-bold text-2xl mb-2">Join the Community</h2>
+        <p className="text-[var(--ink-soft)] mb-5 max-w-prose mx-auto">
+          Get updates, connect with other learners, and be first to know when enrollment opens — right where you
+          already check messages.
         </p>
         <a
           href="https://wa.me/260970000000"
-          className="inline-block border border-[var(--line-strong)] font-semibold rounded px-5 py-3 hover:bg-[var(--paper-sunk)]"
+          className="inline-block border border-[var(--line-strong)] font-display font-semibold rounded px-6 py-3 hover:bg-[var(--paper-sunk)]"
         >
           Join on WhatsApp
         </a>
       </section>
 
       <footer className="border-t border-[var(--line-strong)] bg-[var(--paper-raised)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-sm text-[var(--slate)] flex flex-wrap justify-between gap-4">
-          <span>© {new Date().getFullYear()} Ntangi Technologies</span>
-          <span className="font-mono">Ntangiversity.com</span>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <div className="font-display font-bold">Ntangiversity.</div>
+            <div className="text-sm text-[var(--slate)]">Africa's AI and digital skills platform.</div>
+          </div>
+          <div className="text-sm text-[var(--slate)] flex flex-wrap gap-x-6 gap-y-1">
+            <span>© {new Date().getFullYear()} Ntangi Technologies</span>
+            <span className="font-mono">Ntangiversity.com</span>
+          </div>
         </div>
       </footer>
     </div>

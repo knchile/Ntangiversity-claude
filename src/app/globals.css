@@ -3,40 +3,43 @@
 @tailwind utilities;
 
 :root {
-  --paper: #ecebdd;
-  --paper-raised: #f5f4ea;
-  --paper-sunk: #e2e0d0;
-  --ink: #16211c;
-  --ink-soft: #45524a;
-  --slate: #5b665f;
-  --line: rgba(22, 33, 28, 0.14);
-  --line-strong: rgba(22, 33, 28, 0.28);
-  --copper: #a85a22;
-  --copper-strong: #8b4718;
-  --copper-soft: #f1e1ce;
-  --pine: #2f5943;
-  --pine-soft: #deeae1;
-  --good: #2f7d53;
-  --warn: #96631a;
-  --crit: #a63b2e;
+  --paper: #f9f6f0;
+  --paper-raised: #ffffff;
+  --paper-sunk: #f0e9dd;
+  --ink: #1a1410;
+  --ink-soft: #4a4038;
+  --slate: #6b6058;
+  --line: rgba(26, 20, 16, 0.12);
+  --line-strong: rgba(26, 20, 16, 0.22);
+  --copper: #e07a1f;
+  --copper-strong: #c2630f;
+  --copper-soft: #fbe3c4;
+  --pine: #0f7a4c;
+  --pine-soft: #dcf0e4;
+  --good: #1e8a54;
+  --warn: #b4791a;
+  --crit: #c23b2e;
+  --deep: #171009;
+  --deep-raised: #211609;
+  --deep-line: rgba(249, 246, 240, 0.14);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #121814;
-    --paper-raised: #19211b;
-    --paper-sunk: #0d120e;
-    --ink: #ece7d9;
-    --ink-soft: #b9c2ba;
-    --slate: #8a9690;
-    --line: rgba(236, 231, 217, 0.14);
-    --line-strong: rgba(236, 231, 217, 0.26);
-    --copper: #e08a45;
-    --copper-strong: #f0a868;
-    --copper-soft: #2b2117;
-    --pine: #6fbe95;
-    --pine-soft: #1b2621;
-    --good: #5fbe86;
+    --paper: #15100c;
+    --paper-raised: #1d1712;
+    --paper-sunk: #0e0a07;
+    --ink: #f5efe6;
+    --ink-soft: #c9bcae;
+    --slate: #9a8d80;
+    --line: rgba(245, 239, 230, 0.14);
+    --line-strong: rgba(245, 239, 230, 0.24);
+    --copper: #f2a15c;
+    --copper-strong: #f7b978;
+    --copper-soft: #3a2717;
+    --pine: #35b27c;
+    --pine-soft: #123326;
+    --good: #35b27c;
     --warn: #e0a63f;
     --crit: #e2685b;
   }

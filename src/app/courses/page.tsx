@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { CourseCard } from "@/components/CourseCard";
 import { toCourseCards } from "@/lib/courses";
@@ -12,6 +13,31 @@ type SearchParams = {
 };
 
 export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
+  const totalPublished = await prisma.course.count({ where: { status: "published" } });
+
+  if (totalPublished === 0) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-20 text-center">
+        <div className="text-xs font-display font-semibold uppercase tracking-[0.18em] text-[var(--copper-strong)] mb-4">
+          The Catalog Is Launching Soon
+        </div>
+        <h1 className="font-display font-bold text-3xl sm:text-4xl mb-4">
+          We're building a curriculum worth waiting for.
+        </h1>
+        <p className="text-[var(--ink-soft)] mb-8 max-w-prose mx-auto">
+          The first courses are in development with real employers and industry practitioners. Create a free
+          account now and be the first to know when enrollment opens.
+        </p>
+        <Link
+          href="/signup"
+          className="inline-block bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-display font-bold rounded px-6 py-3"
+        >
+          Get Notified
+        </Link>
+      </div>
+    );
+  }
+
   const where: Record<string, unknown> = { status: "published" };
   if (searchParams.q) where.title = { contains: searchParams.q, mode: "insensitive" };
   if (searchParams.category) where.category = searchParams.category;
