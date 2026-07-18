@@ -13,7 +13,7 @@ type SearchParams = {
 
 export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
   const where: Record<string, unknown> = { status: "published" };
-  if (searchParams.q) where.title = { contains: searchParams.q };
+  if (searchParams.q) where.title = { contains: searchParams.q, mode: "insensitive" };
   if (searchParams.category) where.category = searchParams.category;
   if (searchParams.level) where.level = searchParams.level;
   if (searchParams.price === "free") where.isFree = true;

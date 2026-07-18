@@ -1,15 +1,15 @@
 // Ntangiversity data model.
-// SQLite stands in for Hostinger Horizons' built-in database — same relational
-// shape, so the "why the schema survives migration" argument in the blueprint
-// (Section 10) holds: swapping the datasource block is the only change needed
-// to run this against Postgres later.
+// Postgres stands in for Hostinger Horizons' built-in database — same
+// relational shape, so the "why the schema survives migration" argument in
+// the blueprint (Section 10) holds: this datasource block is the only part
+// that needs to change to move between hosting providers.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

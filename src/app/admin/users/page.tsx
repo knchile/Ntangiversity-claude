@@ -7,7 +7,7 @@ export default async function AdminUsersPage({
   searchParams: { q?: string; role?: string };
 }) {
   const where: Record<string, unknown> = {};
-  if (searchParams.q) where.fullName = { contains: searchParams.q };
+  if (searchParams.q) where.fullName = { contains: searchParams.q, mode: "insensitive" };
   if (searchParams.role) where.role = searchParams.role;
 
   const users = await prisma.user.findMany({ where, orderBy: { createdAt: "desc" }, take: 100 });

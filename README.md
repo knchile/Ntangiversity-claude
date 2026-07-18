@@ -16,19 +16,24 @@ eventually hosted.
 - **Next.js 14** (App Router, Server Actions) — server-rendered by default,
   which keeps client-side JavaScript minimal. That matters for the "low
   bandwidth" principle in the blueprint: most pages ship almost no JS.
-- **Prisma + SQLite** stands in for Hostinger Horizons' built-in database. It's
-  a plain relational schema (see `prisma/schema.prisma`), so swapping the
-  `datasource` block to Postgres later is a re-platform, not a redesign —
-  the same argument the blueprint's scalability section makes.
+- **Prisma + Postgres** stands in for Hostinger Horizons' built-in database.
+  It's a plain relational schema (see `prisma/schema.prisma`), so this is the
+  same argument the blueprint's scalability section makes — the data model
+  itself doesn't change as the app moves between hosts, only the
+  `DATABASE_URL` it points at.
 - **Tailwind CSS** for styling, using the palette/type tokens from the
   original architecture document (`globals.css`).
 
 ## Getting started
 
+Requires a Postgres database — either local or a free hosted one (e.g.
+[Neon](https://neon.tech)).
+
 ```bash
 npm install
-npm run db:reset   # creates the SQLite DB and loads realistic seed data
-npm run dev        # http://localhost:3000
+cp .env.example .env   # then fill in DATABASE_URL and SESSION_SECRET
+npm run db:reset       # runs migrations and loads realistic seed data
+npm run dev            # http://localhost:3000
 ```
 
 Seed logins (password `password123` for all):
@@ -39,6 +44,33 @@ Seed logins (password `password123` for all):
 | Instructor | +260971000002   | Mwansa Banda   |
 | Instructor | +260971000004   | Natasha Phiri  |
 | Student    | +260971000003   | Chanda Zulu    |
+
+## Deploying (e.g. to Vercel)
+
+The app is deploy-ready — `postinstall` runs `prisma generate`, and there's a
+real migration history in `prisma/migrations/` (not just `db push`), so
+production uses the standard, repeatable `prisma migrate deploy`.
+
+1. **Get a Postgres database.** [Neon](https://neon.tech) or [Vercel
+   Postgres](https://vercel.com/storage/postgres) both have a free tier —
+   either gives you a `DATABASE_URL` connection string.
+2. **Create a Vercel project** from the `knchile/Ntangiversity-claude` repo,
+   branch `claude/ntangiversity-mvp-architecture-p9d5tu` (Vercel auto-detects
+   Next.js — no build config needed).
+3. **Set environment variables** on the Vercel project: `DATABASE_URL` (from
+   step 1) and `SESSION_SECRET` (any long random string, e.g. `openssl rand
+   -base64 32`).
+4. **Apply migrations against the production database** once, before or
+   right after the first deploy: `DATABASE_URL="<your prod url>" npx prisma
+   migrate deploy`. Optionally run `DATABASE_URL="<your prod url>" npx tsx
+   prisma/seed.ts` too, if you want the same demo accounts/courses live.
+5. Deploy. Every push to the branch redeploys automatically once the Vercel
+   project is connected.
+
+That's the one part of this that needs your own accounts/credentials rather
+than something achievable from inside this sandbox — everything else
+(schema, migrations, build config) is already committed and verified against
+a real Postgres instance.
 
 ## What's real vs. mocked
 
@@ -87,6 +119,7 @@ a fresh seed.
 
 ```
 prisma/schema.prisma       Full data model (see blueprint Section 4)
+prisma/migrations/         Version-controlled migration history
 prisma/seed.ts             Realistic Zambia-grounded demo data
 src/app/                   Pages (App Router) — one folder per route
 src/actions/                Server Actions — all mutations live here
@@ -104,5 +137,5 @@ scripts/smoke-test.mjs      End-to-end Playwright smoke test
    swap the `logged_only` status in `notify()` for a real send.
 3. Move video to a CDN-backed host (Bunny Stream, Cloudflare Stream, or
    similar) once course catalog size and viewership justify it.
-4. Swap the SQLite `datasource` for a managed Postgres instance when
-   enrollment outgrows a single-file database — no schema changes required.
+4. Deploy (see above) — the only remaining step is supplying your own
+   Postgres and Vercel credentials.
