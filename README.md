@@ -47,9 +47,11 @@ Seed logins (password `password123` for all):
 
 ## Deploying (e.g. to Vercel)
 
-The app is deploy-ready — `postinstall` runs `prisma generate`, and there's a
-real migration history in `prisma/migrations/` (not just `db push`), so
-production uses the standard, repeatable `prisma migrate deploy`.
+The app is fully deploy-ready and self-migrating: `postinstall` runs `prisma
+generate`, and the `build` script runs `prisma migrate deploy` before `next
+build` — so every deploy applies any pending migrations automatically using
+whatever `DATABASE_URL` is set in that environment. There's a real migration
+history in `prisma/migrations/` (not just `db push`) backing this.
 
 1. **Get a Postgres database.** [Neon](https://neon.tech) or [Vercel
    Postgres](https://vercel.com/storage/postgres) both have a free tier —
@@ -60,17 +62,25 @@ production uses the standard, repeatable `prisma migrate deploy`.
 3. **Set environment variables** on the Vercel project: `DATABASE_URL` (from
    step 1) and `SESSION_SECRET` (any long random string, e.g. `openssl rand
    -base64 32`).
-4. **Apply migrations against the production database** once, before or
-   right after the first deploy: `DATABASE_URL="<your prod url>" npx prisma
-   migrate deploy`. Optionally run `DATABASE_URL="<your prod url>" npx tsx
-   prisma/seed.ts` too, if you want the same demo accounts/courses live.
-5. Deploy. Every push to the branch redeploys automatically once the Vercel
-   project is connected.
+4. Deploy. Vercel's build runs the migration for you — the database ends up
+   schema-complete with no separate manual step. Every push to the branch
+   redeploys automatically once the project is connected.
+5. **Optional: load the demo data.** From a machine that can reach your
+   database (your own computer — not this sandbox, see below), run
+   `DATABASE_URL="<your prod url>" npx tsx prisma/seed.ts` to get the same
+   sample courses/accounts live.
 
-That's the one part of this that needs your own accounts/credentials rather
-than something achievable from inside this sandbox — everything else
-(schema, migrations, build config) is already committed and verified against
-a real Postgres instance.
+That's the part that needs your own accounts/credentials rather than
+something achievable from inside this sandbox — everything else (schema,
+migrations, build config) is already committed and verified against a real
+Postgres instance.
+
+**Why seeding can't happen from this session:** this sandbox's network
+policy only allows a small allowlist of outbound destinations (npm, GitHub,
+Anthropic's API, etc.) — it can't reach an arbitrary Postgres host like a
+Neon database, by design. That's exactly why migrations run inside Vercel's
+build instead of from here: Vercel's build environment has normal internet
+access, this sandbox deliberately doesn't.
 
 ## What's real vs. mocked
 
