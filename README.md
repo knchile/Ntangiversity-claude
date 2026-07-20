@@ -126,15 +126,22 @@ Two categories of third-party integration are deliberately stubbed, because
 they require real accounts with an external provider that this build can't
 create on your behalf:
 
-- **Mobile money (MTN/Airtel).** Checkout creates a real `payments` row and
-  walks through the real "waiting for approval" UI, but there's no live
-  aggregator wired up, so approval is a "Simulate approval on phone" button
-  standing in for the provider's webhook. This is the biggest remaining gap
-  for a real platform: right now anyone can grant themselves a paid
-  enrollment for free by clicking that button. Swap it for a real webhook
-  handler once you have a Flutterwave/DPO/aggregator account — the finalize
-  logic it calls (`simulateApprovalAction` in `src/actions/checkout.ts`) is
-  exactly what a real webhook would invoke.
+- **Mobile money (MTN/Airtel) is real** once `ASTRAGATE_CLIENT_ID` /
+  `ASTRAGATE_CLIENT_SECRET` are configured (see `src/lib/astragate.ts`).
+  Checkout calls Astragate's real collection API, which sends a live
+  USSD/push approval prompt to the customer's phone. Astragate's callback
+  payload isn't signed, so the webhook handler
+  (`src/app/api/webhooks/astragate/route.ts`) never trusts it directly — it
+  only uses the callback as a hint to re-check, then calls Astragate's own
+  status endpoint (authenticated with our bearer token) before enrolling
+  anyone. The "waiting" pages also independently re-poll that same status
+  endpoint on every render, so enrollment still happens promptly even if a
+  callback is delayed or dropped. When Astragate isn't configured (e.g.
+  local dev), checkout falls back to an on-screen "Simulate approval on
+  phone" button so the flow stays testable without real credentials —
+  that fallback never runs in production once the env vars are set. See
+  "Setting up real mobile money payments" below for the credentials and
+  Merchant Portal webhook URL you need to configure.
 - **Auth OTP delivery is real** (email via Brevo — see "Authentication"
   above) once `BREVO_API_KEY` is configured; it's the one piece of "mocked"
   functionality from the original build that's now actually wired up.
@@ -151,6 +158,26 @@ create on your behalf:
   (that's a Phase 2 item in the scalability plan, not an MVP blocker). The
   Data Saver toggle, progress tracking, and "mark complete" flow all work
   against this placeholder exactly as they would against real video.
+
+## Setting up real mobile money payments
+
+1. In the Astragate Merchant Portal, find your API credentials (client ID
+   and client secret) and add them to Vercel as `ASTRAGATE_CLIENT_ID` /
+   `ASTRAGATE_CLIENT_SECRET` (Project Settings → Environment Variables),
+   same way you added `DATABASE_URL` and `BREVO_API_KEY`.
+2. In the Merchant Portal's callback configuration, set the Collection
+   callback URL to `https://<your-domain>/api/webhooks/astragate`.
+3. Test with a small real transaction first (Astragate's sandbox
+   environment if available, or a small real one) and confirm it flows
+   through to a real enrollment. The exact response field names Astragate
+   returns weren't fully confirmed when this was built (their docs didn't
+   expose the response schema) — `src/lib/astragate.ts` parses defensively
+   and logs the raw response, so if a real transaction doesn't finalize as
+   expected, check the Vercel function logs for the logged raw response and
+   adjust the field names it checks for.
+4. Once confirmed, redeploy — every checkout (single course, bundle, Pro
+   subscription) automatically starts using the real gateway; no further
+   code changes are needed.
 
 ## Verifying it works
 
@@ -182,13 +209,13 @@ scripts/smoke-test.mjs      End-to-end Playwright smoke test
 
 ## Next steps toward production
 
-1. Connect a real mobile money aggregator and replace the simulated
-   approval with a signed webhook handler — this is the top priority; it's
-   the one place real money is still faked.
+1. Add `ASTRAGATE_CLIENT_ID` / `ASTRAGATE_CLIENT_SECRET` to Vercel and
+   configure the Merchant Portal callback URL (see above) — the code is
+   already wired up, this is just credentials + configuration.
 2. Connect the WhatsApp Business API (or an SMS gateway) for the broader
    notification triggers in `notify()`, following the same pattern already
    used for email OTP delivery.
 3. Move video to a CDN-backed host (Bunny Stream, Cloudflare Stream, or
    similar) once course catalog size and viewership justify it.
-4. Deploy (see above) — Postgres, Vercel, and Brevo are the accounts you
-   need; everything else is already committed and verified.
+4. Deploy (see above) — Postgres, Vercel, Brevo, and Astragate are the
+   accounts you need; everything else is already committed and verified.

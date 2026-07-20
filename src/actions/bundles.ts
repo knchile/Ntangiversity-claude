@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUserId, randomReferenceCode } from "@/lib/auth";
-import { notify } from "@/lib/notify";
-import { maybeCreditReferral } from "@/lib/referrals";
+import { isAstragateConfigured, initiateCollection } from "@/lib/astragate";
+import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
 
 export async function initiateBundlePaymentAction(formData: FormData) {
   const bundleId = String(formData.get("bundleId") ?? "");
@@ -13,6 +13,8 @@ export async function initiateBundlePaymentAction(formData: FormData) {
 
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
+
+  if (!momoPhone.trim()) redirect("/bundles?failed=1");
 
   const bundle = await prisma.bundle.findUnique({ where: { id: bundleId } });
   if (!bundle) redirect("/bundles");
@@ -29,42 +31,38 @@ export async function initiateBundlePaymentAction(formData: FormData) {
     },
   });
 
-  redirect(`/bundles/pending?bundleId=${bundleId}&paymentId=${payment.id}&phone=${encodeURIComponent(momoPhone)}`);
-}
-
-export async function simulateBundleApprovalAction(formData: FormData) {
-  const paymentId = String(formData.get("paymentId") ?? "");
-  const bundleId = String(formData.get("bundleId") ?? "");
-
-  const payment = await prisma.payment.update({ where: { id: paymentId }, data: { status: "successful" } });
-  const bundle = await prisma.bundle.findUnique({ where: { id: bundleId }, include: { courses: { include: { course: true } } } });
-  if (!bundle) redirect("/bundles");
-
-  for (const bc of bundle!.courses) {
-    const existing = await prisma.enrollment.findUnique({
-      where: { studentId_courseId: { studentId: payment.userId, courseId: bc.courseId } },
+  if (isAstragateConfigured()) {
+    const result = await initiateCollection({
+      accountNumber: momoPhone,
+      amount: bundle!.priceZmw,
+      correlatorId: payment.providerReference,
+      paymentDescription: `Ntangiversity bundle — ${bundle!.title}`,
     });
-    if (!existing) {
-      await prisma.enrollment.create({
-        data: { studentId: payment.userId, courseId: bc.courseId, source: "bundle", status: "active" },
-      });
+    if (!result.ok) {
+      await markPaymentFailed(payment.id);
+      redirect("/bundles?failed=1");
     }
   }
 
-  await notify({
-    userId: payment.userId,
-    templateName: "bundle_purchased",
-    body: `You're enrolled in all ${bundle!.courses.length} courses in the ${bundle!.title} bundle!`,
-    linkUrl: "/dashboard",
-  });
-  await maybeCreditReferral(payment.userId);
+  redirect(`/bundles/pending?bundleId=${bundleId}&paymentId=${payment.id}&phone=${encodeURIComponent(momoPhone)}`);
+}
+
+/**
+ * Local-dev-only fallback for when Astragate isn't configured. In
+ * production the real gateway calls src/app/api/webhooks/astragate/route.ts
+ * instead, which runs the same finalizeSuccessfulPayment() logic.
+ */
+export async function simulateBundleApprovalAction(formData: FormData) {
+  const paymentId = String(formData.get("paymentId") ?? "");
+
+  const result = await finalizeSuccessfulPayment(paymentId);
+  if (result.kind !== "bundle") redirect("/bundles?failed=1");
 
   redirect("/dashboard?bundleEnrolled=1");
 }
 
 export async function simulateBundleFailureAction(formData: FormData) {
   const paymentId = String(formData.get("paymentId") ?? "");
-  const bundleId = String(formData.get("bundleId") ?? "");
-  await prisma.payment.update({ where: { id: paymentId }, data: { status: "failed" } });
+  await markPaymentFailed(paymentId);
   redirect(`/bundles?failed=1`);
 }

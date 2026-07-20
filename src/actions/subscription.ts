@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUserId, randomReferenceCode } from "@/lib/auth";
-import { notify } from "@/lib/notify";
-import { maybeCreditReferral } from "@/lib/referrals";
+import { isAstragateConfigured, initiateCollection } from "@/lib/astragate";
+import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
 
 const PRO_PRICE_ZMW = 60;
 
@@ -14,6 +14,8 @@ export async function initiateSubscriptionPaymentAction(formData: FormData) {
 
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
+
+  if (!momoPhone.trim()) redirect("/pro?failed=1");
 
   const payment = await prisma.payment.create({
     data: {
@@ -27,36 +29,37 @@ export async function initiateSubscriptionPaymentAction(formData: FormData) {
     },
   });
 
+  if (isAstragateConfigured()) {
+    const result = await initiateCollection({
+      accountNumber: momoPhone,
+      amount: PRO_PRICE_ZMW,
+      correlatorId: payment.providerReference,
+      paymentDescription: "Ntangiversity Pro subscription",
+    });
+    if (!result.ok) {
+      await markPaymentFailed(payment.id);
+      redirect("/pro?failed=1");
+    }
+  }
+
   redirect(`/pro/pending?paymentId=${payment.id}&phone=${encodeURIComponent(momoPhone)}`);
 }
 
+/**
+ * Local-dev-only fallback for when Astragate isn't configured. In
+ * production the real gateway calls src/app/api/webhooks/astragate/route.ts
+ * instead, which runs the same finalizeSuccessfulPayment() logic.
+ */
 export async function simulateSubscriptionApprovalAction(formData: FormData) {
   const paymentId = String(formData.get("paymentId") ?? "");
-  const payment = await prisma.payment.update({ where: { id: paymentId }, data: { status: "successful" } });
-
-  const periodEnd = new Date();
-  periodEnd.setDate(periodEnd.getDate() + 30);
-
-  await prisma.subscription.upsert({
-    where: { userId: payment.userId },
-    create: { userId: payment.userId, status: "active", priceZmw: PRO_PRICE_ZMW, currentPeriodEnd: periodEnd, providerReference: payment.providerReference },
-    update: { status: "active", currentPeriodEnd: periodEnd, providerReference: payment.providerReference },
-  });
-
-  await notify({
-    userId: payment.userId,
-    templateName: "subscription_active",
-    body: "Ntangiversity Pro is active! Enjoy unlimited access to every Pro-included course.",
-    linkUrl: "/dashboard",
-  });
-  await maybeCreditReferral(payment.userId);
-
+  const result = await finalizeSuccessfulPayment(paymentId);
+  if (result.kind !== "subscription") redirect("/pro?failed=1");
   redirect("/dashboard?proActive=1");
 }
 
 export async function simulateSubscriptionFailureAction(formData: FormData) {
   const paymentId = String(formData.get("paymentId") ?? "");
-  await prisma.payment.update({ where: { id: paymentId }, data: { status: "failed" } });
+  await markPaymentFailed(paymentId);
   redirect("/pro?failed=1");
 }
 

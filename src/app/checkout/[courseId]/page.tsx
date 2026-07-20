@@ -47,13 +47,6 @@ export default async function CheckoutPage({
               <input type="radio" name="paymentMethod" value="airtel_money" className="w-4 h-4" />
               <span className="font-semibold">Airtel Money</span>
             </label>
-            <details className="border border-[var(--line-strong)] rounded px-4 py-3 bg-[var(--paper-raised)]">
-              <summary className="cursor-pointer text-sm text-[var(--ink-soft)]">Pay by card instead</summary>
-              <label className="flex items-center gap-3 mt-2">
-                <input type="radio" name="paymentMethod" value="card" className="w-4 h-4" />
-                <span>Card</span>
-              </label>
-            </details>
           </div>
         </fieldset>
 
@@ -62,6 +55,7 @@ export default async function CheckoutPage({
           <input
             name="momoPhone"
             type="tel"
+            required
             defaultValue={user.phone}
             className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
           />

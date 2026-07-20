@@ -58,6 +58,8 @@ export default async function ProPage({ searchParams }: { searchParams: { failed
           </select>
           <input
             name="momoPhone"
+            type="tel"
+            required
             defaultValue={user.phone}
             className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
           />

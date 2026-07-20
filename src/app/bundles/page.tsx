@@ -43,6 +43,8 @@ export default async function BundlesPage({ searchParams }: { searchParams: { fa
                 </select>
                 <input
                   name="momoPhone"
+                  type="tel"
+                  required
                   defaultValue={user.phone}
                   className="rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm"
                 />

@@ -150,6 +150,7 @@ model Payment {
   providerReference  String    @unique
   status             String    @default("pending")
   couponCode         String?
+  courseId           String? // set for single-course purchases; null for bundle/subscription payments
   bundleId           String?
   isSubscription     Boolean   @default(false)
   createdAt          DateTime  @default(now())

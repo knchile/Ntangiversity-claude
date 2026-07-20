@@ -6,8 +6,8 @@ import { getSessionUserId } from "@/lib/auth";
 import { randomReferenceCode } from "@/lib/auth";
 import { computeDiscountedPrice } from "@/lib/payments";
 import { getFirstLessonId } from "@/lib/learn";
-import { notify } from "@/lib/notify";
-import { maybeCreditReferral } from "@/lib/referrals";
+import { isAstragateConfigured, initiateCollection } from "@/lib/astragate";
+import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
 
 const METHOD_PREFIX: Record<string, string> = {
   mtn_momo: "MOMO",
@@ -24,6 +24,8 @@ export async function initiatePaymentAction(formData: FormData) {
 
   const userId = await getSessionUserId();
   if (!userId) redirect(`/login`);
+
+  if (!momoPhone.trim()) redirect(`/checkout/${courseId}?failed=1`);
 
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course || course.status !== "published") redirect("/courses");
@@ -50,50 +52,45 @@ export async function initiatePaymentAction(formData: FormData) {
       providerReference: randomReferenceCode(METHOD_PREFIX[paymentMethod] ?? "PAY"),
       status: "pending",
       couponCode: coupon?.code,
+      courseId,
     },
   });
+
+  if (isAstragateConfigured()) {
+    const result = await initiateCollection({
+      accountNumber: momoPhone,
+      amount,
+      correlatorId: payment.providerReference,
+      paymentDescription: `Ntangiversity — ${course!.title}`,
+    });
+    if (!result.ok) {
+      await markPaymentFailed(payment.id);
+      redirect(`/checkout/${courseId}?failed=1`);
+    }
+  }
 
   redirect(`/checkout/${courseId}/pending?paymentId=${payment.id}&phone=${encodeURIComponent(momoPhone)}`);
 }
 
 /**
- * Stands in for the mobile money provider's confirmation webhook. In
- * production, MTN/Airtel (via an aggregator like Flutterwave/DPO) call an
- * endpoint here with the provider_reference once the customer approves the
- * USSD/push prompt on their phone — this same finalize logic runs either way.
+ * Local-dev-only fallback for when Astragate isn't configured (no
+ * ASTRAGATE_CLIENT_ID/SECRET set). In production the real gateway calls
+ * src/app/api/webhooks/astragate/route.ts instead, which runs the same
+ * finalizeSuccessfulPayment() logic after independently confirming status.
  */
 export async function simulateApprovalAction(formData: FormData) {
   const paymentId = String(formData.get("paymentId") ?? "");
   const courseId = String(formData.get("courseId") ?? "");
 
-  const payment = await prisma.payment.update({ where: { id: paymentId }, data: { status: "successful" } });
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  const result = await finalizeSuccessfulPayment(paymentId);
+  if (result.kind !== "course") redirect(`/checkout/${courseId}?failed=1`);
 
-  let enrollment = await prisma.enrollment.findUnique({
-    where: { studentId_courseId: { studentId: payment.userId, courseId } },
-  });
-  if (!enrollment) {
-    enrollment = await prisma.enrollment.create({
-      data: { studentId: payment.userId, courseId, source: "purchase", status: "active" },
-    });
-  }
-  await prisma.payment.update({ where: { id: paymentId }, data: { enrollmentId: enrollment.id } });
-
-  await notify({
-    userId: payment.userId,
-    templateName: "payment_successful",
-    body: `Payment received for ${course?.title}. Receipt: ${payment.providerReference}. You're enrolled!`,
-    linkUrl: `/courses/${course?.slug}`,
-  });
-  await maybeCreditReferral(payment.userId);
-
-  const firstLessonId = await getFirstLessonId(courseId);
-  redirect(`/learn/${enrollment.id}/${firstLessonId}?justEnrolled=1`);
+  redirect(`/learn/${result.enrollmentId}/${result.firstLessonId}?justEnrolled=1`);
 }
 
 export async function simulateFailureAction(formData: FormData) {
   const paymentId = String(formData.get("paymentId") ?? "");
   const courseId = String(formData.get("courseId") ?? "");
-  await prisma.payment.update({ where: { id: paymentId }, data: { status: "failed" } });
+  await markPaymentFailed(paymentId);
   redirect(`/checkout/${courseId}?failed=1`);
 }
