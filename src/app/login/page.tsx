@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { loginAction } from "@/actions/auth";
 
-export default function LoginPage({ searchParams }: { searchParams: { error?: string; claimed?: string } }) {
+export default function LoginPage({ searchParams }: { searchParams: { error?: string; recovered?: string } }) {
   return (
     <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
       <h1 className="font-display font-bold text-3xl mb-2">Log in</h1>
       <p className="text-[var(--ink-soft)] mb-8">Welcome back.</p>
 
-      {searchParams.claimed && (
+      {searchParams.recovered && (
         <div className="mb-6 border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
-          Admin access granted — log in with your usual phone number and password.
+          Admin account set — log in with the phone number and password you just entered.
         </div>
       )}
       {searchParams.error && (
