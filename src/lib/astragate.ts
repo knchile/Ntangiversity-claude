@@ -93,6 +93,20 @@ export type CollectionResult = {
 };
 
 /**
+ * Normalizes a Zambian mobile number to the "2609XXXXXXXX" MSISDN format
+ * mobile money aggregators expect — no leading "+", no leading "0". Users
+ * enter their number however they like (0964490577, +260964490577,
+ * 260964490577) since that's also how it's stored on signup; this is the
+ * one place it gets normalized before being sent to Astragate.
+ */
+function normalizeZambianMsisdn(input: string): string {
+  const digits = input.replace(/\D/g, "");
+  if (digits.startsWith("260")) return digits;
+  if (digits.startsWith("0")) return `260${digits.slice(1)}`;
+  return digits;
+}
+
+/**
  * Starts a mobile money collection — this is the "push" that makes the
  * customer's phone prompt them to approve the charge. accountNumber is the
  * customer's mobile money number; correlatorId is ours (we use the
@@ -104,10 +118,11 @@ export async function initiateCollection(params: {
   correlatorId: string;
   paymentDescription: string;
 }): Promise<CollectionResult> {
+  const accountNumber = normalizeZambianMsisdn(params.accountNumber);
   const res = await authedFetch("/v1/payment/collection", {
     method: "POST",
     body: JSON.stringify({
-      accountNumber: params.accountNumber,
+      accountNumber,
       amount: params.amount,
       correlatorId: params.correlatorId,
       currency: "ZMW",
@@ -115,9 +130,10 @@ export async function initiateCollection(params: {
     }),
   });
   const raw = await res.json().catch(() => null);
-  if (!res.ok) {
-    console.error("Astragate initiateCollection failed", res.status, raw);
-  }
+  // Always logged (not just on failure) — Astragate can return HTTP 200
+  // while still failing to actually deliver the push, so the raw body is
+  // the only way to see what really happened after the fact.
+  console.log("Astragate initiateCollection", { httpStatus: res.status, correlatorId: params.correlatorId, accountNumber, raw });
   return { ok: res.ok, httpStatus: res.status, raw };
 }
 
@@ -138,9 +154,9 @@ export type StatusResult = {
 export async function fetchTransactionStatus(correlatorId: string): Promise<StatusResult> {
   const res = await authedFetch(`/v1/payment/status/${encodeURIComponent(correlatorId)}`, { method: "GET" });
   const raw = await res.json().catch(() => null);
+  console.log("Astragate fetchTransactionStatus", { httpStatus: res.status, correlatorId, raw });
 
   if (!res.ok) {
-    console.error("Astragate fetchTransactionStatus failed", res.status, raw);
     return { status: "unknown", raw };
   }
 
