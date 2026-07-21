@@ -64,6 +64,60 @@ export async function changeRoleAction(formData: FormData) {
   redirect("/admin/users?roleChanged=1");
 }
 
+/**
+ * Permanently deletes a user and everything that belongs to them
+ * (enrollments, payments, certificates, quiz/assignment history, etc.).
+ * Refuses admin accounts (manage those via /admin-bootstrap instead) and
+ * instructors who still have courses (their courses would be orphaned) —
+ * both are safety guards against an accidental irreversible mistake.
+ */
+export async function deleteUserAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId") ?? "");
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) redirect("/admin/users?error=1");
+
+  if (user!.role === "admin") {
+    redirect(`/admin/users?deleteError=${encodeURIComponent("Admin accounts can't be deleted here.")}`);
+  }
+  const coursesTaught = await prisma.course.count({ where: { instructorId: userId } });
+  if (coursesTaught > 0) {
+    redirect(
+      `/admin/users?deleteError=${encodeURIComponent(
+        "This instructor still has courses — reassign or remove those first."
+      )}`
+    );
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const enrollments = await tx.enrollment.findMany({ where: { studentId: userId }, select: { id: true } });
+    const enrollmentIds = enrollments.map((e) => e.id);
+    const questions = await tx.lessonQuestion.findMany({ where: { studentId: userId }, select: { id: true } });
+    const questionIds = questions.map((q) => q.id);
+
+    await tx.lessonAnswer.deleteMany({ where: { OR: [{ authorId: userId }, { questionId: { in: questionIds } }] } });
+    await tx.lessonQuestion.deleteMany({ where: { studentId: userId } });
+    await tx.assignmentSubmission.deleteMany({ where: { studentId: userId } });
+    await tx.quizResponse.deleteMany({ where: { studentId: userId } });
+    await tx.courseReview.deleteMany({ where: { studentId: userId } });
+    await tx.certificate.deleteMany({ where: { studentId: userId } });
+    if (enrollmentIds.length) {
+      await tx.lessonProgress.deleteMany({ where: { enrollmentId: { in: enrollmentIds } } });
+    }
+    await tx.payment.deleteMany({ where: { userId } });
+    await tx.enrollment.deleteMany({ where: { studentId: userId } });
+    await tx.subscription.deleteMany({ where: { userId } });
+    await tx.instructorApplication.deleteMany({ where: { userId } });
+    await tx.notificationLog.deleteMany({ where: { userId } });
+    await tx.referralReward.deleteMany({ where: { referrerId: userId } });
+    await tx.otpCode.deleteMany({ where: { phone: user!.phone } });
+    await tx.user.delete({ where: { id: userId } });
+  });
+
+  redirect("/admin/users?deleted=1");
+}
+
 export async function overridePaymentStatusAction(formData: FormData) {
   await requireAdmin();
   const paymentId = String(formData.get("paymentId") ?? "");
