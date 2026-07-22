@@ -11,8 +11,16 @@ export function Nav({
   return (
     <header className="border-b border-[var(--line-strong)] bg-[var(--paper-raised)] sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="font-display font-bold text-xl tracking-tight">
-          Ntangiversity<span className="text-[var(--copper)]">.</span>
+        <Link href="/" className="flex items-center gap-2 shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/icon.png"
+            alt=""
+            className="h-9 w-9 rounded-md bg-white object-cover"
+          />
+          <span className="font-display font-bold text-xl tracking-tight">
+            Ntangiversity<span className="text-[var(--copper)]">.</span>
+          </span>
         </Link>
         <nav className="hidden sm:flex items-center gap-5 text-sm text-[var(--ink-soft)]">
           <Link href="/courses" className="hover:text-[var(--ink)]">
