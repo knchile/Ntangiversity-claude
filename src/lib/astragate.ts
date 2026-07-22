@@ -12,13 +12,15 @@
  * itself, authenticated with our own bearer token, before treating any
  * payment as settled. Never trust the callback body's status fields alone.
  *
- * Also unconfirmed: the exact response body field names for a successful
- * Initiate Collection / Fetch Transaction Status call — the doc site didn't
- * expose the schema when copied. Parsing below is defensive (checks a few
- * plausible field names, falls back to raw string search) and logs the raw
- * body on anything unexpected so a mismatch is a quick fix, not a silent
- * failure. Confirm against a real sandbox response and tighten this once
- * you've run one.
+ * Status codes are confirmed from the full API reference (section 8,
+ * "Transaction Status Codes") — the real numeric code lives nested under
+ * `data.statusCode` in both the Initiate Collection and Fetch Transaction
+ * Status responses, e.g. `{ success: true, statusCode: 200, data: {
+ * statusCode: 4001, statusDescription: "..." } }`. The top-level
+ * `statusCode`/`message` are just the HTTP-style envelope, not the
+ * transaction's real state — an earlier version of this file mistakenly
+ * read those instead of `data.statusCode`, which meant a real successful
+ * payment would never be recognized as such.
  */
 
 const SANDBOX_AUTH_BASE = "https://auth.dev.astragate.africa";
@@ -135,7 +137,12 @@ export async function initiateCollection(params: {
     // while still failing to actually deliver the push, so the raw body is
     // the only way to see what really happened after the fact.
     console.log("Astragate initiateCollection", { httpStatus: res.status, correlatorId: params.correlatorId, accountNumber, raw });
-    return { ok: res.ok, httpStatus: res.status, raw };
+    // On success: HTTP 200 + { success: true, data: { statusCode: 4001, ... } }
+    // (4001 = "received and processing" — expected immediately, since the
+    // actual USSD approval happens asynchronously after this call returns).
+    const success = (raw as Record<string, unknown> | null)?.success;
+    const ok = res.ok && success !== false;
+    return { ok, httpStatus: res.status, raw };
   } catch (err) {
     // Auth failure, network error, etc. — never let this crash the page;
     // callers treat a non-ok result as "that payment didn't go through".
@@ -151,12 +158,19 @@ export type StatusResult = {
   raw: unknown;
 };
 
+// From the API reference, section 8 ("Transaction Status Codes"). Only
+// 4200 is a successful terminal state; the other terminal codes are all
+// failure/non-completion outcomes. Everything else (4000/4001/4003/4008,
+// plus the catch-all 4999) is non-final — keep polling/waiting.
+const SUCCESS_CODES = new Set([4200]);
+const FAILURE_CODES = new Set([4005, 4007, 4011, 4230, 4777]);
+
 /**
  * Independently confirms a transaction's real status — the only source of
- * truth this integration trusts. Status codes are inferred defensively: the
- * one confirmed example is statusCode "4200" / statusDescription "Success"
- * from the callback docs. Anything not clearly successful is treated as
- * pending/failed rather than assumed successful — fail closed, not open.
+ * truth this integration trusts. The real status code is nested under
+ * `data.statusCode` (a number, e.g. 4200), not the top-level `statusCode`
+ * (which is just the HTTP status echoed back, always 200 on a successful
+ * call regardless of the transaction's actual state).
  */
 export async function fetchTransactionStatus(correlatorId: string): Promise<StatusResult> {
   try {
@@ -168,22 +182,12 @@ export async function fetchTransactionStatus(correlatorId: string): Promise<Stat
       return { status: "unknown", raw };
     }
 
-    const statusCode = String(
-      (raw as Record<string, unknown>)?.statusCode ?? (raw as Record<string, unknown>)?.status ?? ""
-    ).toLowerCase();
-    const statusDescription = String(
-      (raw as Record<string, unknown>)?.statusDescription ?? (raw as Record<string, unknown>)?.description ?? ""
-    ).toLowerCase();
+    const data = (raw as Record<string, unknown> | null)?.data as Record<string, unknown> | undefined;
+    const codeRaw = data?.statusCode;
+    const code = typeof codeRaw === "number" ? codeRaw : parseInt(String(codeRaw ?? ""), 10);
 
-    const isSuccess = statusCode === "4200" || statusDescription.includes("success");
-    const isFailure =
-      statusDescription.includes("fail") ||
-      statusDescription.includes("declin") ||
-      statusDescription.includes("reject") ||
-      statusDescription.includes("cancel");
-
-    if (isSuccess) return { status: "successful", raw };
-    if (isFailure) return { status: "failed", raw };
+    if (SUCCESS_CODES.has(code)) return { status: "successful", raw };
+    if (FAILURE_CODES.has(code)) return { status: "failed", raw };
     return { status: "pending", raw };
   } catch (err) {
     // Never let a transient auth/network failure crash the pending page —
