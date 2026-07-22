@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { publishLaunchContent } from "@/lib/launchContent";
+import { publishTestCourse } from "@/lib/testCourse";
 
 async function requireAdmin() {
   const user = await getCurrentUser();
@@ -236,4 +237,10 @@ export async function publishLaunchCoursesAction() {
     params.set("tempPassword", result.instructorTemporaryPassword);
   }
   redirect(`/admin/settings?${params.toString()}`);
+}
+
+export async function publishTestCourseAction() {
+  await requireAdmin();
+  await publishTestCourse(prisma);
+  redirect("/admin/settings?testCourseReady=1");
 }

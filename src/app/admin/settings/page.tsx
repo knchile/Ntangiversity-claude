@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatZmw } from "@/lib/format";
 import {
@@ -5,19 +6,28 @@ import {
   toggleCouponActiveAction,
   toggleFeaturedAction,
   publishLaunchCoursesAction,
+  publishTestCourseAction,
 } from "@/actions/admin";
 import { LAUNCH_COURSES } from "@/lib/launchContent";
+import { TEST_COURSE_SLUG } from "@/lib/testCourse";
 
 export default async function AdminSettingsPage({
   searchParams,
 }: {
-  searchParams: { published?: string; skipped?: string; newInstructor?: string; tempPassword?: string };
+  searchParams: {
+    published?: string;
+    skipped?: string;
+    newInstructor?: string;
+    tempPassword?: string;
+    testCourseReady?: string;
+  };
 }) {
   const coupons = await prisma.coupon.findMany({ orderBy: { id: "desc" } });
   const courses = await prisma.course.findMany({ where: { status: "published" }, orderBy: { title: "asc" } });
   const launchSlugs = LAUNCH_COURSES.map((c) => c.slug);
   const publishedLaunchCount = await prisma.course.count({ where: { slug: { in: launchSlugs } } });
   const justRan = searchParams.published !== undefined || searchParams.skipped !== undefined;
+  const testCourse = await prisma.course.findUnique({ where: { slug: TEST_COURSE_SLUG } });
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-10">
@@ -68,6 +78,39 @@ export default async function AdminSettingsPage({
           <form action={publishLaunchCoursesAction}>
             <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5 text-sm">
               {publishedLaunchCount === LAUNCH_COURSES.length ? "Re-check launch content" : "Publish launch courses"}
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-display font-bold text-lg mb-4">Payment test course</h2>
+        <p className="text-sm text-[var(--ink-soft)] mb-4 max-w-prose">
+          A ZMW 2 course that exists only to test the real mobile money checkout without spending a meaningful
+          amount. Not featured, not part of the real catalog.
+        </p>
+
+        {searchParams.testCourseReady && (
+          <div className="mb-4 border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
+            Test course is live.
+          </div>
+        )}
+
+        <div className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5 flex items-center justify-between gap-4 flex-wrap">
+          {testCourse ? (
+            <div className="text-sm">
+              <span className="text-[var(--good)]">●</span> Live at{" "}
+              <Link href={`/courses/${testCourse.slug}`} className="font-semibold text-[var(--copper-strong)]">
+                /courses/{testCourse.slug}
+              </Link>{" "}
+              — {formatZmw(testCourse.priceZmw)}
+            </div>
+          ) : (
+            <div className="text-sm text-[var(--slate)]">Not created yet.</div>
+          )}
+          <form action={publishTestCourseAction}>
+            <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5 text-sm">
+              {testCourse ? "Re-check test course" : "Create test course"}
             </button>
           </form>
         </div>
