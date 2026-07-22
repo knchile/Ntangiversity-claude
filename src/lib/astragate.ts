@@ -119,22 +119,29 @@ export async function initiateCollection(params: {
   paymentDescription: string;
 }): Promise<CollectionResult> {
   const accountNumber = normalizeZambianMsisdn(params.accountNumber);
-  const res = await authedFetch("/v1/payment/collection", {
-    method: "POST",
-    body: JSON.stringify({
-      accountNumber,
-      amount: params.amount,
-      correlatorId: params.correlatorId,
-      currency: "ZMW",
-      paymentDescription: params.paymentDescription,
-    }),
-  });
-  const raw = await res.json().catch(() => null);
-  // Always logged (not just on failure) — Astragate can return HTTP 200
-  // while still failing to actually deliver the push, so the raw body is
-  // the only way to see what really happened after the fact.
-  console.log("Astragate initiateCollection", { httpStatus: res.status, correlatorId: params.correlatorId, accountNumber, raw });
-  return { ok: res.ok, httpStatus: res.status, raw };
+  try {
+    const res = await authedFetch("/v1/payment/collection", {
+      method: "POST",
+      body: JSON.stringify({
+        accountNumber,
+        amount: params.amount,
+        correlatorId: params.correlatorId,
+        currency: "ZMW",
+        paymentDescription: params.paymentDescription,
+      }),
+    });
+    const raw = await res.json().catch(() => null);
+    // Always logged (not just on failure) — Astragate can return HTTP 200
+    // while still failing to actually deliver the push, so the raw body is
+    // the only way to see what really happened after the fact.
+    console.log("Astragate initiateCollection", { httpStatus: res.status, correlatorId: params.correlatorId, accountNumber, raw });
+    return { ok: res.ok, httpStatus: res.status, raw };
+  } catch (err) {
+    // Auth failure, network error, etc. — never let this crash the page;
+    // callers treat a non-ok result as "that payment didn't go through".
+    console.error("Astragate initiateCollection threw", err);
+    return { ok: false, httpStatus: 0, raw: { error: err instanceof Error ? err.message : String(err) } };
+  }
 }
 
 export type TransactionStatus = "successful" | "failed" | "pending" | "unknown";
@@ -152,29 +159,36 @@ export type StatusResult = {
  * pending/failed rather than assumed successful — fail closed, not open.
  */
 export async function fetchTransactionStatus(correlatorId: string): Promise<StatusResult> {
-  const res = await authedFetch(`/v1/payment/status/${encodeURIComponent(correlatorId)}`, { method: "GET" });
-  const raw = await res.json().catch(() => null);
-  console.log("Astragate fetchTransactionStatus", { httpStatus: res.status, correlatorId, raw });
+  try {
+    const res = await authedFetch(`/v1/payment/status/${encodeURIComponent(correlatorId)}`, { method: "GET" });
+    const raw = await res.json().catch(() => null);
+    console.log("Astragate fetchTransactionStatus", { httpStatus: res.status, correlatorId, raw });
 
-  if (!res.ok) {
-    return { status: "unknown", raw };
+    if (!res.ok) {
+      return { status: "unknown", raw };
+    }
+
+    const statusCode = String(
+      (raw as Record<string, unknown>)?.statusCode ?? (raw as Record<string, unknown>)?.status ?? ""
+    ).toLowerCase();
+    const statusDescription = String(
+      (raw as Record<string, unknown>)?.statusDescription ?? (raw as Record<string, unknown>)?.description ?? ""
+    ).toLowerCase();
+
+    const isSuccess = statusCode === "4200" || statusDescription.includes("success");
+    const isFailure =
+      statusDescription.includes("fail") ||
+      statusDescription.includes("declin") ||
+      statusDescription.includes("reject") ||
+      statusDescription.includes("cancel");
+
+    if (isSuccess) return { status: "successful", raw };
+    if (isFailure) return { status: "failed", raw };
+    return { status: "pending", raw };
+  } catch (err) {
+    // Never let a transient auth/network failure crash the pending page —
+    // it just tries again on the next poll.
+    console.error("Astragate fetchTransactionStatus threw", err);
+    return { status: "unknown", raw: { error: err instanceof Error ? err.message : String(err) } };
   }
-
-  const statusCode = String(
-    (raw as Record<string, unknown>)?.statusCode ?? (raw as Record<string, unknown>)?.status ?? ""
-  ).toLowerCase();
-  const statusDescription = String(
-    (raw as Record<string, unknown>)?.statusDescription ?? (raw as Record<string, unknown>)?.description ?? ""
-  ).toLowerCase();
-
-  const isSuccess = statusCode === "4200" || statusDescription.includes("success");
-  const isFailure =
-    statusDescription.includes("fail") ||
-    statusDescription.includes("declin") ||
-    statusDescription.includes("reject") ||
-    statusDescription.includes("cancel");
-
-  if (isSuccess) return { status: "successful", raw };
-  if (isFailure) return { status: "failed", raw };
-  return { status: "pending", raw };
 }
