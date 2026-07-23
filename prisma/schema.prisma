@@ -46,6 +46,7 @@ model User {
   referralRewardsEarned ReferralReward[]        @relation("Referrer")
   lessonQuestions       LessonQuestion[]
   lessonAnswers         LessonAnswer[]
+  chatConversations     ChatConversation[]
 }
 
 // category: ai_skills | digital_skills | entrepreneurship | technology | income_generation
@@ -373,4 +374,31 @@ model LessonAnswer {
   author     User          @relation(fields: [authorId], references: [id])
   body       String
   createdAt  DateTime      @default(now())
+}
+
+// status: bot | escalated | human_active | closed
+model ChatConversation {
+  id           String   @id @default(uuid())
+  visitorId    String   // cookie-based id — set even for logged-in users, so a chat started before login still resolves
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  status       String   @default("bot")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  messages ChatMessage[]
+
+  @@index([visitorId])
+}
+
+// role: visitor | bot | admin
+model ChatMessage {
+  id             String           @id @default(uuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id])
+  role           String
+  body           String
+  createdAt      DateTime         @default(now())
+
+  @@index([conversationId])
 }

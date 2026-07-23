@@ -145,14 +145,33 @@ create on your behalf:
 - **Auth OTP delivery is real** (email via Brevo — see "Authentication"
   above) once `BREVO_API_KEY` is configured; it's the one piece of "mocked"
   functionality from the original build that's now actually wired up.
-- **Broader notifications (WhatsApp/SMS).** Non-auth notification triggers
-  (enrollment confirmed, payment receipt, certificate issued, course
-  approved, etc.) still only write to `notifications_log` and the in-app
-  center (`/notifications`) — no WhatsApp Business API or SMS gateway is
-  connected for these yet. See `src/lib/notify.ts`; the pattern used for
-  email OTP (throw in production if unconfigured, fall back only in dev)
-  is the template to follow when wiring up a real WhatsApp/SMS provider
-  here too.
+- **WhatsApp notifications are real** once `WHATSAPP_ACCESS_TOKEN` /
+  `WHATSAPP_PHONE_NUMBER_ID` are configured (see `src/lib/whatsapp.ts`),
+  using Meta's WhatsApp Cloud API directly (no BSP/reseller markup).
+  Enrollment confirmed, payment receipt, certificate issued, course
+  approved, etc. all still write to `notifications_log` and the in-app
+  center (`/notifications`) regardless, but now also send a real WhatsApp
+  message when the recipient has `whatsappOptIn` set. Free-form messages
+  like these are only deliverable within 24 hours of the recipient's last
+  message to your WhatsApp number (Meta's "customer service window") —
+  outside that window Meta requires a pre-approved message template
+  instead, which isn't implemented here. See "Setting up real WhatsApp
+  notifications" below.
+- **AI chat widget is real** once `ANTHROPIC_API_KEY` is configured (see
+  `src/lib/chatbot.ts`). A floating chat bubble on every public page (not
+  admin pages) answers visitor questions using Claude, grounded in the
+  site's live data — the system prompt is rebuilt from the database on
+  every reply (current published courses, prices, bundles, how
+  payment/certificates/instructor applications work), so it's never
+  hand-written and never goes stale. When the bot can't help, or a
+  visitor asks for a person, the conversation is marked "escalated" and
+  every admin gets notified (in-app bell, and WhatsApp if configured);
+  an admin can then reply live from `/admin/chats`, which takes the
+  conversation over from the bot entirely. Basic abuse guardrails:
+  message length is capped, replies are capped at 400 tokens, a
+  conversation force-escalates after 40 messages, and rapid-fire
+  duplicate sends are dropped. There's no per-day cost cap across the
+  whole site yet — worth adding before high traffic if cost is a concern.
 - **Video hosting.** Lesson videos render as a labeled placeholder frame
   rather than a real player, since there's no CDN video host connected yet
   (that's a Phase 2 item in the scalability plan, not an MVP blocker). The
@@ -178,6 +197,34 @@ create on your behalf:
 4. Once confirmed, redeploy — every checkout (single course, bundle, Pro
    subscription) automatically starts using the real gateway; no further
    code changes are needed.
+
+## Setting up real WhatsApp notifications
+
+1. In your Meta App (developers.facebook.com), add the WhatsApp product,
+   and under WhatsApp → API Setup, find your **Phone number ID** and
+   generate a **permanent access token** (a System User token — the
+   temporary 24-hour token from the quickstart page expires and will
+   break notifications).
+2. Add `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` to Vercel.
+3. Choose any secret string for `WHATSAPP_VERIFY_TOKEN` and add it to
+   Vercel too. Then under WhatsApp → Configuration, set the Callback URL
+   to `https://<your-domain>/api/webhooks/whatsapp` and the Verify Token
+   to that same value — Meta will call it once to confirm you control it.
+4. Redeploy, then trigger any notification (e.g. approve a course, or use
+   the Astragate ZMW 2 test course to trigger a payment receipt) and
+   confirm the WhatsApp message actually arrives.
+
+## Setting up the AI chat widget
+
+1. Create an account at console.anthropic.com and generate an API key
+   (Settings → API Keys). This is billed to you based on usage — small
+   per-conversation cost, not free, but no separate "training" step or
+   account approval wait like WhatsApp/Astragate.
+2. Add `ANTHROPIC_API_KEY` to Vercel and redeploy.
+3. Visit the live site and try the chat bubble (bottom-right, not shown
+   on `/admin/*` pages) — ask something answerable from the course
+   catalog, then try "let me talk to a person" and confirm you get
+   notified and can reply from `/admin/chats`.
 
 ## Verifying it works
 
@@ -212,10 +259,12 @@ scripts/smoke-test.mjs      End-to-end Playwright smoke test
 1. Add `ASTRAGATE_CLIENT_ID` / `ASTRAGATE_CLIENT_SECRET` to Vercel and
    configure the Merchant Portal callback URL (see above) — the code is
    already wired up, this is just credentials + configuration.
-2. Connect the WhatsApp Business API (or an SMS gateway) for the broader
-   notification triggers in `notify()`, following the same pattern already
-   used for email OTP delivery.
-3. Move video to a CDN-backed host (Bunny Stream, Cloudflare Stream, or
+2. Add `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` /
+   `WHATSAPP_VERIFY_TOKEN` to Vercel and configure the Meta App webhook
+   (see above) — same story, code's already wired up.
+3. Add `ANTHROPIC_API_KEY` to Vercel for the AI chat widget (see above).
+4. Move video to a CDN-backed host (Bunny Stream, Cloudflare Stream, or
    similar) once course catalog size and viewership justify it.
-4. Deploy (see above) — Postgres, Vercel, Brevo, and Astragate are the
-   accounts you need; everything else is already committed and verified.
+5. Deploy (see above) — Postgres, Vercel, Brevo, Astragate, Meta, and
+   Anthropic are the accounts you need; everything else is already
+   committed and verified.

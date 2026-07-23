@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 
 const COOKIE_NAME = "ntv_session";
@@ -60,6 +61,13 @@ export async function requireRole(role: "student" | "instructor" | "admin") {
   if (role === "student") return user; // every active account can act as a student
   if (user.role !== role) return null;
   return user;
+}
+
+/** Redirects to /login if the current user isn't an admin; otherwise returns them. */
+export async function requireAdmin() {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") redirect("/login");
+  return user!;
 }
 
 export function randomOtp(): string {

@@ -2,17 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { publishLaunchContent } from "@/lib/launchContent";
 import { publishTestCourse } from "@/lib/testCourse";
 import { sendAnnouncementEmail, isEmailConfigured } from "@/lib/email";
-
-async function requireAdmin() {
-  const user = await getCurrentUser();
-  if (!user || user.role !== "admin") redirect("/login");
-  return user!;
-}
 
 export async function approveCourseAction(formData: FormData) {
   await requireAdmin();
