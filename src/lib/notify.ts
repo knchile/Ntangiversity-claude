@@ -1,12 +1,17 @@
 import { prisma } from "@/lib/db";
+import { isWhatsappConfigured, sendWhatsappText } from "@/lib/whatsapp";
+
+const SITE_URL = "https://www.ntangiversity.com";
 
 /**
- * Stand-in for WhatsApp Business API / SMS gateway delivery.
  * Every trigger point in the blueprint (Section 13) calls this so the
- * notifications_log table and trigger wiring are real and testable now —
- * only the outbound provider call is stubbed until a WhatsApp Business API
- * or SMS aggregator account is connected. Swapping "logged_only" for an
- * actual send is the only change needed later.
+ * notifications_log table and trigger wiring are real and testable
+ * regardless of whether a real messaging provider is connected. When
+ * WHATSAPP_ACCESS_TOKEN/WHATSAPP_PHONE_NUMBER_ID are configured, WhatsApp
+ * notifications are actually sent (best-effort — a send failure still
+ * logs the notification, it just gets marked "failed" instead of "sent").
+ * SMS/email-preferred users still only get the in-app + logged record for
+ * now, same as before.
  */
 export async function notify(params: {
   userId: string;
@@ -18,6 +23,18 @@ export async function notify(params: {
   const user = await prisma.user.findUnique({ where: { id: params.userId } });
   const channel = user?.whatsappOptIn ? "whatsapp" : user?.email ? "email" : "sms";
 
+  let status = "logged_only";
+  if (channel === "whatsapp" && user?.phone && isWhatsappConfigured()) {
+    const link = params.linkUrl ? `\n\n${SITE_URL}${params.linkUrl}` : "";
+    try {
+      const result = await sendWhatsappText({ to: user.phone, body: `${params.body}${link}` });
+      status = result.ok ? "sent" : "failed";
+    } catch (err) {
+      console.error("notify: WhatsApp send failed", err);
+      status = "failed";
+    }
+  }
+
   return prisma.notificationLog.create({
     data: {
       userId: params.userId,
@@ -25,7 +42,7 @@ export async function notify(params: {
       templateName: params.templateName,
       body: params.body,
       linkUrl: params.linkUrl,
-      status: "logged_only",
+      status,
     },
   });
 }

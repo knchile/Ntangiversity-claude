@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { markAllReadAction } from "@/actions/notifications";
+import { isWhatsappConfigured } from "@/lib/whatsapp";
 
 const CHANNEL_LABEL: Record<string, string> = {
   whatsapp: "WhatsApp",
@@ -31,8 +32,9 @@ export default async function NotificationsPage() {
       </div>
 
       <div className="border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
-        Delivered via {CHANNEL_LABEL[notifications[0]?.channel ?? "in_app"]} where possible — WhatsApp/SMS delivery is
-        logged here as a stand-in until a real messaging provider is connected (see the README).
+        {isWhatsappConfigured()
+          ? "Sent via WhatsApp when possible, and always logged here too — check WhatsApp for the real message."
+          : "Delivered via WhatsApp where possible — WhatsApp delivery is logged here as a stand-in until a real messaging provider is connected (see the README)."}
       </div>
 
       {notifications.length === 0 ? (
