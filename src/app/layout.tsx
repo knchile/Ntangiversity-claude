@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Source_Serif_4, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="font-body min-h-screen flex flex-col">
         <Nav user={user ? { fullName: user.fullName, role: user.role } : null} unreadCount={unreadCount} />
         <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );

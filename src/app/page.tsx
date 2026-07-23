@@ -40,7 +40,7 @@ const VALUE_PROPS = [
 
 const HOW_IT_WORKS = [
   ["Create Your Account", "Sign up free in under a minute."],
-  ["Enroll With Mobile Money", "Pay with MTN Mobile Money or Airtel Money — no card required."],
+  ["Enroll With Mobile Money", "Pay with MTN, Airtel, or Zamtel Money — no card required."],
   ["Learn and Get Certified", "Complete the curriculum and earn a certificate that verifies your skills."],
 ];
 
@@ -234,19 +234,6 @@ export default async function LandingPage() {
           Join on WhatsApp
         </a>
       </section>
-
-      <footer className="border-t border-[var(--line-strong)] bg-[var(--paper-raised)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap justify-between items-center gap-4">
-          <div>
-            <div className="font-display font-bold">Ntangiversity.</div>
-            <div className="text-sm text-[var(--slate)]">Africa's AI and digital skills platform.</div>
-          </div>
-          <div className="text-sm text-[var(--slate)] flex flex-wrap gap-x-6 gap-y-1">
-            <span>© {new Date().getFullYear()} Ntangi Technologies</span>
-            <span className="font-mono">Ntangiversity.com</span>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

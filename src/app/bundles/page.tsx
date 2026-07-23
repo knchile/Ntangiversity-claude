@@ -40,6 +40,7 @@ export default async function BundlesPage({ searchParams }: { searchParams: { fa
                 <select name="paymentMethod" className="rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm">
                   <option value="mtn_momo">MTN Mobile Money</option>
                   <option value="airtel_money">Airtel Money</option>
+                  <option value="zamtel_money">Zamtel Money</option>
                 </select>
                 <input
                   name="momoPhone"

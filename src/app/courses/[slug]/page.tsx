@@ -182,7 +182,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
           </details>
           <details className="border-b border-[var(--line)] py-3">
             <summary className="cursor-pointer font-medium">How do I pay?</summary>
-            <p className="text-sm text-[var(--ink-soft)] mt-2">MTN Mobile Money, Airtel Money, or card.</p>
+            <p className="text-sm text-[var(--ink-soft)] mt-2">MTN Mobile Money, Airtel Money, or Zamtel Money.</p>
           </details>
         </section>
 

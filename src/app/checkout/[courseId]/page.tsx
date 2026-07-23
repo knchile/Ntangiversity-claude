@@ -47,6 +47,10 @@ export default async function CheckoutPage({
               <input type="radio" name="paymentMethod" value="airtel_money" className="w-4 h-4" />
               <span className="font-semibold">Airtel Money</span>
             </label>
+            <label className="flex items-center gap-3 border border-[var(--line-strong)] rounded px-4 py-3 bg-[var(--paper-raised)] cursor-pointer has-[:checked]:border-[var(--copper)] has-[:checked]:bg-[var(--copper-soft)]">
+              <input type="radio" name="paymentMethod" value="zamtel_money" className="w-4 h-4" />
+              <span className="font-semibold">Zamtel Money</span>
+            </label>
           </div>
         </fieldset>
 

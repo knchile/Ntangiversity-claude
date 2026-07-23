@@ -47,7 +47,12 @@ export default async function PendingPaymentPage({
   }
   if (payment.status === "failed") redirect(`/checkout/${params.courseId}?failed=1`);
 
-  const methodLabel = payment.paymentMethod === "mtn_momo" ? "MTN Mobile Money" : "Airtel Money";
+  const methodLabel =
+    payment.paymentMethod === "mtn_momo"
+      ? "MTN Mobile Money"
+      : payment.paymentMethod === "airtel_money"
+        ? "Airtel Money"
+        : "Zamtel Money";
 
   return (
     <div className="max-w-md mx-auto px-4 py-16 text-center">

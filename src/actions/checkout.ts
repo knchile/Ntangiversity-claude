@@ -12,6 +12,7 @@ import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinal
 const METHOD_PREFIX: Record<string, string> = {
   mtn_momo: "MOMO",
   airtel_money: "AIRTEL",
+  zamtel_money: "ZAMTEL",
   card: "CARD",
   bank_transfer: "BANK",
 };

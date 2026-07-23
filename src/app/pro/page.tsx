@@ -55,6 +55,7 @@ export default async function ProPage({ searchParams }: { searchParams: { failed
           <select name="paymentMethod" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2">
             <option value="mtn_momo">MTN Mobile Money</option>
             <option value="airtel_money">Airtel Money</option>
+            <option value="zamtel_money">Zamtel Money</option>
           </select>
           <input
             name="momoPhone"
