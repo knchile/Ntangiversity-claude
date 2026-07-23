@@ -5,7 +5,7 @@ import { suspendUserAction, activateUserAction, changeRoleAction } from "@/actio
 export default async function AdminUsersPage({
   searchParams,
 }: {
-  searchParams: { q?: string; role?: string; deleted?: string; deleteError?: string };
+  searchParams: { q?: string; role?: string; deleted?: string; deleteError?: string; activated?: string };
 }) {
   const where: Record<string, unknown> = {};
   if (searchParams.q) where.fullName = { contains: searchParams.q, mode: "insensitive" };
@@ -25,6 +25,11 @@ export default async function AdminUsersPage({
       {searchParams.deleteError && (
         <div className="border-l-2 border-[var(--crit)] bg-[var(--copper-soft)] px-4 py-3 text-sm">
           {searchParams.deleteError}
+        </div>
+      )}
+      {searchParams.activated && (
+        <div className="border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
+          Account activated — they can log in directly now, no code needed.
         </div>
       )}
 
@@ -90,6 +95,11 @@ export default async function AdminUsersPage({
                       <form action={activateUserAction}>
                         <input type="hidden" name="userId" value={u.id} />
                         <button className="text-[var(--good)] font-semibold text-xs">Reactivate</button>
+                      </form>
+                    ) : u.status === "pending_verification" ? (
+                      <form action={activateUserAction}>
+                        <input type="hidden" name="userId" value={u.id} />
+                        <button className="text-[var(--good)] font-semibold text-xs">Activate</button>
                       </form>
                     ) : (
                       <form action={suspendUserAction}>
