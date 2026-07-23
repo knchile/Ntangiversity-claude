@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { loginAction } from "@/actions/auth";
+import { PasswordField } from "@/components/PasswordField";
 
 export default function LoginPage({ searchParams }: { searchParams: { error?: string; recovered?: string } }) {
   return (
@@ -31,12 +32,7 @@ export default function LoginPage({ searchParams }: { searchParams: { error?: st
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Password</label>
-          <input
-            name="password"
-            required
-            type="password"
-            className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
-          />
+          <PasswordField name="password" required autoComplete="current-password" />
         </div>
         <button
           type="submit"

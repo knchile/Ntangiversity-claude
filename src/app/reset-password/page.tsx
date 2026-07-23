@@ -1,4 +1,5 @@
 import { resetPasswordAction } from "@/actions/auth";
+import { PasswordField } from "@/components/PasswordField";
 
 export default function ResetPasswordPage({
   searchParams,
@@ -17,13 +18,7 @@ export default function ResetPasswordPage({
         <input type="hidden" name="phone" value={searchParams.phone ?? ""} />
         <div>
           <label className="block text-sm font-medium mb-1">New password</label>
-          <input
-            name="password"
-            required
-            type="password"
-            minLength={6}
-            className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
-          />
+          <PasswordField name="password" required minLength={6} autoComplete="new-password" />
         </div>
         <button
           type="submit"

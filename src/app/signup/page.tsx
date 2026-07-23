@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signupAction } from "@/actions/auth";
+import { PasswordField } from "@/components/PasswordField";
 
 export default function SignupPage({
   searchParams,
@@ -52,14 +53,7 @@ export default function SignupPage({
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Password</label>
-          <input
-            name="password"
-            required
-            type="password"
-            minLength={6}
-            className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
-            placeholder="At least 6 characters"
-          />
+          <PasswordField name="password" required minLength={6} placeholder="At least 6 characters" autoComplete="new-password" />
         </div>
         <button
           type="submit"

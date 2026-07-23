@@ -1,4 +1,5 @@
 import { recoverAdminAction } from "@/actions/bootstrap";
+import { PasswordField } from "@/components/PasswordField";
 
 export default function AdminBootstrapPage({ searchParams }: { searchParams: { error?: string } }) {
   return (
@@ -20,12 +21,7 @@ export default function AdminBootstrapPage({ searchParams }: { searchParams: { e
       <form action={recoverAdminAction} className="space-y-4">
         <div>
           <label className="block text-sm font-medium mb-1">Recovery key</label>
-          <input
-            name="recoveryKey"
-            required
-            type="password"
-            className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
-          />
+          <PasswordField name="recoveryKey" required />
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Phone number</label>
@@ -60,12 +56,7 @@ export default function AdminBootstrapPage({ searchParams }: { searchParams: { e
           <label className="block text-sm font-medium mb-1">
             Password <span className="text-[var(--slate)] font-normal">(leave blank to keep unchanged)</span>
           </label>
-          <input
-            name="password"
-            type="password"
-            minLength={6}
-            className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
-          />
+          <PasswordField name="password" minLength={6} />
         </div>
         <button
           type="submit"

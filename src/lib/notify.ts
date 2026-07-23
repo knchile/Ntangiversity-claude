@@ -29,3 +29,11 @@ export async function notify(params: {
     },
   });
 }
+
+/** Sends the same notification to every admin account — e.g. "a new student signed up". */
+export async function notifyAdmins(params: { templateName: string; body: string; linkUrl?: string }) {
+  const admins = await prisma.user.findMany({ where: { role: "admin" } });
+  for (const admin of admins) {
+    await notify({ userId: admin.id, templateName: params.templateName, body: params.body, linkUrl: params.linkUrl });
+  }
+}

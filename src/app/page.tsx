@@ -228,7 +228,7 @@ export default async function LandingPage() {
           already check messages.
         </p>
         <a
-          href="https://wa.me/260970000000"
+          href="https://wa.me/260964490577"
           className="inline-block border border-[var(--line-strong)] font-display font-semibold rounded px-6 py-3 hover:bg-[var(--paper-sunk)]"
         >
           Join on WhatsApp

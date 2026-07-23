@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { createSession, clearSession } from "@/lib/auth";
 import { issueOtp, verifyOtp } from "@/lib/otp";
 import { sendOtpEmail, EmailSendError } from "@/lib/email";
+import { notifyAdmins } from "@/lib/notify";
 
 function randomReferralCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -123,6 +124,12 @@ export async function verifyOtpAction(formData: FormData) {
 
     // Referral rewards are credited on the referred user's first paid
     // enrollment (see lib/referrals.ts), not here at signup.
+
+    await notifyAdmins({
+      templateName: "new_student_signup",
+      body: `${user!.fullName} just signed up (${user!.phone}).`,
+      linkUrl: "/admin/users",
+    });
 
     await createSession(user!.id);
     redirect("/interests");
