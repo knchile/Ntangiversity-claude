@@ -4,6 +4,7 @@ import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const display = Archivo({
   subsets: ["latin"],
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="font-body min-h-screen flex flex-col">
         <Nav user={user ? { fullName: user.fullName, role: user.role } : null} unreadCount={unreadCount} />
         <main className="flex-1">{children}</main>
+        <SpeedInsights />
       </body>
     </html>
   );
