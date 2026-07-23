@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getOrderedLessons } from "@/lib/learn";
 import { notify } from "@/lib/notify";
+import { sendCourseCompletionEmail } from "@/lib/email";
 
 function randomCertNumber() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -21,7 +22,7 @@ const PASS_THRESHOLD = 70;
 export async function checkAndIssueCertificate(enrollmentId: string) {
   const enrollment = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
-    include: { course: true },
+    include: { course: true, student: true },
   });
   if (!enrollment) return { issued: false as const };
 
@@ -83,6 +84,17 @@ export async function checkAndIssueCertificate(enrollmentId: string) {
     body: `Congratulations! Your certificate for ${enrollment.course.title} is ready.`,
     linkUrl: `/verify/${certificate.certificateNumber}`,
   });
+
+  try {
+    await sendCourseCompletionEmail({
+      to: enrollment.student.email,
+      toName: enrollment.student.fullName,
+      courseTitle: enrollment.course.title,
+      certificateNumber: certificate.certificateNumber,
+    });
+  } catch (err) {
+    console.error("sendCourseCompletionEmail failed", err);
+  }
 
   return { issued: true as const, certificate };
 }

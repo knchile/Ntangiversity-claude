@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { publishLaunchContent } from "@/lib/launchContent";
 import { publishTestCourse } from "@/lib/testCourse";
+import { sendAnnouncementEmail, isEmailConfigured } from "@/lib/email";
 
 async function requireAdmin() {
   const user = await getCurrentUser();
@@ -243,4 +244,51 @@ export async function publishTestCourseAction() {
   await requireAdmin();
   await publishTestCourse(prisma);
   redirect("/admin/settings?testCourseReady=1");
+}
+
+/**
+ * Sends a one-off announcement/marketing email to a whole audience segment.
+ * Sends one Brevo call per recipient, sequentially — fine at Ntangiversity's
+ * current scale; if the user base grows into the thousands this should move
+ * to Brevo's bulk/campaign API instead of a loop of transactional sends.
+ */
+export async function sendAnnouncementAction(formData: FormData) {
+  await requireAdmin();
+  const subject = String(formData.get("subject") ?? "").trim();
+  const message = String(formData.get("message") ?? "").trim();
+  const audience = String(formData.get("audience") ?? "students");
+
+  if (!subject || !message) {
+    redirect(`/admin/marketing?error=${encodeURIComponent("Subject and message are both required.")}`);
+  }
+  if (!isEmailConfigured()) {
+    redirect(
+      `/admin/marketing?error=${encodeURIComponent("Email isn't configured yet — set BREVO_API_KEY and BREVO_SENDER_EMAIL first.")}`
+    );
+  }
+
+  const roleFilter = audience === "students" ? "student" : audience === "instructors" ? "instructor" : undefined;
+  const recipients = await prisma.user.findMany({
+    where: { status: "active", ...(roleFilter ? { role: roleFilter } : { role: { not: "admin" } }) },
+    select: { email: true, fullName: true },
+  });
+
+  const bodyHtml = message
+    .split(/\n{2,}/)
+    .map((para) => `<p>${para.replace(/\n/g, "<br>")}</p>`)
+    .join("");
+
+  let sent = 0;
+  let failed = 0;
+  for (const recipient of recipients) {
+    try {
+      await sendAnnouncementEmail({ to: recipient.email, toName: recipient.fullName, subject, bodyHtml });
+      sent++;
+    } catch (err) {
+      console.error("sendAnnouncementEmail failed", recipient.email, err);
+      failed++;
+    }
+  }
+
+  redirect(`/admin/marketing?sent=${sent}&failed=${failed}`);
 }

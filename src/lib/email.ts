@@ -2,6 +2,10 @@ const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 
 export class EmailSendError extends Error {}
 
+export function isEmailConfigured() {
+  return Boolean(process.env.BREVO_API_KEY && process.env.BREVO_SENDER_EMAIL);
+}
+
 /**
  * Sends a real transactional email via Brevo. In production, a missing
  * BREVO_API_KEY is a hard error — real users must actually receive their
@@ -76,4 +80,62 @@ export async function sendOtpEmail(params: {
     </div>
   `;
   return sendEmail({ to: params.to, toName: params.toName, subject: copy.subject, html });
+}
+
+/**
+ * Sent right after a new account finishes email verification — separate
+ * from the OTP email itself. Non-critical: callers should catch and log
+ * failures rather than let a Brevo hiccup break the signup flow.
+ */
+export async function sendWelcomeEmail(params: { to: string; toName: string }) {
+  const html = `
+    <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #16211C;">
+      <h1 style="font-size: 20px;">Welcome to Ntangiversity, ${params.toName}!</h1>
+      <p>Your account is verified and ready to go. A few things to do next:</p>
+      <ul>
+        <li>Browse the course catalog and enroll in your first course</li>
+        <li>Set your interests so we can point you at what's relevant</li>
+        <li>Learn at your own pace — a certificate is issued automatically the moment you finish a course</li>
+      </ul>
+      <p><a href="https://www.ntangiversity.com/courses" style="color: #B5541D;">Browse courses &rarr;</a></p>
+      <p style="color: #5B665F; font-size: 13px;">You're receiving this because you created an account at Ntangiversity.com.</p>
+    </div>
+  `;
+  return sendEmail({ to: params.to, toName: params.toName, subject: "Welcome to Ntangiversity", html });
+}
+
+/** Sent when a student finishes a course and their certificate is issued. */
+export async function sendCourseCompletionEmail(params: {
+  to: string;
+  toName: string;
+  courseTitle: string;
+  certificateNumber: string;
+}) {
+  const html = `
+    <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #16211C;">
+      <h1 style="font-size: 20px;">You did it, ${params.toName}!</h1>
+      <p>You've completed <strong>${params.courseTitle}</strong> and earned a certificate.</p>
+      <p><a href="https://www.ntangiversity.com/verify/${params.certificateNumber}" style="color: #B5541D;">View your certificate &rarr;</a></p>
+      <p style="color: #5B665F; font-size: 13px;">Certificate number: ${params.certificateNumber}</p>
+    </div>
+  `;
+  return sendEmail({
+    to: params.to,
+    toName: params.toName,
+    subject: `You've completed ${params.courseTitle}`,
+    html,
+  });
+}
+
+/** Sent by an admin to a batch of recipients — announcements, marketing, etc. */
+export async function sendAnnouncementEmail(params: { to: string; toName: string; subject: string; bodyHtml: string }) {
+  const html = `
+    <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #16211C;">
+      ${params.bodyHtml}
+      <p style="color: #5B665F; font-size: 13px; margin-top: 24px;">
+        You're receiving this because you have an account at Ntangiversity.com.
+      </p>
+    </div>
+  `;
+  return sendEmail({ to: params.to, toName: params.toName, subject: params.subject, html });
 }

@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { createSession, clearSession } from "@/lib/auth";
 import { issueOtp, verifyOtp } from "@/lib/otp";
-import { sendOtpEmail, EmailSendError } from "@/lib/email";
+import { sendOtpEmail, sendWelcomeEmail, EmailSendError } from "@/lib/email";
 import { notifyAdmins } from "@/lib/notify";
 
 function randomReferralCode() {
@@ -130,6 +130,13 @@ export async function verifyOtpAction(formData: FormData) {
       body: `${user!.fullName} just signed up (${user!.phone}).`,
       linkUrl: "/admin/users",
     });
+
+    // Best-effort — a welcome email failing shouldn't block the signup itself.
+    try {
+      await sendWelcomeEmail({ to: user!.email, toName: user!.fullName });
+    } catch (err) {
+      console.error("sendWelcomeEmail failed", err);
+    }
 
     await createSession(user!.id);
     redirect("/interests");
