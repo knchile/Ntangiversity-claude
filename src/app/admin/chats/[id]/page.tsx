@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { sendAdminReplyAction, closeConversationAction } from "@/actions/chat";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function AdminChatDetailPage({ params }: { params: { id: st
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-4">
-      {conversation!.status !== "closed" && <meta httpEquiv="refresh" content="5" />}
+      {conversation!.status !== "closed" && <AutoRefresh intervalMs={5000} />}
 
       <div className="flex items-center justify-between gap-3">
         <div>

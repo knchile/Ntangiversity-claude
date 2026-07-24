@@ -4,6 +4,7 @@ import { formatZmw } from "@/lib/format";
 import { isAstragateConfigured, fetchTransactionStatus } from "@/lib/astragate";
 import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
 import { simulateBundleApprovalAction, simulateBundleFailureAction } from "@/actions/bundles";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export default async function BundlePendingPage({
 
   return (
     <div className="max-w-md mx-auto px-4 py-16 text-center">
-      {astragateOn && <meta httpEquiv="refresh" content="4" />}
+      {astragateOn && <AutoRefresh intervalMs={4000} />}
       <div className="mx-auto w-14 h-14 rounded-full border-4 border-[var(--copper)] border-t-transparent animate-spin mb-6" />
       <h1 className="font-display font-bold text-2xl mb-2">Check your phone</h1>
       <p className="text-[var(--ink-soft)] mb-8">

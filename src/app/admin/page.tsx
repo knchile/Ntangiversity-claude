@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatZmw } from "@/lib/format";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <meta httpEquiv="refresh" content="20" />
+      <AutoRefresh intervalMs={20000} />
       <h1 className="font-display font-bold text-3xl">Overview</h1>
 
       <div className="grid sm:grid-cols-4 gap-4">

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { sendCourseMessageAction } from "@/actions/messages";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export default async function CourseMessagesPage({ params }: { params: { enrollm
 
   return (
     <div className="max-w-xl mx-auto px-4 py-10 space-y-4">
-      <meta httpEquiv="refresh" content="10" />
+      <AutoRefresh intervalMs={10000} />
       <Link href={backHref} className="text-sm text-[var(--slate)] hover:text-[var(--ink)]">
         ← {enrollment.course.title}
       </Link>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatZmw } from "@/lib/format";
 import { overridePaymentStatusAction } from "@/actions/admin";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10">
-      <meta httpEquiv="refresh" content="20" />
+      <AutoRefresh intervalMs={20000} />
       <h1 className="font-display font-bold text-3xl">Payment reconciliation</h1>
 
       {searchParams.reconciled && (

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { formatZmw } from "@/lib/format";
 import { HorizontalBarChart, TrendBarChart } from "@/components/charts";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,7 @@ export default async function AdminAnalyticsPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10">
-      <meta httpEquiv="refresh" content="30" />
+      <AutoRefresh intervalMs={30000} />
       <h1 className="font-display font-bold text-3xl">Platform analytics</h1>
 
       <div className="grid sm:grid-cols-4 gap-4">
