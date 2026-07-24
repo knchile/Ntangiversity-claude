@@ -93,6 +93,7 @@ export async function updateCourseAction(formData: FormData) {
       priceZmw,
       isFree: priceZmw === 0,
       dataSaverAvailable: formData.get("dataSaverAvailable") === "on",
+      thumbnailUrl: String(formData.get("thumbnailUrl") ?? ""),
     },
   });
   revalidatePath(`/instructor/courses/${courseId}`);
@@ -121,6 +122,15 @@ export async function deleteModuleAction(formData: FormData) {
   await requireOwnCourse(courseId);
   await prisma.module.delete({ where: { id: moduleId } });
   redirect(`/instructor/courses/${courseId}`);
+}
+
+export async function updateModuleAction(formData: FormData) {
+  const courseId = String(formData.get("courseId") ?? "");
+  const moduleId = String(formData.get("moduleId") ?? "");
+  await requireOwnCourse(courseId);
+  const title = String(formData.get("title") ?? "").trim();
+  if (title) await prisma.module.update({ where: { id: moduleId }, data: { title } });
+  redirect(`/instructor/courses/${courseId}?moduleSaved=1`);
 }
 
 export async function createLessonAction(formData: FormData) {
@@ -161,6 +171,27 @@ export async function deleteLessonAction(formData: FormData) {
   await requireOwnCourse(courseId);
   await prisma.lesson.delete({ where: { id: lessonId } });
   redirect(`/instructor/courses/${courseId}`);
+}
+
+export async function updateLessonAction(formData: FormData) {
+  const courseId = String(formData.get("courseId") ?? "");
+  const lessonId = String(formData.get("lessonId") ?? "");
+  await requireOwnCourse(courseId);
+
+  const lessonType = String(formData.get("lessonType") ?? "text");
+  const title = String(formData.get("title") ?? "");
+  const contentBody = String(formData.get("contentBody") ?? "") || null;
+  const contentUrl = String(formData.get("contentUrl") ?? "") || null;
+  const videoDurationSeconds = formData.get("videoDurationSeconds")
+    ? Number(formData.get("videoDurationSeconds"))
+    : null;
+  const isPreviewable = formData.get("isPreviewable") === "on";
+
+  await prisma.lesson.update({
+    where: { id: lessonId },
+    data: { title, lessonType, contentBody, contentUrl, videoDurationSeconds, isPreviewable },
+  });
+  redirect(`/instructor/courses/${courseId}?lessonSaved=1`);
 }
 
 export async function addQuizQuestionAction(formData: FormData) {

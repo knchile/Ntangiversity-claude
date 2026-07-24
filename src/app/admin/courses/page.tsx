@@ -42,6 +42,9 @@ export default async function AdminCoursesPage({
                       by {c.instructor.fullName} · {c.isFree ? "Free" : formatZmw(c.priceZmw)}
                     </div>
                   </div>
+                  <Link href={`/instructor/courses/${c.id}`} className="text-sm font-semibold text-[var(--copper-strong)] whitespace-nowrap">
+                    Edit curriculum →
+                  </Link>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <form action={approveCourseAction}>
@@ -78,6 +81,7 @@ export default async function AdminCoursesPage({
                 <th className="text-left px-3 py-2">Instructor</th>
                 <th className="text-left px-3 py-2">Status</th>
                 <th className="text-left px-3 py-2">Price</th>
+                <th className="text-left px-3 py-2"></th>
               </tr>
             </thead>
             <tbody>
@@ -87,6 +91,11 @@ export default async function AdminCoursesPage({
                   <td className="px-3 py-2">{c.instructor.fullName}</td>
                   <td className="px-3 py-2 font-mono text-xs uppercase">{c.status}</td>
                   <td className="px-3 py-2 font-mono">{c.isFree ? "Free" : formatZmw(c.priceZmw)}</td>
+                  <td className="px-3 py-2">
+                    <Link href={`/instructor/courses/${c.id}`} className="text-xs font-semibold text-[var(--copper-strong)]">
+                      Edit →
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

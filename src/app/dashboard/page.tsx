@@ -193,6 +193,7 @@ export default async function DashboardPage() {
                   <th className="text-left px-3 py-2">Amount</th>
                   <th className="text-left px-3 py-2">Status</th>
                   <th className="text-left px-3 py-2">Reference</th>
+                  <th className="text-left px-3 py-2"></th>
                 </tr>
               </thead>
               <tbody>
@@ -215,6 +216,13 @@ export default async function DashboardPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2 font-mono text-xs">{p.providerReference}</td>
+                    <td className="px-3 py-2">
+                      {p.status === "successful" && (
+                        <Link href={`/receipt/${p.id}`} className="text-xs font-semibold text-[var(--copper-strong)]">
+                          Receipt
+                        </Link>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

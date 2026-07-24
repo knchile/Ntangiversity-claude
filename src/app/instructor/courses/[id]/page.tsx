@@ -7,8 +7,10 @@ import {
   updateCourseAction,
   submitCourseForReviewAction,
   createModuleAction,
+  updateModuleAction,
   deleteModuleAction,
   createLessonAction,
+  updateLessonAction,
   deleteLessonAction,
 } from "@/actions/instructor";
 
@@ -25,7 +27,14 @@ export default async function EditCoursePage({
   searchParams,
 }: {
   params: { id: string };
-  searchParams: { saved?: string; submitted?: string; moduleAdded?: string; lessonAdded?: string };
+  searchParams: {
+    saved?: string;
+    submitted?: string;
+    moduleAdded?: string;
+    lessonAdded?: string;
+    moduleSaved?: string;
+    lessonSaved?: string;
+  };
 }) {
   const user = await getCurrentUser();
   if (!user || (user.role !== "instructor" && user.role !== "admin")) redirect("/login");
@@ -50,7 +59,7 @@ export default async function EditCoursePage({
         </div>
       </div>
 
-      {(searchParams.saved || searchParams.submitted) && (
+      {(searchParams.saved || searchParams.submitted || searchParams.moduleSaved || searchParams.lessonSaved) && (
         <div className="border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
           {searchParams.submitted ? "Submitted for review." : "Saved."}
         </div>
@@ -132,6 +141,25 @@ export default async function EditCoursePage({
               className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm"
             />
           </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">
+              Thumbnail image URL{" "}
+              <span className="text-[var(--slate)] font-normal">
+                (upload your image anywhere that gives you a direct link — e.g. Imgur, Cloudinary, or a file host —
+                then paste that link here)
+              </span>
+            </label>
+            <input
+              name="thumbnailUrl"
+              defaultValue={course.thumbnailUrl}
+              placeholder="https://..."
+              className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm"
+            />
+            {course.thumbnailUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={course.thumbnailUrl} alt="" className="mt-2 h-24 rounded border border-[var(--line)] object-cover" />
+            )}
+          </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="dataSaverAvailable" defaultChecked={course.dataSaverAvailable} className="w-4 h-4" />
             An audio-only / low-bandwidth version is available for this course
@@ -147,34 +175,98 @@ export default async function EditCoursePage({
         <div className="space-y-4">
           {course.modules.map((m) => (
             <div key={m.id} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-display font-semibold">{m.title}</h3>
+              <div className="flex items-center justify-between mb-2 gap-3">
+                <details className="flex-1 min-w-0">
+                  <summary className="cursor-pointer font-display font-semibold list-none">{m.title}</summary>
+                  <form action={updateModuleAction} className="mt-2 flex gap-2">
+                    <input type="hidden" name="courseId" value={course.id} />
+                    <input type="hidden" name="moduleId" value={m.id} />
+                    <input
+                      name="title"
+                      required
+                      defaultValue={m.title}
+                      className="flex-1 rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-1.5 text-sm"
+                    />
+                    <button className="bg-[var(--pine)] text-white rounded px-3 py-1.5 text-xs font-semibold">Rename</button>
+                  </form>
+                </details>
                 <form action={deleteModuleAction}>
                   <input type="hidden" name="courseId" value={course.id} />
                   <input type="hidden" name="moduleId" value={m.id} />
-                  <button className="text-xs text-[var(--crit)]">Remove module</button>
+                  <button className="text-xs text-[var(--crit)] whitespace-nowrap">Remove module</button>
                 </form>
               </div>
               <ul className="mb-3">
                 {m.lessons.map((l) => (
-                  <li key={l.id} className="flex items-center justify-between text-sm py-1.5 border-t border-[var(--line)] first:border-t-0">
-                    <span className="flex items-center gap-2">
-                      <span className="font-mono text-[var(--pine)] w-4">{LESSON_ICON[l.lessonType]}</span>
-                      {l.title}
-                      {l.isPreviewable && <span className="text-xs font-mono text-[var(--pine)]">preview</span>}
-                    </span>
-                    <span className="flex items-center gap-3">
-                      {l.lessonType === "quiz" && (
-                        <Link href={`/instructor/courses/${course.id}/lessons/${l.id}/quiz`} className="text-xs text-[var(--copper-strong)] font-medium">
-                          Manage questions
-                        </Link>
-                      )}
-                      <form action={deleteLessonAction}>
+                  <li key={l.id} className="text-sm py-1.5 border-t border-[var(--line)] first:border-t-0">
+                    <details>
+                      <summary className="flex items-center justify-between cursor-pointer list-none">
+                        <span className="flex items-center gap-2">
+                          <span className="font-mono text-[var(--pine)] w-4">{LESSON_ICON[l.lessonType]}</span>
+                          {l.title}
+                          {l.isPreviewable && <span className="text-xs font-mono text-[var(--pine)]">preview</span>}
+                        </span>
+                        <span className="flex items-center gap-3">
+                          {l.lessonType === "quiz" && (
+                            <Link href={`/instructor/courses/${course.id}/lessons/${l.id}/quiz`} className="text-xs text-[var(--copper-strong)] font-medium">
+                              Manage questions
+                            </Link>
+                          )}
+                          <span className="text-xs text-[var(--copper-strong)] font-medium">Edit</span>
+                          <form action={deleteLessonAction}>
+                            <input type="hidden" name="courseId" value={course.id} />
+                            <input type="hidden" name="lessonId" value={l.id} />
+                            <button className="text-xs text-[var(--crit)]">Remove</button>
+                          </form>
+                        </span>
+                      </summary>
+                      <form action={updateLessonAction} className="mt-3 space-y-2">
                         <input type="hidden" name="courseId" value={course.id} />
                         <input type="hidden" name="lessonId" value={l.id} />
-                        <button className="text-xs text-[var(--crit)]">Remove</button>
+                        <input
+                          name="title"
+                          required
+                          defaultValue={l.title}
+                          placeholder="Lesson title"
+                          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
+                        />
+                        <select
+                          name="lessonType"
+                          defaultValue={l.lessonType}
+                          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
+                        >
+                          <option value="text">Text</option>
+                          <option value="video">Video</option>
+                          <option value="quiz">Quiz</option>
+                          <option value="assignment">Assignment</option>
+                          <option value="live_session_link">Live session link</option>
+                        </select>
+                        <textarea
+                          name="contentBody"
+                          defaultValue={l.contentBody ?? ""}
+                          placeholder="Text/markdown content or assignment instructions"
+                          rows={3}
+                          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
+                        />
+                        <input
+                          name="contentUrl"
+                          defaultValue={l.contentUrl ?? ""}
+                          placeholder="Video URL (if applicable)"
+                          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
+                        />
+                        <input
+                          name="videoDurationSeconds"
+                          type="number"
+                          defaultValue={l.videoDurationSeconds ?? ""}
+                          placeholder="Video duration (seconds)"
+                          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
+                        />
+                        <label className="flex items-center gap-2">
+                          <input type="checkbox" name="isPreviewable" defaultChecked={l.isPreviewable} className="w-4 h-4" /> Free preview
+                        </label>
+                        <button className="bg-[var(--pine)] text-white rounded px-4 py-1.5 text-sm font-semibold">Save lesson</button>
                       </form>
-                    </span>
+                    </details>
                   </li>
                 ))}
               </ul>
