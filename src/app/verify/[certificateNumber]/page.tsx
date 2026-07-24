@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { formatDate } from "@/lib/format";
 
 export default async function VerifyCertificatePage({ params }: { params: { certificateNumber: string } }) {
   const certificate = await prisma.certificate.findUnique({
@@ -33,7 +34,7 @@ export default async function VerifyCertificatePage({ params }: { params: { cert
             <div className="flex items-center justify-center gap-8 text-sm mb-6">
               <div>
                 <div className="text-xs uppercase tracking-wide text-[var(--slate)] mb-0.5">Completion Date</div>
-                <div className="font-display font-semibold">{certificate.issuedAt.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</div>
+                <div className="font-display font-semibold">{formatDate(certificate.issuedAt)}</div>
               </div>
               {certificate.gradeOrScore != null && (
                 <div>

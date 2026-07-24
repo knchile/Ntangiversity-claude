@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { formatZmw } from "@/lib/format";
+import { formatZmw, formatDate } from "@/lib/format";
 import { initiateSubscriptionPaymentAction, cancelSubscriptionAction } from "@/actions/subscription";
 
 export default async function ProPage({ searchParams }: { searchParams: { failed?: string } }) {
@@ -42,7 +42,7 @@ export default async function ProPage({ searchParams }: { searchParams: { failed
       ) : isActive ? (
         <div>
           <div className="border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm mb-4">
-            Active until {subscription!.currentPeriodEnd.toLocaleDateString()}
+            Active until {formatDate(subscription!.currentPeriodEnd)}
           </div>
           <form action={cancelSubscriptionAction}>
             <button className="w-full border border-[var(--line-strong)] font-semibold rounded px-4 py-3 hover:bg-[var(--paper-sunk)]">

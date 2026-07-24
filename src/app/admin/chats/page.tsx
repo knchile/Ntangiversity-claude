@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { formatDateTime } from "@/lib/format";
 
 const STATUS_LABEL: Record<string, string> = {
   bot: "Bot handling",
@@ -51,7 +52,7 @@ export default async function AdminChatsPage() {
               <p className="text-sm text-[var(--ink-soft)] line-clamp-1">
                 {c.messages[0]?.body ?? "No messages yet."}
               </p>
-              <p className="text-xs text-[var(--slate)] font-mono mt-1">{c.updatedAt.toLocaleString()}</p>
+              <p className="text-xs text-[var(--slate)] font-mono mt-1">{formatDateTime(c.updatedAt)}</p>
             </Link>
           ))}
         </div>

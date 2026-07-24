@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { formatZmw } from "@/lib/format";
+import { formatZmw, formatDate } from "@/lib/format";
 
 const METHOD_LABEL: Record<string, string> = {
   mtn_momo: "MTN Mobile Money",
@@ -69,7 +69,7 @@ export default async function ReceiptPage({ params }: { params: { paymentId: str
           <Row label="Payment method" value={METHOD_LABEL[payment.paymentMethod] ?? payment.paymentMethod} />
           <Row
             label="Date"
-            value={payment.createdAt.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
+            value={formatDate(payment.createdAt)}
           />
           <Row label="Reference" value={payment.providerReference} mono />
         </div>

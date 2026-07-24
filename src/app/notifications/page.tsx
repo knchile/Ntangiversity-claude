@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { markAllReadAction } from "@/actions/notifications";
 import { isWhatsappConfigured } from "@/lib/whatsapp";
+import { formatDateTime } from "@/lib/format";
 
 const CHANNEL_LABEL: Record<string, string> = {
   whatsapp: "WhatsApp",
@@ -50,7 +51,7 @@ export default async function NotificationsPage() {
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="font-mono text-xs uppercase text-[var(--slate)]">{CHANNEL_LABEL[n.channel]}</span>
-                <span className="font-mono text-xs text-[var(--slate)]">{n.createdAt.toLocaleString()}</span>
+                <span className="font-mono text-xs text-[var(--slate)]">{formatDateTime(n.createdAt)}</span>
               </div>
               <p>{n.body}</p>
               {n.linkUrl && (

@@ -4,13 +4,13 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getCourseProgressPercent } from "@/lib/progress";
 import { getOrderedLessons } from "@/lib/learn";
-import { CATEGORY_LABELS, formatZmw } from "@/lib/format";
+import { CATEGORY_LABELS, formatZmw, formatDate, formatDateTime } from "@/lib/format";
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const [enrollments, certificates, payments, subscription, referralRewards] = await Promise.all([
+  const [enrollments, certificates, payments, subscription, referralRewards, consultations] = await Promise.all([
     prisma.enrollment.findMany({
       where: { studentId: user.id },
       include: { course: true },
@@ -20,6 +20,11 @@ export default async function DashboardPage() {
     prisma.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 10 }),
     prisma.subscription.findUnique({ where: { userId: user.id } }),
     prisma.referralReward.findMany({ where: { referrerId: user.id } }),
+    prisma.consultationBooking.findMany({
+      where: { studentId: user.id, status: "confirmed" },
+      include: { instructor: true, course: true, slot: true },
+      orderBy: { slot: { startsAt: "asc" } },
+    }),
   ]);
 
   const withProgress = await Promise.all(
@@ -159,7 +164,7 @@ export default async function DashboardPage() {
           <h2 className="font-display font-bold text-lg mb-3">Ntangiversity Pro</h2>
           {subscription && subscription.status === "active" ? (
             <div className="border border-[var(--line-strong)] bg-[var(--pine-soft)] rounded p-4 text-sm">
-              Active until {subscription.currentPeriodEnd.toLocaleDateString()}
+              Active until {formatDate(subscription.currentPeriodEnd)}
             </div>
           ) : (
             <Link
@@ -181,6 +186,26 @@ export default async function DashboardPage() {
         </div>
       </section>
 
+      {consultations.length > 0 && (
+        <section>
+          <h2 className="font-display font-bold text-lg mb-3">Upcoming consultations</h2>
+          <div className="space-y-2">
+            {consultations.map((c) => (
+              <div key={c.id} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold">{c.instructor.fullName}</span>
+                  <span className="font-mono text-xs text-[var(--slate)]">
+                    {formatDateTime(c.slot.startsAt)}
+                  </span>
+                </div>
+                {c.course && <div className="text-xs text-[var(--copper-strong)] font-semibold mt-0.5">{c.course.title}</div>}
+                {c.topic && <p className="text-[var(--ink-soft)] mt-1">{c.topic}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {payments.length > 0 && (
         <section>
           <h2 className="font-display font-bold text-lg mb-3">Payments</h2>
@@ -199,7 +224,7 @@ export default async function DashboardPage() {
               <tbody>
                 {payments.map((p) => (
                   <tr key={p.id} className="border-t border-[var(--line)]">
-                    <td className="px-3 py-2">{p.createdAt.toLocaleDateString()}</td>
+                    <td className="px-3 py-2">{formatDate(p.createdAt)}</td>
                     <td className="px-3 py-2">{p.paymentMethod}</td>
                     <td className="px-3 py-2 font-mono">{formatZmw(p.amount)}</td>
                     <td className="px-3 py-2">
