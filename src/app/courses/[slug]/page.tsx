@@ -60,6 +60,14 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
           <div className="text-xs font-display font-semibold uppercase tracking-wide text-[var(--copper-strong)] mb-2">
             {CATEGORY_LABELS[course.category]}
           </div>
+          {user && (user.role === "admin" || user.id === course.instructorId) && (
+            <Link
+              href={`/instructor/courses/${course.id}`}
+              className="inline-block mb-3 text-xs font-semibold text-[var(--copper-strong)] border border-[var(--copper)] rounded-full px-3 py-1"
+            >
+              Edit this course →
+            </Link>
+          )}
           <h1 className="font-display font-bold text-3xl sm:text-4xl mb-2 text-balance">{course.title}</h1>
           {course.shortPitch && <p className="text-lg text-[var(--ink-soft)] mb-4">{course.shortPitch}</p>}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--ink-soft)] font-mono">

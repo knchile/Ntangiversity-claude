@@ -44,7 +44,15 @@ export default async function InstructorStudioPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex items-center justify-between mb-8">
         <h1 className="font-display font-bold text-3xl">Instructor Studio</h1>
-        <span className="text-sm text-[var(--ink-soft)]">{user.fullName}</span>
+        <div className="flex items-center gap-4">
+          <Link href="/instructor/availability" className="text-sm font-semibold text-[var(--copper-strong)]">
+            Consultations
+          </Link>
+          <Link href="/instructor/messages" className="text-sm font-semibold text-[var(--copper-strong)]">
+            Messages
+          </Link>
+          <span className="text-sm text-[var(--ink-soft)]">{user.fullName}</span>
+        </div>
       </div>
 
       <section className="mb-10 border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">

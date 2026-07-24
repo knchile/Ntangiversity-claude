@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { CourseCard } from "@/components/CourseCard";
 import { toCourseCards } from "@/lib/courses";
 import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/format";
+import { PromoBanners } from "@/components/PromoBanners";
 
 type SearchParams = {
   q?: string;
@@ -58,6 +59,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <PromoBanners />
       <h1 className="font-display font-bold text-3xl mb-6">Course catalog</h1>
 
       <form method="GET" className="mb-6">

@@ -32,6 +32,9 @@ export function Nav({
           <Link href="/pro" className="hover:text-[var(--ink)]">
             Pro
           </Link>
+          <Link href="/calendar" className="hover:text-[var(--ink)]">
+            Calendar
+          </Link>
           <Link href="/instructor/apply" className="hover:text-[var(--ink)]">
             Become an Instructor
           </Link>

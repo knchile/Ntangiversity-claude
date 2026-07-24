@@ -7,6 +7,7 @@ import { getOrderedLessons } from "@/lib/learn";
 import { getCourseProgressPercent } from "@/lib/progress";
 import { markLessonCompleteAction, downloadForOfflineAction, postQuestionAction, postAnswerAction } from "@/actions/learning";
 import { submitQuizAction, submitAssignmentAction } from "@/actions/assessments";
+import { formatDateShort } from "@/lib/format";
 
 const LESSON_ICON: Record<string, string> = {
   video: "▶",
@@ -28,7 +29,7 @@ export default async function LessonPlayerPage({
 
   const enrollment = await prisma.enrollment.findUnique({
     where: { id: params.enrollmentId },
-    include: { course: true },
+    include: { course: { include: { instructor: true } } },
   });
   if (!enrollment || enrollment.studentId !== user.id) redirect("/dashboard");
 
@@ -64,9 +65,19 @@ export default async function LessonPlayerPage({
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid lg:grid-cols-[1fr_300px] gap-8">
       <div>
         <div className="mb-4">
-          <Link href={`/courses/${enrollment.course.slug}`} className="text-sm text-[var(--slate)] hover:text-[var(--ink)]">
-            ← {enrollment.course.title}
-          </Link>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <Link href={`/courses/${enrollment.course.slug}`} className="text-sm text-[var(--slate)] hover:text-[var(--ink)]">
+              ← {enrollment.course.title}
+            </Link>
+            <div className="flex items-center gap-4">
+              <Link href={`/learn/${enrollment.id}/consultation`} className="text-sm font-semibold text-[var(--copper-strong)]">
+                Book consultation
+              </Link>
+              <Link href={`/learn/${enrollment.id}/messages`} className="text-sm font-semibold text-[var(--copper-strong)]">
+                Message {enrollment.course.instructor.fullName} →
+              </Link>
+            </div>
+          </div>
           <div className="h-1.5 rounded-full bg-[var(--line-strong)] overflow-hidden mt-2">
             <div className="h-full bg-[var(--pine)]" style={{ width: `${progressPercent}%` }} />
           </div>
@@ -192,7 +203,7 @@ export default async function LessonPlayerPage({
               <div key={q.id} className="border border-[var(--line)] rounded p-3">
                 <div className="text-sm">
                   <span className="font-semibold">{q.student.fullName}</span>{" "}
-                  <span className="text-[var(--slate)] text-xs font-mono">{q.createdAt.toLocaleDateString()}</span>
+                  <span className="text-[var(--slate)] text-xs font-mono">{formatDateShort(q.createdAt)}</span>
                 </div>
                 <p className="text-sm mt-1">{q.body}</p>
                 <div className="mt-2 pl-4 border-l border-[var(--line)] space-y-2">

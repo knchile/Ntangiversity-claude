@@ -1,5 +1,19 @@
 import { prisma } from "@/lib/db";
 import { formatZmw } from "@/lib/format";
+import { HorizontalBarChart, TrendBarChart } from "@/components/charts";
+
+export const dynamic = "force-dynamic";
+
+function dayBuckets(days: number) {
+  const buckets: Record<string, number> = {};
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - i);
+    buckets[d.toISOString().slice(0, 10)] = 0;
+  }
+  return buckets;
+}
 
 export default async function AdminAnalyticsPage() {
   const courses = await prisma.course.findMany({ where: { status: "published" } });
@@ -22,18 +36,41 @@ export default async function AdminAnalyticsPage() {
 
   const byEnrollment = [...withStats].sort((a, b) => b.enrollmentCount - a.enrollmentCount);
   const top5 = byEnrollment.slice(0, 5);
-  const bottom5 = [...byEnrollment].reverse().slice(0, 5);
+  const byRevenue = [...withStats].sort((a, b) => b.revenue - a.revenue).slice(0, 5);
 
   const totalRevenue = withStats.reduce((s, c) => s + c.revenue, 0);
   const totalEnrollments = withStats.reduce((s, c) => s + c.enrollmentCount, 0);
   const last30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const [enrollmentsLast30, revenueLast30] = await Promise.all([
+  const [enrollmentsLast30, revenueLast30, recentEnrollments, recentPayments] = await Promise.all([
     prisma.enrollment.count({ where: { enrolledAt: { gte: last30 } } }),
     prisma.payment.aggregate({ where: { status: "successful", createdAt: { gte: last30 } }, _sum: { amount: true } }),
+    prisma.enrollment.findMany({ where: { enrolledAt: { gte: last30 } }, select: { enrolledAt: true } }),
+    prisma.payment.findMany({
+      where: { status: "successful", createdAt: { gte: last30 } },
+      select: { createdAt: true, amount: true },
+    }),
   ]);
+
+  const enrollmentBuckets = dayBuckets(30);
+  for (const e of recentEnrollments) {
+    const key = e.enrolledAt.toISOString().slice(0, 10);
+    if (key in enrollmentBuckets) enrollmentBuckets[key]++;
+  }
+  const enrollmentTrend = Object.entries(enrollmentBuckets).map(([date, value]) => ({
+    label: date.slice(5),
+    value,
+  }));
+
+  const revenueBuckets = dayBuckets(30);
+  for (const p of recentPayments) {
+    const key = p.createdAt.toISOString().slice(0, 10);
+    if (key in revenueBuckets) revenueBuckets[key] += p.amount;
+  }
+  const revenueTrend = Object.entries(revenueBuckets).map(([date, value]) => ({ label: date.slice(5), value }));
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+      <meta httpEquiv="refresh" content="30" />
       <h1 className="font-display font-bold text-3xl">Platform analytics</h1>
 
       <div className="grid sm:grid-cols-4 gap-4">
@@ -51,27 +88,24 @@ export default async function AdminAnalyticsPage() {
       </div>
 
       <div className="grid sm:grid-cols-2 gap-8">
-        <section>
-          <h2 className="font-display font-bold text-lg mb-3">Top 5 by enrollment</h2>
-          <ol className="space-y-2 text-sm">
-            {top5.map((c) => (
-              <li key={c.title} className="flex justify-between border-b border-[var(--line)] pb-2">
-                <span>{c.title}</span>
-                <span className="font-mono">{c.enrollmentCount}</span>
-              </li>
-            ))}
-          </ol>
+        <section className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
+          <h2 className="font-display font-bold text-lg mb-4">Enrollments — last 30 days</h2>
+          <TrendBarChart data={enrollmentTrend} />
         </section>
-        <section>
-          <h2 className="font-display font-bold text-lg mb-3">Bottom 5 by enrollment</h2>
-          <ol className="space-y-2 text-sm">
-            {bottom5.map((c) => (
-              <li key={c.title} className="flex justify-between border-b border-[var(--line)] pb-2">
-                <span>{c.title}</span>
-                <span className="font-mono">{c.enrollmentCount}</span>
-              </li>
-            ))}
-          </ol>
+        <section className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
+          <h2 className="font-display font-bold text-lg mb-4">Revenue — last 30 days</h2>
+          <TrendBarChart data={revenueTrend} formatValue={(v) => formatZmw(v)} />
+        </section>
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-8">
+        <section className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
+          <h2 className="font-display font-bold text-lg mb-4">Top 5 by enrollment</h2>
+          <HorizontalBarChart data={top5.map((c) => ({ label: c.title, value: c.enrollmentCount }))} />
+        </section>
+        <section className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
+          <h2 className="font-display font-bold text-lg mb-4">Top 5 by revenue</h2>
+          <HorizontalBarChart data={byRevenue.map((c) => ({ label: c.title, value: c.revenue }))} formatValue={(v) => formatZmw(v)} />
         </section>
       </div>
 

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { CourseCard } from "@/components/CourseCard";
 import { toCourseCards } from "@/lib/courses";
 import { CATEGORY_LABELS } from "@/lib/format";
+import { PromoBanners } from "@/components/PromoBanners";
 
 const OUTCOMES = [
   {
@@ -85,6 +86,10 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <PromoBanners />
+      </div>
 
       {/* Outcomes strip */}
       <section className="border-b border-[var(--line)] bg-[var(--paper-raised)]">
