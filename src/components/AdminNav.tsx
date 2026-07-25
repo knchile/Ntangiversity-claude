@@ -5,6 +5,7 @@ const links = [
   ["/admin/courses", "Approvals"],
   ["/admin/instructor-applications", "Instructor apps"],
   ["/admin/chats", "Chats"],
+  ["/admin/leads", "Leads"],
   ["/admin/users", "Users"],
   ["/admin/payments", "Payments"],
   ["/admin/payouts", "Payouts"],

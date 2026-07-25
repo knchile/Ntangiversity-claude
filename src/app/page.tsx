@@ -4,6 +4,7 @@ import { CourseCard } from "@/components/CourseCard";
 import { toCourseCards } from "@/lib/courses";
 import { CATEGORY_LABELS } from "@/lib/format";
 import { PromoBanners } from "@/components/PromoBanners";
+import { submitNewsletterSignupAction } from "@/actions/leads";
 
 const OUTCOMES = [
   {
@@ -45,9 +46,13 @@ const HOW_IT_WORKS = [
   ["Learn and Get Certified", "Complete the curriculum and earn a certificate that verifies your skills."],
 ];
 
-export default async function LandingPage() {
+export default async function LandingPage({
+  searchParams,
+}: {
+  searchParams?: { newsletterSubscribed?: string; newsletterError?: string };
+}) {
   const featured = await prisma.course.findMany({
-    where: { status: "published" },
+    where: { status: "published", isInternal: false },
     orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
     take: 6,
   });
@@ -225,19 +230,50 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* WhatsApp CTA */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--line)] text-center">
-        <h2 className="font-display font-bold text-2xl mb-2">Join the Community</h2>
-        <p className="text-[var(--ink-soft)] mb-5 max-w-prose mx-auto">
-          Get updates, connect with other learners, and be first to know when enrollment opens — right where you
-          already check messages.
-        </p>
-        <a
-          href="https://wa.me/260964490577"
-          className="inline-block border border-[var(--line-strong)] font-display font-semibold rounded px-6 py-3 hover:bg-[var(--paper-sunk)]"
-        >
-          Join on WhatsApp
-        </a>
+      {/* Community + newsletter */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--line)]">
+        <div className="grid sm:grid-cols-2 gap-10">
+          <div className="text-center sm:text-left">
+            <h2 className="font-display font-bold text-2xl mb-2">Join the Community</h2>
+            <p className="text-[var(--ink-soft)] mb-5 max-w-prose">
+              Connect with other learners right where you already check messages.
+            </p>
+            <a
+              href="https://wa.me/260964490577"
+              className="inline-block border border-[var(--line-strong)] font-display font-semibold rounded px-6 py-3 hover:bg-[var(--paper-sunk)]"
+            >
+              Join on WhatsApp
+            </a>
+          </div>
+          <div className="text-center sm:text-left">
+            <h2 className="font-display font-bold text-2xl mb-2">Not Ready to Sign Up?</h2>
+            <p className="text-[var(--ink-soft)] mb-5 max-w-prose">
+              Get an email when new courses launch — no account needed.
+            </p>
+            {searchParams?.newsletterSubscribed ? (
+              <p className="border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm inline-block">
+                You're on the list — thank you.
+              </p>
+            ) : (
+              <form action={submitNewsletterSignupAction} className="flex flex-wrap gap-2 justify-center sm:justify-start">
+                <input type="hidden" name="redirectTo" value="/" />
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  className="rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-4 py-3 flex-1 min-w-[200px]"
+                />
+                <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-display font-bold rounded px-6 py-3 whitespace-nowrap">
+                  Notify Me
+                </button>
+              </form>
+            )}
+            {searchParams?.newsletterError && (
+              <p className="text-sm text-[var(--crit)] mt-2">That doesn't look like a valid email — try again.</p>
+            )}
+          </div>
+        </div>
       </section>
     </div>
   );
