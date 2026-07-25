@@ -2,6 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatZmw } from "@/lib/format";
+import { computeDiscountedPrice } from "@/lib/payments";
 import { initiatePaymentAction } from "@/actions/checkout";
 
 export default async function CheckoutPage({
@@ -9,13 +10,17 @@ export default async function CheckoutPage({
   searchParams,
 }: {
   params: { courseId: string };
-  searchParams: { failed?: string };
+  searchParams: { failed?: string; coupon?: string };
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(`/login`);
 
   const course = await prisma.course.findUnique({ where: { id: params.courseId } });
   if (!course || course.status !== "published" || course.isFree) notFound();
+
+  const couponCode = searchParams.coupon?.trim() || null;
+  const { amount, coupon } = await computeDiscountedPrice(course.priceZmw, couponCode);
+  const couponInvalid = !!couponCode && !coupon;
 
   return (
     <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
@@ -28,13 +33,44 @@ export default async function CheckoutPage({
         </div>
       )}
 
+      {coupon && (
+        <div className="mb-6 border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
+          Coupon <span className="font-mono font-semibold">{coupon.code}</span> applied — you saved{" "}
+          {formatZmw(course.priceZmw - amount)}.
+        </div>
+      )}
+      {couponInvalid && (
+        <div className="mb-6 border-l-2 border-[var(--crit)] bg-[var(--copper-soft)] px-4 py-3 text-sm">
+          "{couponCode}" isn't a valid coupon code — it may be inactive, expired, or fully used.
+        </div>
+      )}
+
       <div className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 mb-6 flex justify-between items-center">
         <span className="text-sm text-[var(--ink-soft)]">Total</span>
-        <span className="font-display font-bold text-xl">{formatZmw(course.priceZmw)}</span>
+        <span className="font-display font-bold text-xl">
+          {coupon && <span className="text-sm font-normal text-[var(--slate)] line-through mr-2">{formatZmw(course.priceZmw)}</span>}
+          {formatZmw(amount)}
+        </span>
       </div>
+
+      <form method="get" className="flex gap-2 mb-6">
+        <input
+          name="coupon"
+          defaultValue={couponCode ?? ""}
+          placeholder="Coupon code (optional)"
+          className="flex-1 rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2 uppercase"
+        />
+        <button
+          type="submit"
+          className="border border-[var(--line-strong)] rounded px-4 py-2 text-sm font-semibold hover:bg-[var(--paper-sunk)] whitespace-nowrap"
+        >
+          Apply
+        </button>
+      </form>
 
       <form action={initiatePaymentAction} className="space-y-5">
         <input type="hidden" name="courseId" value={course.id} />
+        <input type="hidden" name="couponCode" value={coupon?.code ?? ""} />
 
         <fieldset>
           <legend className="text-sm font-medium mb-2">Payment method</legend>
@@ -65,20 +101,11 @@ export default async function CheckoutPage({
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium mb-1">Coupon code (optional)</label>
-          <input
-            name="couponCode"
-            placeholder="e.g. LAUNCH20"
-            className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2 uppercase"
-          />
-        </div>
-
         <button
           type="submit"
           className="w-full bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-4 py-3"
         >
-          Pay {formatZmw(course.priceZmw)}
+          Pay {formatZmw(amount)}
         </button>
       </form>
     </div>
