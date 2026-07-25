@@ -56,6 +56,7 @@ export default async function DashboardPage() {
   const recommended = await prisma.course.findMany({
     where: {
       status: "published",
+      isInternal: false,
       id: { notIn: enrolledCourseIds },
       ...(interests.length ? { category: { in: interests } } : {}),
     },
@@ -63,6 +64,7 @@ export default async function DashboardPage() {
   });
 
   const certByCourse = new Map(certificates.map((c) => [c.courseId, c]));
+  const referralLink = `https://www.ntangiversity.com/signup?ref=${user.referralCode}`;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-10">
@@ -159,29 +161,47 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      <section className="grid sm:grid-cols-2 gap-6">
-        <div>
-          <h2 className="font-display font-bold text-lg mb-3">Ntangiversity Pro</h2>
-          {subscription && subscription.status === "active" ? (
-            <div className="border border-[var(--line-strong)] bg-[var(--pine-soft)] rounded p-4 text-sm">
-              Active until {formatDate(subscription.currentPeriodEnd)}
-            </div>
-          ) : (
-            <Link
-              href="/pro"
-              className="block border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 hover:bg-[var(--paper-sunk)] text-sm"
+      <section>
+        <h2 className="font-display font-bold text-lg mb-3">Ntangiversity Pro</h2>
+        {subscription && subscription.status === "active" ? (
+          <div className="border border-[var(--line-strong)] bg-[var(--pine-soft)] rounded p-4 text-sm">
+            Active until {formatDate(subscription.currentPeriodEnd)}
+          </div>
+        ) : (
+          <Link
+            href="/pro"
+            className="block border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 hover:bg-[var(--paper-sunk)] text-sm"
+          >
+            Unlimited access to Pro courses for {formatZmw(60)}/month →
+          </Link>
+        )}
+      </section>
+
+      <section>
+        <h2 className="font-display font-bold text-lg mb-3">Refer a friend</h2>
+        <div className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 text-sm space-y-3">
+          <p className="text-[var(--ink-soft)]">
+            Share your link. When someone you refer completes their first paid course or subscription, you get a{" "}
+            <strong className="text-[var(--ink)]">free month of Ntangiversity Pro</strong> — automatically, no
+            action needed.
+          </p>
+          <input
+            readOnly
+            value={referralLink}
+            className="w-full font-mono text-sm rounded border border-[var(--line-strong)] bg-[var(--paper-sunk)] px-3 py-2"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `Learning AI and digital skills on Ntangiversity has been great — join with my link and we both benefit: ${referralLink}`
+              )}`}
+              className="inline-block bg-[var(--pine)] hover:opacity-90 text-white font-semibold rounded px-4 py-2 text-sm"
             >
-              Unlimited access to Pro courses for {formatZmw(60)}/month →
-            </Link>
-          )}
-        </div>
-        <div>
-          <h2 className="font-display font-bold text-lg mb-3">Refer a friend</h2>
-          <div className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 text-sm">
-            <div className="font-mono text-base mb-1">{user.referralCode}</div>
-            <div className="text-[var(--ink-soft)]">
-              {referralRewards.length} reward{referralRewards.length === 1 ? "" : "s"} earned
-            </div>
+              Share on WhatsApp
+            </a>
+            <span className="text-[var(--ink-soft)]">
+              {referralRewards.length} free month{referralRewards.length === 1 ? "" : "s"} earned so far
+            </span>
           </div>
         </div>
       </section>

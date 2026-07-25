@@ -35,6 +35,9 @@ export function Nav({
           <Link href="/calendar" className="hover:text-[var(--ink)]">
             Calendar
           </Link>
+          <Link href="/business" className="hover:text-[var(--ink)]">
+            For Business
+          </Link>
           <Link href="/instructor/apply" className="hover:text-[var(--ink)]">
             Become an Instructor
           </Link>

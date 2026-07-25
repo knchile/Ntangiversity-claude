@@ -107,6 +107,18 @@ export default async function CheckoutPage({
         >
           Pay {formatZmw(amount)}
         </button>
+
+        <div className="text-xs text-[var(--ink-soft)] space-y-1.5 pt-1">
+          <p className="flex gap-1.5">
+            <span className="text-[var(--pine)]">✓</span>
+            You'll get a payment prompt on {user.phone} to approve — nothing is charged without it.
+          </p>
+          <p className="flex gap-1.5">
+            <span className="text-[var(--pine)]">✓</span>
+            Not right for you? Full refund within 7 days if you haven't finished more than 20% of the course — see
+            our <a href="/faq" className="text-[var(--copper-strong)] font-medium">refund policy</a>.
+          </p>
+        </div>
       </form>
     </div>
   );
