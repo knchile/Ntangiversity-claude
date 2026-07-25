@@ -101,7 +101,7 @@ export default async function LessonPlayerPage({
         <h1 className="font-display font-bold text-2xl mb-4">{lesson.title}</h1>
 
         {lesson.lessonType === "video" && (
-          <VideoLesson enrollmentId={enrollment.id} lesson={lesson} isCompleted={isCompleted} />
+          <VideoLesson enrollmentId={enrollment.id} lesson={lesson} isCompleted={isCompleted} lastPosition={progressRows.find((p) => p.lessonId === lesson.id)?.lastPositionSeconds} />
         )}
 
         {lesson.lessonType === "text" && (
@@ -275,37 +275,78 @@ function VideoLesson({
   enrollmentId,
   lesson,
   isCompleted,
+  lastPosition,
 }: {
   enrollmentId: string;
-  lesson: { id: string; videoDurationSeconds: number | null };
+  lesson: { id: string; contentUrl: string | null; lowBandwidthAudioUrl: string | null; videoDurationSeconds: number | null };
   isCompleted: boolean;
+  lastPosition?: number;
 }) {
   const mins = Math.round((lesson.videoDurationSeconds ?? 0) / 60);
+  // Media Fragments URI (#t=N) seeks to a start time natively, no JS needed.
+  const resumeAt = lastPosition && lastPosition > 0 ? `#t=${lastPosition}` : "";
+  const videoSrc = lesson.contentUrl ? `${lesson.contentUrl}${resumeAt}` : null;
+  const audioSrc = lesson.lowBandwidthAudioUrl ? `${lesson.lowBandwidthAudioUrl}${resumeAt}` : null;
+
+  const dataSaverId = `data-saver-${lesson.id}`;
+
   return (
     <div>
-      <label className="flex items-center gap-2 mb-3 text-sm cursor-pointer w-fit">
-        <input type="checkbox" className="peer w-4 h-4" />
-        <span className="peer-checked:hidden font-medium">Data Saver: off (streaming video)</span>
-        <span className="hidden peer-checked:inline font-medium text-[var(--pine)]">Data Saver: on (audio only)</span>
-      </label>
+      {videoSrc && audioSrc ? (
+        // The checkbox, its labels, and the video/audio elements must all be
+        // direct siblings for Tailwind's peer-checked (CSS `~`) to reach them —
+        // nesting the checkbox inside one of the labels would only let it
+        // toggle content inside that same label.
+        <>
+          <input type="checkbox" id={dataSaverId} className="peer sr-only" />
+          <label htmlFor={dataSaverId} className="peer-checked:hidden block w-fit mb-3 text-sm font-medium cursor-pointer">
+            Data Saver: off (streaming video) — switch to audio only
+          </label>
+          <label htmlFor={dataSaverId} className="hidden peer-checked:block w-fit mb-3 text-sm font-medium text-[var(--pine)] cursor-pointer">
+            Data Saver: on (audio only) — switch back to video
+          </label>
+          <video controls preload="metadata" className="peer-checked:hidden w-full aspect-video rounded border border-[var(--line-strong)] bg-[var(--ink)] mb-2">
+            <source src={videoSrc} />
+            Your browser doesn't support embedded video —{" "}
+            <a href={lesson.contentUrl!} className="underline">
+              download it instead
+            </a>
+            .
+          </video>
+          <audio controls preload="metadata" className="hidden peer-checked:block w-full mb-2">
+            <source src={audioSrc} />
+          </audio>
+        </>
+      ) : videoSrc ? (
+        <video controls preload="metadata" className="w-full aspect-video rounded border border-[var(--line-strong)] bg-[var(--ink)] mb-2">
+          <source src={videoSrc} />
+          Your browser doesn't support embedded video —{" "}
+          <a href={lesson.contentUrl!} className="underline">
+            download it instead
+          </a>
+          .
+        </video>
+      ) : audioSrc ? (
+        <audio controls preload="metadata" className="w-full mb-2">
+          <source src={audioSrc} />
+        </audio>
+      ) : (
+        <div className="aspect-video rounded border border-[var(--line-strong)] bg-[var(--ink)] text-[var(--paper)] flex flex-col items-center justify-center gap-2 mb-2">
+          <div className="text-4xl">▶</div>
+          <div className="text-xs font-mono opacity-70">{mins} min · no video uploaded for this lesson yet</div>
+        </div>
+      )}
 
-      <div className="aspect-video rounded border border-[var(--line-strong)] bg-[var(--ink)] text-[var(--paper)] flex flex-col items-center justify-center gap-2 mb-2">
-        <div className="text-4xl">▶</div>
-        <div className="text-xs font-mono opacity-70">{mins} min · demo placeholder — no media host connected yet</div>
-      </div>
-      <p className="text-xs text-[var(--slate)] mb-4 font-mono">
-        Video hosting (CDN) is a Phase 2 item — see the scalability plan. This placeholder proves the progress-tracking
-        and Data Saver UI without a real media file.
-      </p>
-
-      <div className="flex gap-3">
-        <form action={downloadForOfflineAction}>
-          <input type="hidden" name="enrollmentId" value={enrollmentId} />
-          <input type="hidden" name="lessonId" value={lesson.id} />
-          <button className="border border-[var(--line-strong)] rounded px-4 py-2 text-sm hover:bg-[var(--paper-sunk)]">
+      <div className="flex gap-3 mt-4">
+        {audioSrc && (
+          <a
+            href={lesson.lowBandwidthAudioUrl!}
+            download
+            className="border border-[var(--line-strong)] rounded px-4 py-2 text-sm hover:bg-[var(--paper-sunk)]"
+          >
             Save audio for offline
-          </button>
-        </form>
+          </a>
+        )}
         {!isCompleted && (
           <form action={markLessonCompleteAction}>
             <input type="hidden" name="enrollmentId" value={enrollmentId} />

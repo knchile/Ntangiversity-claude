@@ -142,6 +142,7 @@ export async function createLessonAction(formData: FormData) {
   const title = String(formData.get("title") ?? "");
   const contentBody = String(formData.get("contentBody") ?? "") || null;
   const contentUrl = String(formData.get("contentUrl") ?? "") || null;
+  const lowBandwidthAudioUrl = String(formData.get("lowBandwidthAudioUrl") ?? "") || null;
   const videoDurationSeconds = formData.get("videoDurationSeconds")
     ? Number(formData.get("videoDurationSeconds"))
     : null;
@@ -155,6 +156,7 @@ export async function createLessonAction(formData: FormData) {
       lessonType,
       contentBody,
       contentUrl,
+      lowBandwidthAudioUrl,
       videoDurationSeconds,
       isPreviewable,
       orderIndex: count,
@@ -182,6 +184,7 @@ export async function updateLessonAction(formData: FormData) {
   const title = String(formData.get("title") ?? "");
   const contentBody = String(formData.get("contentBody") ?? "") || null;
   const contentUrl = String(formData.get("contentUrl") ?? "") || null;
+  const lowBandwidthAudioUrl = String(formData.get("lowBandwidthAudioUrl") ?? "") || null;
   const videoDurationSeconds = formData.get("videoDurationSeconds")
     ? Number(formData.get("videoDurationSeconds"))
     : null;
@@ -189,7 +192,7 @@ export async function updateLessonAction(formData: FormData) {
 
   await prisma.lesson.update({
     where: { id: lessonId },
-    data: { title, lessonType, contentBody, contentUrl, videoDurationSeconds, isPreviewable },
+    data: { title, lessonType, contentBody, contentUrl, lowBandwidthAudioUrl, videoDurationSeconds, isPreviewable },
   });
   redirect(`/instructor/courses/${courseId}?lessonSaved=1`);
 }

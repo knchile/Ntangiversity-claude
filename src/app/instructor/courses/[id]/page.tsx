@@ -251,7 +251,13 @@ export default async function EditCoursePage({
                         <input
                           name="contentUrl"
                           defaultValue={l.contentUrl ?? ""}
-                          placeholder="Video URL (if applicable)"
+                          placeholder="Video URL (mp4/webm, if applicable)"
+                          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
+                        />
+                        <input
+                          name="lowBandwidthAudioUrl"
+                          defaultValue={l.lowBandwidthAudioUrl ?? ""}
+                          placeholder="Audio-only URL (mp3, for Data Saver — optional)"
                           className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
                         />
                         <input
@@ -284,7 +290,8 @@ export default async function EditCoursePage({
                     <option value="live_session_link">Live session link</option>
                   </select>
                   <textarea name="contentBody" placeholder="Text/markdown content or assignment instructions" rows={3} className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
-                  <input name="contentUrl" placeholder="Video URL (if applicable)" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
+                  <input name="contentUrl" placeholder="Video URL (mp4/webm, if applicable)" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
+                  <input name="lowBandwidthAudioUrl" placeholder="Audio-only URL (mp3, for Data Saver — optional)" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
                   <input name="videoDurationSeconds" type="number" placeholder="Video duration (seconds)" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
                   <label className="flex items-center gap-2">
                     <input type="checkbox" name="isPreviewable" className="w-4 h-4" /> Free preview
