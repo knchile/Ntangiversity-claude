@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { CourseCard } from "@/components/CourseCard";
 import { toCourseCards } from "@/lib/courses";
@@ -13,8 +14,21 @@ type SearchParams = {
   dataSaver?: string; // "1"
 };
 
+export function generateMetadata({ searchParams }: { searchParams: SearchParams }): Metadata {
+  const category = searchParams.category ? CATEGORY_LABELS[searchParams.category as keyof typeof CATEGORY_LABELS] : null;
+  const title = category ? `${category} Courses | Ntangiversity` : "Course Catalog | Ntangiversity";
+  const description = category
+    ? `Browse ${category.toLowerCase()} courses on Ntangiversity — practical, mobile-money-priced, and built for Africa.`
+    : "Practical AI, digital skills, and business courses built for Africa — pay with MTN, Airtel, or Zamtel Money, no card required.";
+  return {
+    title,
+    description,
+    alternates: { canonical: category ? `/courses?category=${searchParams.category}` : "/courses" },
+  };
+}
+
 export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
-  const totalPublished = await prisma.course.count({ where: { status: "published" } });
+  const totalPublished = await prisma.course.count({ where: { status: "published", isInternal: false } });
 
   if (totalPublished === 0) {
     return (
@@ -39,7 +53,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
     );
   }
 
-  const where: Record<string, unknown> = { status: "published" };
+  const where: Record<string, unknown> = { status: "published", isInternal: false };
   if (searchParams.q) where.title = { contains: searchParams.q, mode: "insensitive" };
   if (searchParams.category) where.category = searchParams.category;
   if (searchParams.level) where.level = searchParams.level;

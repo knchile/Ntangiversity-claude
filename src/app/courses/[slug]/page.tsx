@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getOrderedLessons } from "@/lib/learn";
@@ -15,6 +16,26 @@ const LESSON_ICON: Record<string, string> = {
   assignment: "✎",
   live_session_link: "●",
 };
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const course = await prisma.course.findUnique({ where: { slug: params.slug } });
+  if (!course || (course.status !== "published" && course.status !== "pending_review")) return {};
+
+  const title = `${course.title} | Ntangiversity`;
+  const description = course.shortPitch || course.description.slice(0, 155);
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/courses/${course.slug}` },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: course.thumbnailUrl ? [{ url: course.thumbnailUrl }] : undefined,
+    },
+  };
+}
 
 export default async function CourseDetailPage({ params }: { params: { slug: string } }) {
   const course = await prisma.course.findUnique({
@@ -32,7 +53,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
     }),
     prisma.courseReview.findMany({ where: { courseId: course.id }, include: { student: true }, orderBy: { createdAt: "desc" } }),
     prisma.course.findMany({
-      where: { category: course.category, status: "published", id: { not: course.id } },
+      where: { category: course.category, status: "published", isInternal: false, id: { not: course.id } },
       take: 3,
     }),
     prisma.course.count({ where: { instructorId: course.instructorId, status: "published" } }),

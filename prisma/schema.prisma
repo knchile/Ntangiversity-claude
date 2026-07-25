@@ -76,6 +76,7 @@ model Course {
   dataSaverAvailable    Boolean  @default(false)
   totalDurationMinutes  Int      @default(0)
   isFeatured            Boolean  @default(false)
+  isInternal            Boolean  @default(false) // excluded from public catalog/homepage/recommendations — for admin test content
   reviewFeedback        String?
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
@@ -243,6 +244,18 @@ model CourseReview {
   createdAt DateTime @default(now())
 
   @@unique([courseId, studentId])
+}
+
+// type: newsletter | corporate_inquiry
+model Lead {
+  id           String   @id @default(uuid())
+  type         String
+  email        String
+  fullName     String?
+  organization String?
+  phone        String?
+  message      String?
+  createdAt    DateTime @default(now())
 }
 
 // discountType: percentage | fixed

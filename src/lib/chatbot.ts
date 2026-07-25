@@ -22,7 +22,7 @@ export class ChatbotError extends Error {}
 
 export async function buildSystemPrompt(prisma: PrismaClient): Promise<string> {
   const courses = await prisma.course.findMany({
-    where: { status: "published" },
+    where: { status: "published", isInternal: false },
     select: { title: true, category: true, level: true, priceZmw: true, isFree: true, shortPitch: true, slug: true },
     orderBy: { title: "asc" },
   });

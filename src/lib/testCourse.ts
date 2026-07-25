@@ -13,8 +13,8 @@ export type TestCourseResult = { created: boolean };
 export async function publishTestCourse(prisma: PrismaClient): Promise<TestCourseResult> {
   const existing = await prisma.course.findUnique({ where: { slug: TEST_COURSE_SLUG } });
   if (existing) {
-    if (existing.status !== "published") {
-      await prisma.course.update({ where: { id: existing.id }, data: { status: "published" } });
+    if (existing.status !== "published" || !existing.isInternal) {
+      await prisma.course.update({ where: { id: existing.id }, data: { status: "published", isInternal: true } });
     }
     return { created: false };
   }
@@ -42,6 +42,7 @@ export async function publishTestCourse(prisma: PrismaClient): Promise<TestCours
       dataSaverAvailable: true,
       totalDurationMinutes: 1,
       isFeatured: false,
+      isInternal: true,
     },
   });
 
