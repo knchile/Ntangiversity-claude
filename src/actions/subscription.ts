@@ -5,12 +5,13 @@ import { prisma } from "@/lib/db";
 import { getSessionUserId, randomReferenceCode } from "@/lib/auth";
 import { isAstragateConfigured, initiateCollection } from "@/lib/astragate";
 import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
-
-const PRO_PRICE_ZMW = 60;
+import { PRO_MONTHLY_PRICE_ZMW, PRO_ANNUAL_PRICE_ZMW } from "@/lib/pricing";
 
 export async function initiateSubscriptionPaymentAction(formData: FormData) {
   const paymentMethod = String(formData.get("paymentMethod") ?? "mtn_momo");
   const momoPhone = String(formData.get("momoPhone") ?? "");
+  const interval = String(formData.get("interval") ?? "monthly") === "annual" ? "annual" : "monthly";
+  const amount = interval === "annual" ? PRO_ANNUAL_PRICE_ZMW : PRO_MONTHLY_PRICE_ZMW;
 
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
@@ -20,21 +21,22 @@ export async function initiateSubscriptionPaymentAction(formData: FormData) {
   const payment = await prisma.payment.create({
     data: {
       userId: userId!,
-      amount: PRO_PRICE_ZMW,
+      amount,
       currency: "ZMW",
       paymentMethod,
       providerReference: randomReferenceCode("PRO"),
       status: "pending",
       isSubscription: true,
+      subscriptionInterval: interval,
     },
   });
 
   if (isAstragateConfigured()) {
     const result = await initiateCollection({
       accountNumber: momoPhone,
-      amount: PRO_PRICE_ZMW,
+      amount,
       correlatorId: payment.providerReference,
-      paymentDescription: "Ntangiversity Pro subscription",
+      paymentDescription: `Ntangiversity Pro subscription (${interval})`,
     });
     if (!result.ok) {
       await markPaymentFailed(payment.id);

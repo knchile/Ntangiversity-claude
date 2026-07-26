@@ -4,7 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getCourseProgressPercent } from "@/lib/progress";
 import { getOrderedLessons } from "@/lib/learn";
-import { CATEGORY_LABELS, formatZmw, formatDate, formatDateTime } from "@/lib/format";
+import { CATEGORY_LABELS, ENROLLMENT_SOURCE_LABEL, formatZmw, formatDate, formatDateTime } from "@/lib/format";
+import { PRO_MONTHLY_PRICE_ZMW } from "@/lib/pricing";
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -114,7 +115,9 @@ export default async function DashboardPage() {
                   <div className="h-1.5 rounded-full bg-[var(--line-strong)] overflow-hidden mb-1">
                     <div className="h-full bg-[var(--pine)]" style={{ width: `${e.progress}%` }} />
                   </div>
-                  <div className="text-xs font-mono text-[var(--slate)]">{e.progress}%</div>
+                  <div className="text-xs font-mono text-[var(--slate)]">
+                    {e.progress}% · {ENROLLMENT_SOURCE_LABEL[e.source] ?? "Enrolled"}
+                  </div>
                 </Link>
               );
             })}
@@ -165,14 +168,23 @@ export default async function DashboardPage() {
         <h2 className="font-display font-bold text-lg mb-3">Ntangiversity Pro</h2>
         {subscription && subscription.status === "active" ? (
           <div className="border border-[var(--line-strong)] bg-[var(--pine-soft)] rounded p-4 text-sm">
-            Active until {formatDate(subscription.currentPeriodEnd)}
+            <div className="font-semibold mb-0.5">
+              {subscription.interval === "annual" ? "Annual" : "Monthly"} plan — active until{" "}
+              {formatDate(subscription.currentPeriodEnd)}
+            </div>
+            <p className="text-[var(--ink-soft)]">
+              You have access to every Pro-included course, no extra payment needed.{" "}
+              <Link href="/courses" className="text-[var(--copper-strong)] font-medium">
+                Browse the catalog →
+              </Link>
+            </p>
           </div>
         ) : (
           <Link
             href="/pro"
             className="block border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 hover:bg-[var(--paper-sunk)] text-sm"
           >
-            Unlimited access to Pro courses for {formatZmw(60)}/month →
+            Unlimited access to Pro courses for {formatZmw(PRO_MONTHLY_PRICE_ZMW)}/month →
           </Link>
         )}
       </section>

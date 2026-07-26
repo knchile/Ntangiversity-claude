@@ -130,19 +130,21 @@ async function finalizeBundle(payment: Payment, alreadyFinalized: boolean): Prom
 }
 
 async function finalizeSubscription(payment: Payment, alreadyFinalized: boolean): Promise<FinalizeResult> {
+  const interval = payment.subscriptionInterval === "annual" ? "annual" : "monthly";
   const periodEnd = new Date();
-  periodEnd.setDate(periodEnd.getDate() + 30);
+  periodEnd.setDate(periodEnd.getDate() + (interval === "annual" ? 365 : 30));
 
   await prisma.subscription.upsert({
     where: { userId: payment.userId },
     create: {
       userId: payment.userId,
       status: "active",
+      interval,
       priceZmw: payment.amount,
       currentPeriodEnd: periodEnd,
       providerReference: payment.providerReference,
     },
-    update: { status: "active", currentPeriodEnd: periodEnd, providerReference: payment.providerReference },
+    update: { status: "active", interval, currentPeriodEnd: periodEnd, providerReference: payment.providerReference },
   });
 
   if (!alreadyFinalized) {

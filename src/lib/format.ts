@@ -53,3 +53,11 @@ export const LEVEL_LABELS: Record<string, string> = {
   intermediate: "Intermediate",
   advanced: "Advanced",
 };
+
+export const ENROLLMENT_SOURCE_LABEL: Record<string, string> = {
+  purchase: "Purchased",
+  subscription: "Included with Pro",
+  bundle: "Bundle",
+  free: "Free",
+  admin_grant: "Granted",
+};

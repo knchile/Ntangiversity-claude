@@ -162,6 +162,7 @@ model Payment {
   courseId           String? // set for single-course purchases; null for bundle/subscription payments
   bundleId           String?
   isSubscription     Boolean   @default(false)
+  subscriptionInterval String? // "monthly" | "annual" — set only when isSubscription is true
   createdAt          DateTime  @default(now())
 }
 
@@ -325,6 +326,7 @@ model Subscription {
   userId            String   @unique
   user              User     @relation(fields: [userId], references: [id])
   status            String   @default("active")
+  interval          String   @default("monthly") // "monthly" | "annual"
   priceZmw           Float    @default(60)
   currentPeriodEnd  DateTime
   providerReference String?

@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getOrderedLessons } from "@/lib/learn";
-import { CATEGORY_LABELS, LEVEL_LABELS, formatDuration, formatZmw } from "@/lib/format";
+import { CATEGORY_LABELS, LEVEL_LABELS, ENROLLMENT_SOURCE_LABEL, formatDuration, formatZmw } from "@/lib/format";
 import { CourseCard } from "@/components/CourseCard";
 import { toCourseCards } from "@/lib/courses";
-import { enrollFreeAction } from "@/actions/enrollment";
+import { enrollFreeAction, enrollViaSubscriptionAction } from "@/actions/enrollment";
+import { PRO_MONTHLY_PRICE_ZMW } from "@/lib/pricing";
 
 const LESSON_ICON: Record<string, string> = {
   video: "▶",
@@ -16,6 +17,7 @@ const LESSON_ICON: Record<string, string> = {
   assignment: "✎",
   live_session_link: "●",
 };
+
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const course = await prisma.course.findUnique({ where: { slug: params.slug } });
@@ -60,9 +62,14 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
   ]);
   const relatedCards = await toCourseCards(related);
 
-  const enrollment = user
-    ? await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId: user.id, courseId: course.id } } })
-    : null;
+  const [enrollment, subscription, proIncluded] = await Promise.all([
+    user
+      ? prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId: user.id, courseId: course.id } } })
+      : null,
+    user ? prisma.subscription.findUnique({ where: { userId: user.id } }) : null,
+    prisma.subscriptionCourse.findUnique({ where: { courseId: course.id } }),
+  ]);
+  const hasActiveSubscription = !!subscription && subscription.status === "active" && subscription.currentPeriodEnd > new Date();
 
   const totalLessons = modules.reduce((sum, m) => sum + m.lessons.length, 0);
   const avgRating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : null;
@@ -229,31 +236,57 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
       </div>
 
       {/* Sticky bottom bar */}
-      <div className="fixed bottom-0 left-0 right-0 border-t border-[var(--line-strong)] bg-[var(--paper-raised)] px-4 sm:px-6 py-3 flex items-center justify-between z-30">
-        <div className="font-display font-bold text-lg">
-          {course.isFree ? <span className="text-[var(--pine)]">Free</span> : formatZmw(course.priceZmw)}
+      <div className="fixed bottom-0 left-0 right-0 border-t border-[var(--line-strong)] bg-[var(--paper-raised)] px-4 sm:px-6 py-3 z-30">
+        <div className="flex items-center justify-between gap-3">
+          <div className="font-display font-bold text-lg">
+            {enrollment ? (
+              <span className="text-sm font-mono font-normal text-[var(--slate)] uppercase tracking-wide">
+                {ENROLLMENT_SOURCE_LABEL[enrollment.source] ?? "Enrolled"}
+              </span>
+            ) : course.isFree ? (
+              <span className="text-[var(--pine)]">Free</span>
+            ) : (
+              formatZmw(course.priceZmw)
+            )}
+          </div>
+          {enrollment ? (
+            <Link
+              href={`/learn/${enrollment.id}/${firstLessonId}`}
+              className="bg-[var(--pine)] hover:opacity-90 text-white font-semibold rounded px-5 py-2.5"
+            >
+              Continue learning
+            </Link>
+          ) : course.isFree ? (
+            <form action={enrollFreeAction}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5">
+                Enroll free
+              </button>
+            </form>
+          ) : proIncluded && hasActiveSubscription ? (
+            <form action={enrollViaSubscriptionAction}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <button className="bg-[var(--pine)] hover:opacity-90 text-white font-semibold rounded px-5 py-2.5">
+                Start learning — included with Pro
+              </button>
+            </form>
+          ) : (
+            <Link
+              href={`/checkout/${course.id}`}
+              className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5"
+            >
+              Enroll — {formatZmw(course.priceZmw)}
+            </Link>
+          )}
         </div>
-        {enrollment ? (
-          <Link
-            href={`/learn/${enrollment.id}/${firstLessonId}`}
-            className="bg-[var(--pine)] hover:opacity-90 text-white font-semibold rounded px-5 py-2.5"
-          >
-            Continue learning
-          </Link>
-        ) : course.isFree ? (
-          <form action={enrollFreeAction}>
-            <input type="hidden" name="courseId" value={course.id} />
-            <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5">
-              Enroll free
-            </button>
-          </form>
-        ) : (
-          <Link
-            href={`/checkout/${course.id}`}
-            className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5"
-          >
-            Enroll — {formatZmw(course.priceZmw)}
-          </Link>
+        {!enrollment && proIncluded && !hasActiveSubscription && (
+          <p className="text-xs text-[var(--ink-soft)] mt-1.5">
+            Included with{" "}
+            <Link href="/pro" className="text-[var(--copper-strong)] font-semibold">
+              Ntangiversity Pro
+            </Link>{" "}
+            — {formatZmw(PRO_MONTHLY_PRICE_ZMW)}/month for unlimited access to every Pro course.
+          </p>
         )}
       </div>
     </div>
