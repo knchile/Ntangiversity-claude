@@ -58,6 +58,18 @@ export async function initiatePaymentAction(formData: FormData) {
     },
   });
 
+  // A coupon can discount a course all the way to ZMW 0 — there's nothing
+  // left for a mobile money gateway to actually collect, and Astragate
+  // rejects a zero-amount request outright, which surfaced as "payment
+  // didn't go through" for a 100%-off code. Skip the gateway entirely and
+  // finalize straight to enrollment, same as the dev-mode simulated
+  // approval already does.
+  if (amount <= 0) {
+    const result = await finalizeSuccessfulPayment(payment.id);
+    if (result.kind !== "course") redirect(`/checkout/${courseId}?failed=1`);
+    redirect(`/learn/${result.enrollmentId}/${result.firstLessonId}?justEnrolled=1`);
+  }
+
   if (isAstragateConfigured()) {
     const result = await initiateCollection({
       accountNumber: momoPhone,
