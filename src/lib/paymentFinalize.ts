@@ -77,6 +77,14 @@ async function finalizeCourse(payment: Payment, alreadyFinalized: boolean): Prom
   }
 
   if (!alreadyFinalized) {
+    if (payment.couponCode) {
+      // Only a confirmed successful payment counts against a coupon's usage
+      // limit — an attempt that fails or is abandoned never consumes it.
+      const coupon = await prisma.coupon.findUnique({ where: { code: payment.couponCode } });
+      if (coupon && (!coupon.usageLimit || coupon.timesUsed < coupon.usageLimit)) {
+        await prisma.coupon.update({ where: { code: payment.couponCode }, data: { timesUsed: { increment: 1 } } });
+      }
+    }
     await notify({
       userId: payment.userId,
       templateName: "payment_successful",

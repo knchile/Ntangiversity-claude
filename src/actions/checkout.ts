@@ -39,10 +39,11 @@ export async function initiatePaymentAction(formData: FormData) {
     redirect(`/learn/${existing.id}/${firstLessonId}`);
   }
 
+  // Note: a coupon's usage-limit check here reflects only CONFIRMED
+  // redemptions (see finalizeSuccessfulPayment) — a failed or abandoned
+  // attempt never consumes it, so a retry with the same code still gets
+  // the discount instead of silently reverting to full price.
   const { amount, coupon } = await computeDiscountedPrice(course!.priceZmw, couponCode);
-  if (coupon) {
-    await prisma.coupon.update({ where: { code: coupon.code }, data: { timesUsed: { increment: 1 } } });
-  }
 
   const payment = await prisma.payment.create({
     data: {
