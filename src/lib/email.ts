@@ -91,7 +91,7 @@ export async function sendWelcomeEmail(params: { to: string; toName: string }) {
   const html = `
     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #16211C;">
       <h1 style="font-size: 20px;">Welcome to Ntangiversity, ${params.toName}!</h1>
-      <p>Your account is verified and ready to go. A few things to do next:</p>
+      <p>Your account is ready to go. A few things to do next:</p>
       <ul>
         <li>Browse the course catalog and enroll in your first course</li>
         <li>Set your interests so we can point you at what's relevant</li>
