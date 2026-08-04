@@ -54,6 +54,7 @@ export default async function AdminUsersPage({
           <thead className="bg-[var(--paper-sunk)]">
             <tr>
               <th className="text-left px-3 py-2">Name</th>
+              <th className="text-left px-3 py-2">Email</th>
               <th className="text-left px-3 py-2">Phone</th>
               <th className="text-left px-3 py-2">Role</th>
               <th className="text-left px-3 py-2">Status</th>
@@ -64,6 +65,7 @@ export default async function AdminUsersPage({
             {users.map((u) => (
               <tr key={u.id} className="border-t border-[var(--line)]">
                 <td className="px-3 py-2">{u.fullName}</td>
+                <td className="px-3 py-2 font-mono text-xs">{u.email}</td>
                 <td className="px-3 py-2 font-mono text-xs">{u.phone}</td>
                 <td className="px-3 py-2">
                   <form action={changeRoleAction} className="flex items-center gap-1">
