@@ -43,7 +43,7 @@ async function run() {
   check("course detail loads", await page.locator("text=AI for Small Business").first().isVisible());
   check("sticky enroll bar shows price", (await page.content()).includes("ZMW 149"));
 
-  // 4. New student signup -> OTP -> interests -> dashboard
+  // 4. New student signup -> instant access -> interests -> dashboard (no OTP)
   const phone = "+26097" + Math.floor(1000000 + Math.random() * 8999999);
   await page.goto(BASE + "/signup");
   await page.fill('input[name="fullName"]', "Test Learner");
@@ -51,14 +51,8 @@ async function run() {
   await page.fill('input[name="email"]', `test-learner-${Date.now()}@example.com`);
   await page.fill('input[name="password"]', "password123");
   await page.click('button[type="submit"]');
-  await page.waitForURL(/verify-otp/);
-  const url = new URL(page.url());
-  const devcode = url.searchParams.get("devcode");
-  check("otp devcode issued on signup", !!devcode, devcode);
-  await page.fill('input[name="code"]', devcode);
-  await page.click('button[type="submit"]');
   await page.waitForURL(/interests/);
-  check("redirected to interests after otp verify", page.url().includes("/interests"));
+  check("redirected straight to interests after signup, no OTP step", page.url().includes("/interests"));
   await page.click('input[value="ai_skills"]');
   await page.click('button[type="submit"]');
   await page.waitForURL(/dashboard/);
@@ -106,10 +100,6 @@ async function run() {
   await page.fill('input[name="phone"]', phone2);
   await page.fill('input[name="email"]', `checkout-tester-${Date.now()}@example.com`);
   await page.fill('input[name="password"]', "password123");
-  await page.click('button[type="submit"]');
-  await page.waitForURL(/verify-otp/);
-  const devcode2 = new URL(page.url()).searchParams.get("devcode");
-  await page.fill('input[name="code"]', devcode2);
   await page.click('button[type="submit"]');
   await page.waitForURL(/interests/);
   await page.click('button[type="submit"]');

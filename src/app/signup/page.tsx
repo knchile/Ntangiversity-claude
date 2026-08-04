@@ -10,9 +10,7 @@ export default function SignupPage({
   return (
     <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
       <h1 className="font-display font-bold text-3xl mb-2">Start learning free</h1>
-      <p className="text-[var(--ink-soft)] mb-8">
-        Tell us your phone and email — we'll send a one-time code to your email to verify it.
-      </p>
+      <p className="text-[var(--ink-soft)] mb-8">Create your account and get started right away — no waiting.</p>
 
       {searchParams.error && (
         <div className="mb-6 border-l-2 border-[var(--crit)] bg-[var(--copper-soft)] px-4 py-3 text-sm">
@@ -59,7 +57,7 @@ export default function SignupPage({
           type="submit"
           className="w-full bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-4 py-2.5"
         >
-          Send me a code
+          Create account
         </button>
       </form>
 
