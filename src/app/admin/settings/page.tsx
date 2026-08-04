@@ -16,6 +16,7 @@ export default async function AdminSettingsPage({
 }: {
   searchParams: {
     published?: string;
+    deepened?: string;
     skipped?: string;
     newInstructor?: string;
     tempPassword?: string;
@@ -36,15 +37,20 @@ export default async function AdminSettingsPage({
       <section>
         <h2 className="font-display font-bold text-lg mb-4">Launch content</h2>
         <p className="text-sm text-[var(--ink-soft)] mb-4 max-w-prose">
-          Publishes the first three real Ntangiversity courses (full curricula, no placeholders) to the live
-          catalog. Safe to click more than once — it skips anything already published.
+          Publishes real Ntangiversity courses (full curricula, no placeholders) to the live catalog. Safe to click
+          more than once — courses that already exist are left alone, but any new modules or lessons added to a
+          course's content since it was last published get added on top, without duplicating or touching what's
+          already live.
         </p>
 
         {justRan && (
           <div className="mb-4 border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm space-y-1">
             <div>
               {searchParams.published} course{searchParams.published === "1" ? "" : "s"} published
-              {Number(searchParams.skipped) > 0 ? `, ${searchParams.skipped} already existed` : ""}.
+              {Number(searchParams.deepened) > 0
+                ? `, ${searchParams.deepened} deepened with new content`
+                : ""}
+              {Number(searchParams.skipped) > 0 ? `, ${searchParams.skipped} already up to date` : ""}.
             </div>
             {searchParams.newInstructor && (
               <div>
@@ -77,7 +83,7 @@ export default async function AdminSettingsPage({
           </div>
           <form action={publishLaunchCoursesAction}>
             <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5 text-sm">
-              {publishedLaunchCount === LAUNCH_COURSES.length ? "Re-check launch content" : "Publish launch courses"}
+              {publishedLaunchCount === LAUNCH_COURSES.length ? "Sync launch content" : "Publish launch courses"}
             </button>
           </form>
         </div>

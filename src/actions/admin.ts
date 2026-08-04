@@ -226,6 +226,7 @@ export async function publishLaunchCoursesAction() {
 
   const params = new URLSearchParams();
   params.set("published", String(result.published.length));
+  params.set("deepened", String(result.deepened.length));
   params.set("skipped", String(result.skipped.length));
   if (result.instructorTemporaryPassword) {
     params.set("newInstructor", "1");

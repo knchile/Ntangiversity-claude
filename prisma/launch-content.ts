@@ -23,7 +23,8 @@ async function main() {
   }
 
   for (const title of result.published) console.log(`Published "${title}"`);
-  for (const title of result.skipped) console.log(`Skipping "${title}" — already exists.`);
+  for (const title of result.deepened) console.log(`Deepened "${title}" with new modules/lessons.`);
+  for (const title of result.skipped) console.log(`Skipping "${title}" — already up to date.`);
 
   console.log("\nDone. These courses are now live in the catalog.");
 }

@@ -68,7 +68,7 @@ export const LAUNCH_COURSES: CourseInput[] = [
     requirements: "A smartphone or computer with internet access. No prior AI or technical experience needed.",
     thumbnailUrl: "/thumbnails/ai-fundamentals-workplace.svg",
     priceZmw: 149,
-    totalDurationMinutes: 135,
+    totalDurationMinutes: 255,
     modules: [
       {
         title: "Understanding AI in the Workplace",
@@ -290,6 +290,175 @@ The goal was never to make you "an AI expert." It was to make you someone who ge
           },
         ],
       },
+      {
+        title: "Using AI Across Common Office Tasks",
+        lessons: [
+          {
+            title: "AI for Meetings: Notes, Summaries, and Follow-Ups",
+            lessonType: "text",
+            contentBody: `## The meeting problem AI quietly fixes
+
+Most workplaces run on meetings, and most meetings produce the same three problems: nobody wrote clean notes, nobody's sure what was actually decided, and follow-up emails take forever to write. AI tools now handle all three, if you use them deliberately.
+
+## A simple workflow that works today
+
+1. During or right after a meeting, jot down rough, messy notes — bullet points are fine, full sentences aren't needed.
+2. Paste them into your AI assistant with a prompt like: "Turn these rough meeting notes into a clean summary with three sections: Decisions Made, Action Items (with who's responsible), and Open Questions."
+3. Review the output against your own memory of the meeting — AI can miss context it wasn't in the room for, so treat it as a first draft, not a transcript.
+
+## Writing the follow-up in seconds
+
+Once you have a clean summary, ask your AI assistant to turn it into a short follow-up email: "Turn this into a brief, friendly follow-up email to the team, listing the action items clearly." What used to take 15 minutes of careful writing now takes two minutes of editing.
+
+## Where this becomes a real skill
+
+Being the person whose meeting notes are always clear, organized, and sent out the same day is a small thing that builds a real reputation for reliability — and it now takes a fraction of the effort it used to.`,
+          },
+          {
+            title: "AI for Data and Spreadsheets: Getting Started",
+            lessonType: "text",
+            contentBody: `## You don't need to be "good at Excel" anymore
+
+For years, being useful with spreadsheets meant memorizing formulas. AI has changed that — you can now describe what you want in plain language and get a formula, explanation, or approach back.
+
+## Things you can now just ask for
+
+**"I have a column of dates and a column of sale amounts. What formula would show me total sales per month?"** — you'll get a working formula and a plain-language explanation of how it works.
+
+**"This spreadsheet has duplicate customer entries — how do I find and remove them?"** — AI can walk you through the exact steps for your specific tool.
+
+**"Explain what a pivot table is and when I'd use one, in simple terms."** — genuinely useful for building real understanding, not just copying steps blindly.
+
+## A caution worth repeating
+
+AI can describe the *right* formula convincingly while getting a small detail wrong — always test it on a small, real example before trusting it on an entire spreadsheet, especially one that affects real numbers like payroll or invoicing.
+
+## Building the habit
+
+Next time a spreadsheet task feels intimidating, describe the problem to your AI assistant in plain English before assuming you need someone else to do it for you. Most of the time, you don't.`,
+          },
+          {
+            title: "Working with Images and Presentations Using AI",
+            lessonType: "text",
+            contentBody: `## Looking professional without a design background
+
+Presentations and visual materials used to require either design skill or paying someone who had it. AI-assisted tools have closed most of that gap.
+
+## What's realistic to do yourself now
+
+**Presentation drafts.** Describe your topic and key points, and AI tools (including AI features built into presentation software) can generate a structured first draft — slide titles, key points, even suggested layouts — that you then refine.
+
+**Basic image generation.** Simple illustrative images, icons, or background graphics for internal presentations can now be generated from a text description, useful when you don't have (or need) a real photo.
+
+**Cleaning up and resizing.** Tools like Canva's AI features can resize a design for different platforms, remove a background, or suggest a cleaner layout automatically.
+
+## Where judgment still matters most
+
+AI-generated visuals and slides are a starting point, not a finished product — always check that generated content is appropriate, accurate, and actually fits your audience before presenting it. A confident first draft still needs a human's final look.
+
+## A quick exercise
+
+Pick one upcoming presentation or document you need to create, and draft its structure using an AI assistant before you open the design tool. Notice how much of the "blank page" problem disappears.`,
+          },
+          {
+            title: "Module Check: AI in Daily Office Work",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What's the safest way to use an AI-suggested spreadsheet formula?",
+                questionType: "multiple_choice",
+                options: [
+                  "Apply it directly to your full, real dataset",
+                  "Test it on a small example first, then apply it",
+                  "Never use AI for spreadsheets",
+                  "Only use it for payroll data",
+                ],
+                correctAnswer: "Test it on a small example first, then apply it",
+              },
+              {
+                questionText: "AI-generated meeting notes should be reviewed against your own memory of the meeting before sending.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "AI Ethics, Privacy, and Using It Responsibly at Work",
+        lessons: [
+          {
+            title: "What Not to Put Into an AI Tool",
+            lessonType: "text",
+            contentBody: `## The mistake that gets people in real trouble
+
+The single biggest risk with AI tools at work isn't a wrong answer — it's pasting something confidential into a public AI tool without thinking about where that information goes. Many free AI tools may use what you type to improve their systems, and once you've pasted something in, you generally can't take it back.
+
+## What to never paste into a public AI tool
+
+1. Customer personal information — names, phone numbers, ID numbers, addresses
+2. Passwords, login details, or API keys
+3. Confidential company documents, contracts, or financial figures not meant to be public
+4. Anything your employer has explicitly told you is confidential
+
+## A simple rule that keeps you safe
+
+Before pasting anything into an AI tool, ask yourself: "Would I be comfortable if this text became public?" If the honest answer is no, don't paste it — describe the situation in general terms instead, without the specific sensitive details.
+
+## What to do instead
+
+You can usually still get useful help by removing the sensitive specifics: instead of pasting a real customer complaint with their name and phone number, describe it generically — "A customer is upset about a late delivery — help me draft a professional response." You get the same help, without the risk.`,
+          },
+          {
+            title: "Bias, Fairness, and Why AI Isn't Neutral",
+            lessonType: "text",
+            contentBody: `## AI reflects the data it learned from
+
+AI tools aren't neutral — they're trained on huge amounts of existing text and information, which means they can reflect the same biases and blind spots present in that data. This matters more in some tasks than others.
+
+## Where this shows up in real work
+
+**Hiring and evaluation.** If you ever use AI to help screen CVs or write performance feedback, be alert to language that unfairly favors one group over another — always apply your own judgment, not just the AI's output.
+
+**Local and cultural context.** AI tools trained mostly on data from elsewhere in the world can miss or misrepresent African, and specifically Zambian, context — always sense-check anything locally specific.
+
+**Assumptions in generated content.** Watch for AI-generated examples that default to unfamiliar names, currencies, or scenarios — you're allowed, and encouraged, to correct these to fit your real audience.
+
+## Your role as the human in the loop
+
+You are always the final check. AI can draft, suggest, and summarize — but responsibility for what goes out under your name, or your company's name, is still entirely yours. Treat every AI output as a draft from a fast but sometimes-wrong assistant, not a finished, trustworthy answer.`,
+          },
+          {
+            title: "Your Company's AI Policy (and What to Do Without One)",
+            lessonType: "text",
+            contentBody: `## Many workplaces don't have a policy yet — that's normal
+
+AI adoption has moved faster than most companies' internal policies. If your workplace doesn't have clear rules yet about what AI tools you can use and how, you're not alone — and it doesn't mean you should avoid AI, it means you should use good judgment until formal guidance exists.
+
+## Sensible defaults if there's no policy yet
+
+1. Never share confidential company or customer information with a public AI tool (see the earlier lesson on this).
+2. Always disclose, if asked, that you used AI assistance on a piece of work — this builds trust rather than risking it.
+3. Treat AI output as a draft that you're responsible for, not a finished deliverable.
+4. If in doubt about a specific use case, ask your manager rather than assuming.
+
+## A conversation worth starting
+
+If your workplace genuinely has no guidance, you can be the person who raises it constructively: "I've been finding AI tools useful for [specific task] — should we set some guidelines on what's okay to use them for?" This positions you as thoughtful and forward-thinking, not as someone doing something risky.
+
+## The bigger picture
+
+Being seen as someone who uses AI capably *and* responsibly is a stronger position than being seen as either reckless with it or afraid of it. This course has given you both halves of that skill.`,
+          },
+          {
+            title: "Final Capstone: Your 30-Day AI Skill-Building Plan",
+            lessonType: "assignment",
+            contentBody:
+              "Write a simple 30-day plan for building your AI skills further after this course, including:\n\n1. Three specific real tasks at work or in your job search where you'll apply what you learned in the next 30 days.\n2. One AI tool from this course you'll get more comfortable with, and how you'll practice it.\n3. One habit from this course (the Role/Task/Context/Format framework, fact-checking, or protecting confidential information) you'll commit to using every time.\n4. How you'll describe your AI skills in your next interview or performance review — write the actual sentence you'd say.\n\nPaste your plan below.",
+          },
+        ],
+      },
     ],
   },
   {
@@ -309,7 +478,7 @@ The goal was never to make you "an AI expert." It was to make you someone who ge
     requirements: "You're running or planning to run a small business. A smartphone or computer with internet access.",
     thumbnailUrl: "/thumbnails/ai-tools-entrepreneurs.svg",
     priceZmw: 199,
-    totalDurationMinutes: 110,
+    totalDurationMinutes: 215,
     modules: [
       {
         title: "Running a Smarter Business with AI",
@@ -510,6 +679,167 @@ Set a recurring 15-minute slot at the end of each month to look at your numbers 
           },
         ],
       },
+      {
+        title: "Getting Paid and Managing Money with Digital Tools",
+        lessons: [
+          {
+            title: "Digital Payments and Mobile Money for Your Business",
+            lessonType: "text",
+            contentBody: `## Cash is no longer the default
+
+Across Zambia and the region, mobile money has become many customers' preferred way to pay — and businesses that make it easy to pay digitally tend to close sales that businesses which only accept cash lose.
+
+## Setting up to accept digital payments
+
+Most mobile money providers offer a business or merchant option that lets you receive payments directly, keep a digital record of transactions, and avoid the risks of handling large amounts of cash. If you're not registered as a merchant yet, this is worth doing before you need it, not after a customer asks and you're not ready.
+
+## Making it easy for customers
+
+Display your payment details clearly wherever you sell — on your WhatsApp Business profile, at your physical stall or shop, and in any invoice you send. The fewer steps between "I want to buy" and "I've paid," the fewer customers you lose to hesitation.
+
+## A simple habit that prevents disputes
+
+Always send a quick payment confirmation message once you've received money — "Received ZMW 250, thank you! Your order will be ready by [time/date]." This small habit builds trust and avoids the awkward "did you get my payment?" back-and-forth.`,
+          },
+          {
+            title: "Simple Digital Bookkeeping That Actually Gets Used",
+            lessonType: "text",
+            contentBody: `## Why most bookkeeping systems fail
+
+The best bookkeeping system isn't the most sophisticated one — it's the one you'll actually keep updating. Many small business owners abandon complicated accounting software within weeks because it takes too long to use daily.
+
+## A system simple enough to stick with
+
+A basic spreadsheet with four columns — date, description, money in, money out — captured on your phone right after each transaction, beats a "proper" system you update once a month from memory. Ask your AI assistant to help you set this up: "Help me create a simple income and expense tracker template for a small business, with columns for date, description, money in, and money out."
+
+## Building the daily habit
+
+Record each transaction the moment it happens, not at the end of the day from memory — memory is unreliable, especially on a busy day. If pen and paper is more realistic for your situation right now, that's fine too; you can always transfer it to digital weekly.
+
+## What this unlocks later
+
+A few months of consistent records lets you answer real questions — is this month better than last month, which expenses are actually necessary, is the business genuinely profitable — and becomes essential if you ever need to register formally, apply for a loan, or bring in a business partner.`,
+          },
+          {
+            title: "Pricing Confidently Using AI as a Sounding Board",
+            lessonType: "text",
+            contentBody: `## Underpricing is one of the most common small business mistakes
+
+Many small business owners price based on what feels comfortable to charge rather than what the work is actually worth — and end up working hard for very little profit. AI can't tell you the "right" price, but it can help you think through it properly.
+
+## A useful pricing conversation
+
+Describe your situation and ask your AI assistant to help you think it through:
+
+> "I run a small catering business in Lusaka. My ingredients and time for a 20-person order cost about ZMW 800. I currently charge ZMW 1,000. Help me think through whether this pricing makes sense, and what factors I might be missing."
+
+You'll often get useful prompts back — did you account for your own time, transport, wear on equipment, or the risk of a customer cancelling — questions worth answering honestly.
+
+## The confidence problem, not just the math problem
+
+Often the real issue isn't the math, it's the fear of losing a customer by charging what the work is worth. Practice saying your price out loud, calmly, without over-explaining or apologizing for it — customers read hesitation and it invites negotiation you didn't want.
+
+## Revisiting your prices regularly
+
+Set a reminder to review your pricing every few months as costs change — many small businesses lose money slowly simply by never adjusting prices as their own costs rise.`,
+          },
+          {
+            title: "Module Check: Money and Digital Tools",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What makes a bookkeeping system most likely to actually be used?",
+                questionType: "multiple_choice",
+                options: [
+                  "The most advanced software available",
+                  "Simplicity — something quick enough to update immediately after each transaction",
+                  "Only updating it once a year",
+                  "Keeping everything in your memory",
+                ],
+                correctAnswer: "Simplicity — something quick enough to update immediately after each transaction",
+              },
+              {
+                questionText: "Reviewing and adjusting your prices periodically as costs change is good practice.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Growing Beyond Yourself: Hiring, Systems, and Scaling",
+        lessons: [
+          {
+            title: "Building Simple Systems Before You Hire",
+            lessonType: "text",
+            contentBody: `## Why hiring too early (without systems) backfires
+
+Bringing on your first employee or assistant before you have any written process usually means you end up training them entirely from scratch, verbally, over and over — and anything you forget to mention becomes a mistake they make.
+
+## Writing your first simple process
+
+Pick one task you do repeatedly and would eventually hand off — opening the shop, handling a common customer request, packing an order. Ask your AI assistant to help: "Help me turn this rough description of how I do [task] into a clear, numbered step-by-step process someone else could follow." Then walk through it yourself once to check nothing's missing.
+
+## Start with your highest-repeat task
+
+You don't need to document your entire business at once — start with whichever task happens most often, since that's where a written process saves the most time and prevents the most repeated mistakes.
+
+## The payoff
+
+A business that only runs because you personally remember everything is fragile — one that runs on a few clear, written processes can grow, survive you being unavailable for a few days, and be handed to someone else with far less stress.`,
+          },
+          {
+            title: "Using AI to Onboard and Train Your First Employee",
+            lessonType: "text",
+            contentBody: `## Turning your knowledge into training material
+
+Once you have a written process (from the previous lesson), AI can help you turn it into proper onboarding material without hours of extra writing.
+
+> "Turn this step-by-step process into a simple one-page training guide for a new employee, including a short introduction explaining why each step matters."
+
+You can also generate a short quiz to check understanding: "Write 3 simple questions to check whether a new employee understood this training guide."
+
+## Don't skip the human part
+
+AI-assisted training material saves you writing time, but it doesn't replace actually watching your new hire do the task once and giving real feedback. Use the written guide to save the repetitive verbal explanation, and spend your saved time on the parts that need a real person — feedback, encouragement, context about your specific customers.
+
+## Building toward a real team
+
+Each process and training guide you write becomes reusable for every future hire, not just this one — the effort compounds instead of resetting to zero every time you bring someone new on board.`,
+          },
+          {
+            title: "Knowing When (and When Not) to Scale",
+            lessonType: "text",
+            contentBody: `## The pressure to "grow" isn't always right for now
+
+Not every business should hire, expand, or take on more customers immediately — sometimes the right move is strengthening what you have before adding more weight to it.
+
+## Signals it might be time to grow
+
+1. You're consistently turning away work or customers because you're at capacity.
+2. Your systems (from earlier in this module) are solid enough that a new person could actually follow them.
+3. You have a financial cushion — from consistent bookkeeping, per the earlier lesson — to survive a slower month while a new hire gets up to speed.
+
+## Signals it's not time yet
+
+1. You're still figuring out your own process for the core task.
+2. Cash flow is inconsistent month to month.
+3. You'd be hiring out of panic to keep up, not out of a clear plan.
+
+## A grounded way to decide
+
+Rather than guessing, use your own numbers: if handling the extra work yourself for one more month costs you less than a new hire would, wait. If turning away business is now costing you more than a hire would, that's your answer.`,
+          },
+          {
+            title: "Final Capstone: Your 90-Day Business Digital Upgrade Plan",
+            lessonType: "assignment",
+            contentBody:
+              "Write a simple 90-day plan for applying what you learned in this course to your business (or a business idea you're planning), including:\n\n1. One AI-assisted marketing habit you'll start using weekly (from Module 2).\n2. One digital payment or bookkeeping change you'll make this month (from this module).\n3. One task you'll turn into a written, repeatable process, even if you're not hiring yet.\n4. What \"ready to grow\" would actually look like for your business, based on the signals from this lesson.\n\nPaste your plan below.",
+          },
+        ],
+      },
     ],
   },
   {
@@ -529,7 +859,7 @@ Set a recurring 15-minute slot at the end of each month to look at your numbers 
     requirements: "A smartphone or computer with internet access. No prior freelancing experience needed.",
     thumbnailUrl: "/thumbnails/freelancing-remote-work.svg",
     priceZmw: 129,
-    totalDurationMinutes: 110,
+    totalDurationMinutes: 215,
     modules: [
       {
         title: "Understanding the Freelance & Remote Economy",
@@ -738,6 +1068,703 @@ Freelancing can stay a side income, grow into your main income, or eventually be
           },
         ],
       },
+      {
+        title: "Working With International Clients With Confidence",
+        lessons: [
+          {
+            title: "Understanding Time Zones, Communication, and Professionalism",
+            lessonType: "text",
+            contentBody: `## Working across time zones without losing your mind
+
+Once you start working with international clients, time zones stop being trivia and start being a real part of doing business. A client in the US, UK, or Europe won't be online at the same hours you are — and that's completely manageable once you set expectations early.
+
+## Setting expectations from the start
+
+State your working hours and typical response time clearly when you start a client relationship: "I'm based in Zambia (CAT, UTC+2) and typically reply within 12–24 hours on weekdays." This one sentence prevents most time-zone frustration before it starts.
+
+## Communication that reads as professional anywhere
+
+International clients often judge professionalism heavily by written communication, since it may be the only contact you ever have. A few habits go a long way: reply within your stated window even if just to acknowledge you've seen the message, proofread messages before sending (an AI assistant is useful here too), and confirm details in writing rather than relying on a verbal understanding.
+
+## Building trust without meeting in person
+
+Trust with a remote client is built through consistency — delivering what you said, when you said you would, update by update — more than through any single impressive piece of work. Being reliably on time and clearly communicative is often what turns a one-off client into a repeat one.`,
+          },
+          {
+            title: "Contracts, Scope Creep, and Protecting Your Time",
+            lessonType: "text",
+            contentBody: `## Why "just a quick favor" adds up
+
+Scope creep — small extra requests added onto a project without adjusting the price or timeline — is one of the most common ways freelancers end up overworked and underpaid. It rarely looks dramatic; it's usually just "oh, and could you also..." repeated several times.
+
+## Writing a simple scope agreement
+
+Before starting any paid project, even a short written message covering the following protects both you and your client: what exactly is included, how many rounds of revisions are included, the price, and the deadline. Ask your AI assistant to help: "Help me write a short, friendly scope-of-work message for a client, covering what's included, revisions, price, and deadline, for [describe the project]."
+
+## Handling extra requests gracefully
+
+When a client asks for something beyond what was agreed, you don't need to refuse — just name it clearly and calmly: "Happy to add that — since it's outside what we originally scoped, it'll add [price/time] to the project. Want me to go ahead?" Most reasonable clients respect this; it also signals you run your freelance work like a real business.
+
+## The habit that protects your time long-term
+
+Get comfortable saying what's included and what isn't, every single time, even with clients you like and trust — this is what keeps freelancing sustainable rather than becoming an endless, underpriced favor.`,
+          },
+          {
+            title: "Handling Difficult Clients and Feedback Gracefully",
+            lessonType: "text",
+            contentBody: `## Not every client interaction will be smooth
+
+At some point, you'll deal with a client who's slow to pay, unclear about what they want, or overly critical of your work. This is normal, not a sign you're doing something wrong — how you handle it is what separates freelancers who last from those who burn out.
+
+## Responding to harsh or vague feedback
+
+Take a breath before replying to feedback that stings — resist responding defensively in the moment. Ask clarifying questions rather than assuming the worst: "Thanks for the feedback — could you point to a specific example so I can make sure I address exactly what you mean?" This usually turns a vague complaint into something you can actually fix.
+
+## When a client is genuinely difficult
+
+If a client is consistently disrespectful, changes the agreement after the fact, or delays payment repeatedly, you're allowed to finish the current agreement professionally and choose not to work with them again. Not every client relationship needs to be saved — protecting your time and wellbeing is part of running a sustainable freelance business.
+
+## Turning conflict into a stronger reputation
+
+Handling a difficult situation calmly and professionally, even when it doesn't work out, often leaves the client with a better impression of you than if nothing had ever gone wrong — professionalism under pressure is memorable.`,
+          },
+          {
+            title: "Module Check: Working Internationally",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What's the best way to prevent scope creep on a project?",
+                questionType: "multiple_choice",
+                options: [
+                  "Avoid discussing scope at all to keep things flexible",
+                  "Agree on what's included, revisions, price, and deadline in writing upfront",
+                  "Only accept clients you already know well",
+                  "Always say yes to extra requests for free",
+                ],
+                correctAnswer: "Agree on what's included, revisions, price, and deadline in writing upfront",
+              },
+              {
+                questionText: "Stating your working hours and expected response time upfront helps prevent time-zone frustration.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Building Toward a Full-Time Freelance Career",
+        lessons: [
+          {
+            title: "Diversifying: Multiple Income Streams as a Freelancer",
+            lessonType: "text",
+            contentBody: `## Why relying on one client is risky
+
+A single client, no matter how good, can pause work, cut budgets, or disappear with little warning — and if they're your only income, that's a real problem. Sustainable freelancers usually build toward a small mix of income sources rather than one big client.
+
+## Realistic ways to diversify
+
+**A few smaller ongoing clients** rather than one large one — losing one out of four hurts far less than losing your only client.
+
+**A mix of project types** — some one-off projects for variety and higher rates, some retainer work for predictable monthly income.
+
+**Passive or semi-passive add-ons over time** — templates, guides, or digital products related to your skill, built once and sold repeatedly, once you have enough experience to know what's genuinely useful.
+
+## Don't diversify too early
+
+In your first few months, focus on delivering excellent work for your first client or two — diversifying too early, before you have any track record, usually spreads your limited time too thin to do anything well. Build one solid relationship first, then expand deliberately.`,
+          },
+          {
+            title: "Taxes, Registration, and Formalizing Your Freelance Income",
+            lessonType: "text",
+            contentBody: `## When freelance income becomes something to formalize
+
+Occasional freelance income on the side is different from freelancing as a real, ongoing income source — once it becomes the latter, it's worth understanding your obligations rather than hoping nobody asks.
+
+## What's worth knowing early
+
+In Zambia, individuals earning income — including freelance and consulting income — may need a Taxpayer Identification Number (TPIN) from ZRA, and depending on your income level, may have tax obligations. Requirements and thresholds change, so always confirm current rules directly with ZRA or a qualified accountant rather than relying on outdated information — including from this course.
+
+## Keeping yourself ready either way
+
+Whether or not you're required to register right now, the payment-tracking habit from earlier in this course — client, amount, date, method — puts you in a strong position the moment you do need to formalize things, instead of trying to reconstruct a year of income from memory.
+
+## Not something to fear
+
+Formalizing your income isn't a punishment — it's often a sign your freelancing has become real, sustainable income, and it can open doors to things like business bank accounts, loans, or larger corporate clients who require it before hiring you.`,
+          },
+          {
+            title: "Avoiding Burnout While Building Your Income",
+            lessonType: "text",
+            contentBody: `## The freelancer trap: never turning off
+
+Without a boss setting your hours, it's easy to slide into working constantly — always available, always saying yes, always afraid that turning down a project means it won't come again. This is exactly what leads freelancers to quit, not lack of clients.
+
+## Protecting your capacity
+
+Decide, honestly, how many hours a week you can sustainably do good work — and treat that as a real limit, not a suggestion. Turning down or delaying a project when you're already at capacity protects the quality of the work you do take on, which protects your reputation.
+
+## Saying no without losing the client
+
+You don't have to say a flat "no" — you can say "I'm fully booked until [date], but I'd love to help after that" or "I can't take this on, but here's someone I trust who might." Both preserve the relationship for later.
+
+## The long game
+
+The freelancers who build a real, lasting income are rarely the ones who said yes to everything early on — they're the ones who protected their quality and their energy long enough to keep going for years, not just months.`,
+          },
+          {
+            title: "Final Capstone: Your 6-Month Freelance Growth Plan",
+            lessonType: "assignment",
+            contentBody:
+              "Write a simple 6-month plan for growing your freelance income, including:\n\n1. Your current client situation, and one step you'll take toward diversifying (from this module).\n2. One habit you'll use to prevent scope creep on your next project.\n3. Whether formalizing your income (TPIN/registration) applies to you yet, and what you'll do about it either way.\n4. Your personal weekly capacity limit, and one boundary you'll set to protect it.\n\nPaste your plan below.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Register Your Business in Zambia: PACRA & ZRA Basics",
+    slug: "register-your-business-in-zambia",
+    category: "entrepreneurship",
+    level: "beginner",
+    description:
+      "A clear, step-by-step guide to formally registering a small business in Zambia — what PACRA registration actually involves, what ZRA requires of you, and how to stay compliant without a lawyer or accountant on speed dial.",
+    shortPitch: "Register your business the right way — explained in plain language, step by step.",
+    learningOutcomes: [
+      "Know whether and when your business actually needs to be registered",
+      "Understand the difference between a business name and a registered company",
+      "Complete PACRA registration with confidence",
+      "Get your TPIN and understand which taxes apply to a small business",
+    ],
+    requirements: "You're running or planning to start a small business in Zambia. No legal or accounting background needed.",
+    thumbnailUrl: "/thumbnails/register-business.svg",
+    priceZmw: 99,
+    totalDurationMinutes: 100,
+    modules: [
+      {
+        title: "Why and When to Formalize Your Business",
+        lessons: [
+          {
+            title: "Do You Actually Need to Register? (And When)",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## The question most people ask too late
+
+Many small businesses in Zambia operate informally for months or years before anyone asks whether they should be registered — often only when a bigger opportunity requires it: a corporate client, a loan application, a supplier who needs an invoice with a business name on it.
+
+## Signs it's time to register
+
+**A client or supplier is asking for it.** Larger businesses, government contracts, and many corporate clients require you to be registered before they'll pay you or sign an agreement.
+
+**You're growing beyond casual, occasional income.** If your business has become a real, ongoing source of income rather than occasional side money, formalizing protects you and opens doors.
+
+**You want to open a business bank account or apply for a loan or grant.** Most banks and lending programs require proof of registration.
+
+**You want legal protection.** A registered company creates some separation between your personal assets and the business — worth understanding even if it's not your main reason yet.
+
+## It's okay not to be registered yet
+
+If you're testing an idea, working with a handful of people who know you personally, and not yet dealing with formal clients or contracts, there's no urgency to register immediately. This course is here for when you're ready, so you can move confidently instead of guessing.`,
+          },
+          {
+            title: "The Real Benefits of Being Registered",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## Beyond "it's the rules" — what registration actually gets you
+
+Registration isn't just a formality — it changes what your business can actually do.
+
+**Access to bigger clients.** Corporate and government clients frequently require a registered business with a TPIN before they'll work with you at all — registration opens doors that stay closed to informal businesses.
+
+**Business banking.** A dedicated business account (rather than mixing business and personal money in one account) makes bookkeeping dramatically easier and looks more credible to clients and lenders.
+
+**Credibility with customers.** A registered business name on an invoice, receipt, or storefront signals seriousness and permanence — customers notice, even if they can't articulate why.
+
+**Protection and clarity.** Depending on how you register (see the next lesson), you may gain legal separation between your personal and business finances, and clearer rules for how the business is owned if you ever bring in a partner.
+
+## What it costs you
+
+Registration involves fees, a TPIN means potential tax obligations, and there's a small amount of ongoing admin. This course won't pretend those costs don't exist — but for most growing businesses, the benefits outweigh them well before the point most owners actually register.
+
+## Module Check next
+
+The next lesson checks your understanding before we move into the actual PACRA registration steps.`,
+          },
+          {
+            title: "Module Check",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "Which of these is a common sign it might be time to register your business?",
+                questionType: "multiple_choice",
+                options: [
+                  "A client or supplier is requiring it",
+                  "You've had the idea for less than a week",
+                  "You only ever sell to close family",
+                  "You have no plans to grow",
+                ],
+                correctAnswer: "A client or supplier is requiring it",
+              },
+              {
+                questionText: "Registering a business can make it easier to open a business bank account.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Registering With PACRA",
+        lessons: [
+          {
+            title: "Choosing and Reserving a Business Name",
+            lessonType: "text",
+            contentBody: `## Your name is your first real registration step
+
+Before anything else, you need a name that's actually available — PACRA (the Patents and Companies Registration Agency) won't register a name that's identical or confusingly similar to one already registered.
+
+## Choosing a name that works
+
+Pick something that's clear about what you do or easy to remember, isn't too close to an existing well-known business, and that you're genuinely happy to put on invoices, signage, and contracts for years to come — changing it later is possible but adds cost and hassle.
+
+## Checking and reserving it
+
+PACRA provides a name search and reservation process (available online through their e-services portal) — search your preferred name, and if it's available, reserve it for a short period while you complete the rest of your registration. Have 2–3 backup names ready in case your first choice is taken.
+
+## A common mistake to avoid
+
+Don't start printing signage, business cards, or packaging with your business name before your name reservation is confirmed — a rejected or already-taken name means reprinting everything.`,
+          },
+          {
+            title: "Business Name vs Company: Which One Do You Need",
+            lessonType: "text",
+            contentBody: `## Two different things people often confuse
+
+**A registered business name** is the simpler option — it registers you (as an individual or partnership) trading under a specific name. It's faster and cheaper, but doesn't create a separate legal entity — legally, you and the business are the same, which means personal liability for business debts.
+
+**A registered company** (most commonly a private limited company) creates a separate legal entity from you personally. It costs more and involves more ongoing requirements (like annual returns), but offers real separation between your personal assets and the business's obligations, and is often what's required for larger contracts, investment, or bringing on formal business partners.
+
+## A simple way to decide
+
+If you're a solo operator or small team, want the fastest and cheapest path to being "official," and aren't yet dealing with major contracts or investors, a business name registration is often the practical starting point. If you're planning to raise money, bring in partners with real ownership stakes, or work with clients that specifically require a limited company, register a company from the start.
+
+## You can change your mind later
+
+Many businesses start as a registered business name and convert to a registered company once they've grown enough to need it — you don't have to get this perfectly right on day one, but understanding the difference now helps you choose deliberately rather than by accident.`,
+          },
+          {
+            title: "Step-by-Step: Completing PACRA Registration",
+            lessonType: "text",
+            contentBody: `## The general process
+
+Requirements and exact steps can change, so always confirm the current process on PACRA's official portal before you begin — but the general shape of registering a business name or company looks like this:
+
+1. **Reserve your business name** (covered in the previous lesson).
+2. **Gather your documents** — typically includes your National Registration Card (NRC) or passport, and for a company, details of directors/shareholders.
+3. **Complete the registration application** — PACRA's online e-services portal allows most of this to be done without visiting an office in person.
+4. **Pay the applicable fee** — fees differ for a business name versus a registered company, and are published on PACRA's official channels.
+5. **Receive your certificate of registration** — this is your proof of registration, and you'll need it for opening a business bank account, applying for a TPIN, and working with clients who require it.
+
+## Getting help if you're stuck
+
+If the online process is confusing, PACRA offices can assist directly, and many people successfully use a lawyer or business consultant for a fee if they'd rather not navigate it themselves — that's a completely reasonable choice, not a sign you're doing something wrong.
+
+## What comes right after
+
+Once you're registered with PACRA, the next step is ZRA — covered in the next module — since most registered businesses need a TPIN regardless of how small they are.`,
+          },
+        ],
+      },
+      {
+        title: "Taxes and ZRA Basics",
+        lessons: [
+          {
+            title: "Getting Your TPIN and What It's For",
+            lessonType: "text",
+            contentBody: `## What a TPIN actually is
+
+A Taxpayer Identification Number (TPIN) from the Zambia Revenue Authority (ZRA) is a unique number that identifies you or your business for tax purposes. It's required for most formal business activity — from issuing proper invoices to opening some business bank accounts to working with clients who require tax compliance.
+
+## Who needs one
+
+Both individuals and registered businesses can have a TPIN. Once you register a business name or company with PACRA, getting a TPIN is generally the next expected step — many banks and corporate clients will ask for it directly.
+
+## How to get one
+
+ZRA offers TPIN registration through its online portal (TaxOnline), which generally requires your PACRA registration details (for a business) or your NRC (for an individual), along with basic contact information. As with PACRA, always check ZRA's official channels for the current process, since procedures are updated periodically.
+
+## Having a TPIN doesn't automatically mean owing more tax
+
+A common fear is that getting a TPIN immediately triggers a large tax bill — that's not automatically true. What taxes actually apply depends on your business type, structure, and income level, which is exactly what the next lesson covers.`,
+          },
+          {
+            title: "Which Taxes Actually Apply to a Small Business",
+            lessonType: "text",
+            contentBody: `## Every business is different — this is a starting map, not final advice
+
+Zambian tax obligations depend on factors like your business structure, turnover, and industry, and rules do change over time — always confirm your specific obligations with ZRA directly or a qualified accountant. That said, here's a plain-language map of the taxes small business owners most commonly encounter.
+
+**Income tax / turnover tax.** Depending on your business's annual turnover, you may fall under a simplified turnover tax (a flat percentage of revenue, common for many small businesses) or standard income tax on profits.
+
+**Value Added Tax (VAT).** Generally applies once your turnover crosses a certain threshold — many small businesses starting out fall below this threshold and aren't yet required to register for VAT.
+
+**PAYE (Pay As You Earn).** If you have employees, you're generally responsible for deducting and remitting income tax from their salaries.
+
+## The habit that makes all of this manageable
+
+Whatever specifically applies to you, the bookkeeping habit from earlier in this course — recording every transaction as it happens — is what makes any of this manageable. Trying to reconstruct a year of income and expenses from memory at tax time is the single biggest source of small business tax stress, and it's entirely avoidable.
+
+## When to bring in help
+
+Once your business is generating real, consistent revenue, a qualified accountant's fee is usually well worth it — they'll typically save you more in avoided mistakes and missed deductions than they cost.`,
+          },
+          {
+            title: "Staying Compliant Without Overwhelming Yourself",
+            lessonType: "text",
+            contentBody: `## Compliance is a habit, not a one-time event
+
+Registering your business and getting a TPIN isn't the finish line — staying compliant means ongoing, generally simple, recurring tasks. The good news: once you build the habit, it's far less overwhelming than it sounds at first.
+
+## A realistic compliance rhythm
+
+**Keep your bookkeeping current** — the habit from earlier in this course, updated regularly rather than in a yearly panic.
+
+**Know your filing deadlines** — whatever tax obligations apply to you will have specific filing and payment deadlines; put them in your phone calendar with a reminder well ahead of time.
+
+**Keep your registration details current** — if your business address, ownership, or structure changes, update it with PACRA and ZRA rather than letting your official records go stale.
+
+**Ask when you're unsure** — ZRA and PACRA both have official channels for questions, and a qualified accountant is a reasonable investment once your business can support the cost.
+
+## The bigger picture
+
+Formalizing your business isn't a single event you complete and forget — it's a small set of ongoing habits that, once built, protect the business you've worked hard to build and open doors that stay closed to businesses that never take this step.`,
+          },
+          {
+            title: "Final Assessment",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What's the key difference between a registered business name and a registered company?",
+                questionType: "multiple_choice",
+                options: [
+                  "There is no real difference",
+                  "A registered company creates a separate legal entity from you personally; a business name does not",
+                  "A business name is only for companies with employees",
+                  "A registered company is always free",
+                ],
+                correctAnswer: "A registered company creates a separate legal entity from you personally; a business name does not",
+              },
+              {
+                questionText: "Getting a TPIN automatically means you owe a large amount of tax immediately.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "False",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Digital Skills Starter: Email, Spreadsheets & Online Tools for Work",
+    slug: "digital-skills-starter",
+    category: "digital_skills",
+    level: "beginner",
+    description:
+      "The digital literacy foundation every modern job now expects — professional email, spreadsheets without the fear, cloud file sharing, and basic online security — taught from zero assumed experience.",
+    shortPitch: "The everyday digital skills every job now expects — from zero, at your own pace.",
+    learningOutcomes: [
+      "Write professional emails and handle video calls confidently",
+      "Use spreadsheets for basic, real tasks without prior experience",
+      "Store, organize, and share files using cloud tools",
+      "Follow basic digital security habits that protect you and your work",
+    ],
+    requirements: "A smartphone or computer with internet access. No prior computer or office experience needed.",
+    thumbnailUrl: "/thumbnails/digital-skills-starter.svg",
+    priceZmw: 99,
+    totalDurationMinutes: 100,
+    modules: [
+      {
+        title: "Professional Email and Online Communication",
+        lessons: [
+          {
+            title: "Writing Emails That Get Read and Answered",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## Email is still how most work gets decided
+
+Despite WhatsApp and other messaging apps, email remains the default for formal work communication — job applications, client agreements, official requests. Writing it well is a genuine advantage, especially early in your career.
+
+## The structure that works almost every time
+
+**A clear subject line.** "Follow-up on invoice #204" gets read faster than "Hello" or no subject at all — say what the email is about before it's even opened.
+
+**A short, direct opening.** State why you're writing in the first sentence or two — don't bury the actual point three paragraphs in.
+
+**One clear ask.** End with exactly what you need from the reader — a reply, a decision, an action — stated plainly, not implied.
+
+**A professional sign-off.** Your name, and if relevant, how to reach you another way.
+
+## An example
+
+> Subject: Quick question about the delivery timeline
+>
+> Hi Mwansa,
+>
+> I wanted to confirm the delivery date for the order we discussed last week — is Thursday still on track?
+>
+> Thanks,
+> Chanda
+
+## The habit worth building
+
+Read your email once before sending, out loud if possible — you'll catch confusing sentences and missing information far more easily than reading silently.`,
+          },
+          {
+            title: "Video Calls and Virtual Meetings Done Right",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## Video calls are now a normal part of most jobs
+
+Whether it's a job interview, a client meeting, or a remote team check-in, video calls are increasingly how first impressions get made — a few simple habits make a real difference in how you come across.
+
+## Before the call
+
+Test your camera, microphone, and internet connection a few minutes early, not the moment the call starts. Choose a quiet, reasonably tidy space with decent lighting facing you rather than behind you — a window in front of you works better than a window behind you, which turns you into a silhouette.
+
+## During the call
+
+Look at the camera (not the screen) when speaking, to approximate eye contact. Mute yourself when you're not speaking, especially in group calls, to avoid background noise. If your connection is unstable, turning off your video while keeping audio on is a completely acceptable way to save data and keep the call working.
+
+## If something goes wrong
+
+Connection issues happen to everyone — if you drop off or your video freezes, simply rejoin and briefly say so: "Sorry, I lost connection for a moment — could you repeat the last point?" No need to over-apologize; it's a normal, expected part of remote work everywhere.
+
+## After the call
+
+A short follow-up message confirming what was agreed — even one line — shows professionalism and avoids later misunderstandings about what was actually decided.`,
+          },
+          {
+            title: "Module Check",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What's the most important thing to include in a professional email?",
+                questionType: "multiple_choice",
+                options: [
+                  "As much detail as possible in every paragraph",
+                  "A clear subject line and one clear ask",
+                  "A long, formal greeting",
+                  "No subject line, to keep it casual",
+                ],
+                correctAnswer: "A clear subject line and one clear ask",
+              },
+              {
+                questionText: "It's fine to turn off your video and keep audio on if your connection is unstable during a call.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Spreadsheets Without the Fear",
+        lessons: [
+          {
+            title: "Spreadsheets 101: Rows, Columns, and Simple Formulas",
+            lessonType: "text",
+            contentBody: `## Spreadsheets are just organized information
+
+At its core, a spreadsheet is a grid — rows going across, columns going down, and each box (a "cell") holding one piece of information. Once that clicks, spreadsheets stop being intimidating.
+
+## The formulas worth knowing first
+
+You don't need to memorize dozens of formulas — a handful cover most real tasks:
+
+**SUM** — adds up a range of numbers, useful for totals like sales or expenses.
+
+**AVERAGE** — finds the average of a range of numbers.
+
+**COUNT** — counts how many entries are in a range, useful for things like "how many orders this week."
+
+## How formulas actually work
+
+A formula starts with an equals sign, then names what you want and which cells to use — for example, =SUM(A1:A10) adds up everything from cell A1 to A10. You don't need to type this from memory; you can describe what you want in plain language to an AI assistant and ask it to give you the exact formula for your situation.
+
+## Practice removes the fear
+
+Open any spreadsheet tool and try entering 5 fake numbers in a column, then use SUM to total them. That one small success is usually enough to break the intimidation most people feel toward spreadsheets.`,
+          },
+          {
+            title: "Organizing Information So You Can Actually Use It",
+            lessonType: "text",
+            contentBody: `## A messy spreadsheet is almost as useless as no spreadsheet
+
+The value of a spreadsheet comes from being able to actually find and use the information in it later — a few habits make the difference between a spreadsheet you rely on and one you abandon.
+
+## Habits that keep a spreadsheet usable
+
+**One type of information per column.** Don't mix a customer's name and phone number in the same cell — separate columns make it possible to sort, filter, or search later.
+
+**Consistent formatting.** Write dates the same way every time, and use the same category names consistently (not "Marketing" in one row and "marketing " with a trailing space in another) — small inconsistencies quietly break formulas and searches.
+
+**A header row.** Label every column clearly at the top, so anyone opening the sheet (including future you) understands it immediately.
+
+## Sorting and filtering
+
+Once your data is organized consistently, most spreadsheet tools let you sort (e.g., by date, or highest to lowest) and filter (show only rows matching a condition) with a few clicks — this turns a long list into quick, specific answers.
+
+## A five-minute habit that pays off
+
+Spend five minutes cleaning up a spreadsheet's formatting the moment you notice it's getting messy, rather than waiting until it's unusable — small fixes are much faster than a full cleanup later.`,
+          },
+          {
+            title: "Getting AI to Help You With Spreadsheets",
+            lessonType: "text",
+            contentBody: `## You can describe what you want instead of knowing the exact steps
+
+One of the most useful digital skills now is knowing you don't need to memorize spreadsheet functions — you can describe your goal in plain language to an AI assistant and get exact guidance back.
+
+## Things you can just ask for
+
+**"I have a list of expenses in column B and want the total — what formula do I use?"**
+
+**"How do I sort this list of names alphabetically?"**
+
+**"I have duplicate entries in this column — how do I find and remove them?"**
+
+**"Explain what a pivot table is, in simple terms, with an example."**
+
+## Always double-check on a small example
+
+Test any AI-suggested formula or method on a small, low-stakes portion of your data first — AI can describe the wrong approach confidently, so verifying against a small, known example before applying it to everything protects you from a bigger mistake.
+
+## Building real confidence over time
+
+Every time you solve a spreadsheet problem this way, you learn a little more of the underlying skill — over time you'll find yourself needing to ask less and less, because the patterns start to stick.`,
+          },
+          {
+            title: "Module Check",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "Why is a consistent header row important in a spreadsheet?",
+                questionType: "multiple_choice",
+                options: [
+                  "It makes the file larger",
+                  "It labels each column clearly so the data stays understandable later",
+                  "It's required by law",
+                  "It has no real purpose",
+                ],
+                correctAnswer: "It labels each column clearly so the data stays understandable later",
+              },
+              {
+                questionText: "You should test an AI-suggested spreadsheet formula on a small example before applying it to all your data.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Working in the Cloud",
+        lessons: [
+          {
+            title: "Cloud Storage and Sharing Files the Right Way",
+            lessonType: "text",
+            contentBody: `## Why cloud storage matters
+
+Storing files only on one phone or laptop means one lost device, spilled drink, or broken screen can wipe out important work. Cloud storage (like Google Drive or similar services) keeps a copy safely online, accessible from any device.
+
+## Getting started
+
+Most cloud storage services offer a free tier that's more than enough to start — sign up, and you'll get a personal storage space you can upload files to and access from your phone or any computer by logging in.
+
+## Sharing files properly
+
+Instead of sending large files repeatedly over WhatsApp or email (which can compress images, lose quality, or fail for large files), upload the file to your cloud storage and share a link instead. Most tools let you control exactly who can view versus who can edit — get in the habit of checking this before sharing, especially for anything sensitive.
+
+## Organizing as you go
+
+Create a simple folder structure early — by client, by project, or by year, whatever fits how you work — rather than dumping everything into one folder and sorting it out later. A few minutes of organizing now saves real time searching later.`,
+          },
+          {
+            title: "Staying Organized Across Devices",
+            lessonType: "text",
+            contentBody: `## The problem with working across a phone and a laptop
+
+Many people now do real work on both a phone and a computer, at different times — the challenge is keeping things consistent so you're not hunting for which device has the latest version of a file.
+
+## A simple system that works
+
+Store your working files in cloud storage (from the previous lesson) rather than saved locally on just one device — this way, whichever device you're on, you're always looking at the same, current version.
+
+## Naming files so you can find them later
+
+Use clear, consistent file names that include what the file is and, where relevant, a date — "Invoice_ABCShop_2026-08" is far easier to find later than "Document1" or "final final v2." A small habit, but one that saves real frustration months later.
+
+## A weekly check-in habit
+
+Once a week, spend a few minutes making sure anything important you created that week is safely in your cloud storage, not stranded only on one device — this small habit prevents the much bigger problem of lost work.`,
+          },
+          {
+            title: "Basic Digital Security Habits Everyone Should Have",
+            lessonType: "text",
+            contentBody: `## Security doesn't require technical expertise
+
+Most digital security problems people actually run into come from a handful of avoidable habits, not sophisticated hacking — fixing these is realistic for anyone, regardless of technical background.
+
+## The habits that matter most
+
+**Use different passwords for important accounts.** Reusing one password everywhere means one leaked account can expose all of them — a password manager (many are free) makes this manageable without memorizing dozens of passwords.
+
+**Turn on two-factor authentication where offered.** This adds a second check (often a code sent to your phone) beyond just your password, and blocks most unauthorized access attempts even if your password is somehow exposed.
+
+**Be cautious with links and attachments**, especially from unexpected messages asking you to "verify your account" or "claim a prize" — when in doubt, go directly to the official website or app rather than clicking a link in a message.
+
+**Keep your phone and apps updated.** Updates frequently include security fixes, not just new features — don't ignore them indefinitely.
+
+## What to do if something feels wrong
+
+If you suspect an account has been compromised, change that password immediately and check for any unfamiliar activity — most services also offer a way to report and secure a compromised account. Acting quickly limits the damage far more than waiting to be sure.
+
+## Final Assessment next
+
+You've now covered the core digital skills this course set out to build — email, spreadsheets, cloud files, and basic security. The final assessment checks your understanding across all of it.`,
+          },
+          {
+            title: "Final Assessment",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What's a key benefit of storing your working files in cloud storage rather than only on one device?",
+                questionType: "multiple_choice",
+                options: [
+                  "It makes files load slower",
+                  "You can access the same, current version from any device",
+                  "It removes the need for file names",
+                  "It automatically fixes spreadsheet formulas",
+                ],
+                correctAnswer: "You can access the same, current version from any device",
+              },
+              {
+                questionText: "Using the same password across all your important accounts is a safe habit.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "False",
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
 ];
@@ -747,9 +1774,55 @@ export type PublishResult = {
   instructorCreated: boolean;
   instructorTemporaryPassword: string | null;
   published: string[];
+  deepened: string[];
   skipped: string[];
 };
 
+/** Creates one lesson (and its quiz questions, if any) under an existing module. */
+async function createLesson(prisma: PrismaClient, moduleId: string, lessonInput: LessonInput, orderIndex: number) {
+  const lesson = await prisma.lesson.create({
+    data: {
+      moduleId,
+      title: lessonInput.title,
+      lessonType: lessonInput.lessonType,
+      contentBody: lessonInput.contentBody,
+      isPreviewable: lessonInput.isPreviewable ?? false,
+      orderIndex,
+    },
+  });
+
+  if (lessonInput.quiz) {
+    for (let qi = 0; qi < lessonInput.quiz.length; qi++) {
+      const q = lessonInput.quiz[qi];
+      await prisma.quizQuestion.create({
+        data: {
+          lessonId: lesson.id,
+          questionText: q.questionText,
+          questionType: q.questionType,
+          options: JSON.stringify(q.options),
+          correctAnswer: q.correctAnswer,
+          orderIndex: qi,
+        },
+      });
+    }
+  }
+}
+
+/**
+ * Publishes every course in LAUNCH_COURSES, safe to run repeatedly:
+ *
+ * - A course that doesn't exist yet (matched by slug) is created in full.
+ * - A course that already exists is left alone at the course level (title,
+ *   price, description aren't touched — those may have been edited by an
+ *   admin since launch) but is checked module-by-module and lesson-by-lesson:
+ *   any module whose title isn't yet in the database is added, and within an
+ *   existing module, any lesson whose title isn't yet there is added too.
+ *   This is what makes it possible to deepen an already-published course —
+ *   add new modules/lessons to its entry in LAUNCH_COURSES above and re-run
+ *   this from /admin/settings — without ever duplicating what's already live.
+ *   When anything is actually added to an existing course, its
+ *   totalDurationMinutes is updated to match the new total in LAUNCH_COURSES.
+ */
 export async function publishLaunchContent(prisma: PrismaClient): Promise<PublishResult> {
   const email = "team@ntangiversity.com";
   let instructor = await prisma.user.findUnique({ where: { email } });
@@ -775,75 +1848,96 @@ export async function publishLaunchContent(prisma: PrismaClient): Promise<Publis
   }
 
   const published: string[] = [];
+  const deepened: string[] = [];
   const skipped: string[] = [];
 
   for (const courseInput of LAUNCH_COURSES) {
     const existing = await prisma.course.findUnique({ where: { slug: courseInput.slug } });
-    if (existing) {
-      skipped.push(courseInput.title);
+
+    if (!existing) {
+      const course = await prisma.course.create({
+        data: {
+          instructorId: instructor.id,
+          title: courseInput.title,
+          slug: courseInput.slug,
+          category: courseInput.category,
+          level: courseInput.level,
+          description: courseInput.description,
+          shortPitch: courseInput.shortPitch,
+          learningOutcomes: JSON.stringify(courseInput.learningOutcomes),
+          requirements: courseInput.requirements,
+          thumbnailUrl: courseInput.thumbnailUrl,
+          priceZmw: courseInput.priceZmw,
+          isFree: false,
+          status: "published",
+          dataSaverAvailable: true,
+          totalDurationMinutes: courseInput.totalDurationMinutes,
+          isFeatured: true,
+        },
+      });
+
+      for (let mi = 0; mi < courseInput.modules.length; mi++) {
+        const moduleInput = courseInput.modules[mi];
+        const module = await prisma.module.create({
+          data: { courseId: course.id, title: moduleInput.title, orderIndex: mi },
+        });
+
+        for (let li = 0; li < moduleInput.lessons.length; li++) {
+          await createLesson(prisma, module.id, moduleInput.lessons[li], li);
+        }
+      }
+
+      published.push(courseInput.title);
       continue;
     }
 
-    const course = await prisma.course.create({
-      data: {
-        instructorId: instructor.id,
-        title: courseInput.title,
-        slug: courseInput.slug,
-        category: courseInput.category,
-        level: courseInput.level,
-        description: courseInput.description,
-        shortPitch: courseInput.shortPitch,
-        learningOutcomes: JSON.stringify(courseInput.learningOutcomes),
-        requirements: courseInput.requirements,
-        thumbnailUrl: courseInput.thumbnailUrl,
-        priceZmw: courseInput.priceZmw,
-        isFree: false,
-        status: "published",
-        dataSaverAvailable: true,
-        totalDurationMinutes: courseInput.totalDurationMinutes,
-        isFeatured: true,
-      },
+    // Course already exists — only add modules/lessons that aren't there
+    // yet, matched by title. Nothing about the course row itself (price,
+    // description, etc.) is touched here.
+    const existingModules = await prisma.module.findMany({
+      where: { courseId: existing.id },
+      include: { lessons: true },
+      orderBy: { orderIndex: "asc" },
     });
+    const existingModuleByTitle = new Map(existingModules.map((m) => [m.title, m]));
+    let nextModuleOrderIndex = existingModules.length;
+    let addedAnything = false;
 
-    for (let mi = 0; mi < courseInput.modules.length; mi++) {
-      const moduleInput = courseInput.modules[mi];
-      const module = await prisma.module.create({
-        data: { courseId: course.id, title: moduleInput.title, orderIndex: mi },
-      });
+    for (const moduleInput of courseInput.modules) {
+      const existingModule = existingModuleByTitle.get(moduleInput.title);
 
-      for (let li = 0; li < moduleInput.lessons.length; li++) {
-        const lessonInput = moduleInput.lessons[li];
-        const lesson = await prisma.lesson.create({
-          data: {
-            moduleId: module.id,
-            title: lessonInput.title,
-            lessonType: lessonInput.lessonType,
-            contentBody: lessonInput.contentBody,
-            isPreviewable: lessonInput.isPreviewable ?? false,
-            orderIndex: li,
-          },
+      if (!existingModule) {
+        const module = await prisma.module.create({
+          data: { courseId: existing.id, title: moduleInput.title, orderIndex: nextModuleOrderIndex++ },
         });
-
-        if (lessonInput.quiz) {
-          for (let qi = 0; qi < lessonInput.quiz.length; qi++) {
-            const q = lessonInput.quiz[qi];
-            await prisma.quizQuestion.create({
-              data: {
-                lessonId: lesson.id,
-                questionText: q.questionText,
-                questionType: q.questionType,
-                options: JSON.stringify(q.options),
-                correctAnswer: q.correctAnswer,
-                orderIndex: qi,
-              },
-            });
-          }
+        for (let li = 0; li < moduleInput.lessons.length; li++) {
+          await createLesson(prisma, module.id, moduleInput.lessons[li], li);
         }
+        addedAnything = true;
+        continue;
       }
+
+      const existingLessonTitles = new Set(existingModule.lessons.map((l) => l.title));
+      const newLessons = moduleInput.lessons.filter((l) => !existingLessonTitles.has(l.title));
+      if (newLessons.length === 0) continue;
+
+      let nextLessonOrderIndex = existingModule.lessons.length;
+      for (const lessonInput of newLessons) {
+        await createLesson(prisma, existingModule.id, lessonInput, nextLessonOrderIndex++);
+      }
+      addedAnything = true;
     }
 
-    published.push(courseInput.title);
+    if (addedAnything) {
+      await prisma.course.update({
+        where: { id: existing.id },
+        data: { totalDurationMinutes: courseInput.totalDurationMinutes },
+      });
+      deepened.push(courseInput.title);
+    } else {
+      skipped.push(courseInput.title);
+    }
   }
 
-  return { instructorEmail: email, instructorCreated, instructorTemporaryPassword, published, skipped };
+  return { instructorEmail: email, instructorCreated, instructorTemporaryPassword, published, deepened, skipped };
 }
