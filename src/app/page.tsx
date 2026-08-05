@@ -71,7 +71,7 @@ const VALUE_PROPS = [
   {
     icon: "🌍",
     title: "Made for Africa",
-    body: "Mobile-first and priced for real life, launching in Zambia and expanding across Southern Africa.",
+    body: "Mobile-first and priced for real life, launched in Zambia and expanding across Southern Africa.",
   },
   {
     icon: "🎓",
@@ -135,7 +135,7 @@ export default async function LandingPage({
             </h1>
             <p className="mt-5 text-lg sm:text-xl text-[#D8CFC3] max-w-xl">
               Practical AI and digital skills that help you get hired, grow a business, or create new income —
-              designed for Africa, launching in Zambia.
+              designed for Africa, launched in Zambia.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -393,10 +393,10 @@ export default async function LandingPage({
         <Reveal className="relative">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center">
             <h2 className="font-display font-bold text-2xl sm:text-3xl mb-3">
-              Launching in Zambia. Built for Southern Africa.
+              Launched in Zambia. Built for Southern Africa.
             </h2>
             <p className="text-[#D8CFC3] max-w-2xl mx-auto">
-              Ntangiversity starts in Zambia and is expanding across Zimbabwe and Namibia — built to become Africa's
+              Ntangiversity launched in Zambia and is expanding across Zimbabwe and Namibia — built to become Africa's
               leading AI and digital skills platform.
             </p>
           </div>
