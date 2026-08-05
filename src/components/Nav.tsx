@@ -9,7 +9,7 @@ export function Nav({
   unreadCount?: number;
 }) {
   return (
-    <header className="border-b border-[var(--line-strong)] bg-[var(--paper-raised)] sticky top-0 z-40">
+    <header className="border-b border-[var(--line)] bg-[var(--paper-raised)]/90 backdrop-blur-md shadow-sm sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}

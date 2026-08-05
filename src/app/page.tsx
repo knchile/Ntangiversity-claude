@@ -8,33 +8,43 @@ import { submitNewsletterSignupAction } from "@/actions/leads";
 
 const OUTCOMES = [
   {
+    icon: "💼",
     title: "Get Hired",
     body: "Build the skills employers are actively looking for in the AI era.",
+    accent: "copper",
   },
   {
+    icon: "📈",
     title: "Grow a Business",
     body: "Apply practical AI and digital tools to run and scale what you're building.",
+    accent: "pine",
   },
   {
+    icon: "💰",
     title: "Create Income",
     body: "Turn new skills into freelance work, side income, or your next opportunity.",
+    accent: "copper",
   },
-];
+] as const;
 
 const VALUE_PROPS = [
   {
+    icon: "⚡",
     title: "Built for the AI Era",
     body: "Practical, job-ready skills — not outdated theory.",
   },
   {
+    icon: "🌍",
     title: "Made for Africa",
     body: "Mobile-first and priced for real life, launching in Zambia and expanding across Southern Africa.",
   },
   {
+    icon: "🎓",
     title: "Credentials That Count",
     body: "Verifiable certificates that prove what you can actually do.",
   },
   {
+    icon: "🚀",
     title: "Learn, Then Earn",
     body: "Every course is built around a real outcome — a job, a business, or new income.",
   },
@@ -98,32 +108,43 @@ export default async function LandingPage({
 
       {/* Outcomes strip */}
       <section className="border-b border-[var(--line)] bg-[var(--paper-raised)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-3 gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid sm:grid-cols-3 gap-6">
           {OUTCOMES.map((o) => (
-            <div key={o.title}>
-              <div className="font-display font-bold text-lg mb-1">{o.title}</div>
-              <p className="text-sm text-[var(--ink-soft)]">{o.body}</p>
+            <div key={o.title} className="flex items-start gap-4">
+              <div
+                className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${
+                  o.accent === "pine" ? "bg-[var(--pine-soft)]" : "bg-[var(--copper-soft)]"
+                }`}
+              >
+                {o.icon}
+              </div>
+              <div>
+                <div className="font-display font-bold text-lg mb-1">{o.title}</div>
+                <p className="text-sm text-[var(--ink-soft)]">{o.body}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
       {/* Category grid */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <h2 className="font-display font-bold text-3xl mb-2">Choose Your Path</h2>
-        <p className="text-[var(--ink-soft)] mb-7 max-w-prose">
-          Five tracks built around what Africa's job market and economy need next.
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-            <Link
-              key={value}
-              href={`/courses?category=${value}`}
-              className="rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] p-4 text-center font-display font-semibold hover:border-[var(--copper)] hover:text-[var(--copper-strong)] transition-colors"
-            >
-              {label}
-            </Link>
-          ))}
+      <section className="bg-wash-copper">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+          <h2 className="font-display font-bold text-3xl mb-2">Choose Your Path</h2>
+          <p className="text-[var(--ink-soft)] mb-7 max-w-prose">
+            Five tracks built around what Africa's job market and economy need next.
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+              <Link
+                key={value}
+                href={`/courses?category=${value}`}
+                className="rounded-lg border border-[var(--line-strong)] bg-[var(--paper-raised)] p-4 text-center font-display font-semibold hover:border-[var(--copper)] hover:text-[var(--copper-strong)] transition-colors"
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -173,11 +194,19 @@ export default async function LandingPage({
       <section className="border-t border-[var(--line)] bg-[var(--paper-raised)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
           <h2 className="font-display font-bold text-3xl mb-7">Why Ntangiversity</h2>
-          <div className="grid sm:grid-cols-2 gap-6">
+          <div className="grid sm:grid-cols-2 gap-5">
             {VALUE_PROPS.map((v) => (
-              <div key={v.title} className="border-l-2 border-[var(--copper)] pl-5">
-                <div className="font-display font-bold text-lg mb-1">{v.title}</div>
-                <p className="text-sm text-[var(--ink-soft)]">{v.body}</p>
+              <div
+                key={v.title}
+                className="flex items-start gap-4 rounded-lg border border-[var(--line-strong)] bg-[var(--paper)] p-5"
+              >
+                <div className="shrink-0 w-11 h-11 rounded-xl bg-[var(--copper-soft)] flex items-center justify-center text-xl">
+                  {v.icon}
+                </div>
+                <div>
+                  <div className="font-display font-bold text-lg mb-1">{v.title}</div>
+                  <p className="text-sm text-[var(--ink-soft)]">{v.body}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -185,22 +214,27 @@ export default async function LandingPage({
       </section>
 
       {/* How it works */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <h2 className="font-display font-bold text-3xl mb-7">How It Works</h2>
-        <div className="grid sm:grid-cols-3 gap-6">
-          {HOW_IT_WORKS.map(([title, body], i) => (
-            <div key={title} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
-              <div className="font-mono text-xs text-[var(--copper-strong)] mb-2">STEP {i + 1}</div>
-              <div className="font-display font-bold mb-1.5">{title}</div>
-              <p className="text-sm text-[var(--ink-soft)]">{body}</p>
-            </div>
-          ))}
+      <section className="bg-wash-pine">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+          <h2 className="font-display font-bold text-3xl mb-7">How It Works</h2>
+          <div className="grid sm:grid-cols-3 gap-6">
+            {HOW_IT_WORKS.map(([title, body], i) => (
+              <div key={title} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-6">
+                <div className="w-9 h-9 rounded-full bg-[var(--pine)] text-white font-display font-bold flex items-center justify-center mb-3">
+                  {i + 1}
+                </div>
+                <div className="font-display font-bold mb-1.5">{title}</div>
+                <p className="text-sm text-[var(--ink-soft)]">{body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Regional ambition */}
-      <section className="border-t border-[var(--line)] bg-[var(--deep)] text-[#F5EFE6]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center">
+      <section className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--deep)] text-[#F5EFE6]">
+        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[280px] rounded-full bg-[var(--pine)] opacity-[0.15] blur-[110px]" />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center">
           <h2 className="font-display font-bold text-2xl sm:text-3xl mb-3">
             Launching in Zambia. Built for Southern Africa.
           </h2>

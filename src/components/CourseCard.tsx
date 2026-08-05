@@ -19,11 +19,16 @@ export function CourseCard({ course }: { course: CourseCardData }) {
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className="block rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] overflow-hidden hover:shadow-md transition-shadow shrink-0 w-[260px] sm:w-auto"
+      className="group block rounded-lg border border-[var(--line-strong)] bg-[var(--paper-raised)] overflow-hidden shrink-0 w-[260px] sm:w-auto"
     >
-      <div className="relative w-full aspect-video bg-[var(--paper-sunk)]">
+      <div className="relative w-full aspect-video bg-[var(--paper-sunk)] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={course.thumbnailUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+        <img
+          src={course.thumbnailUrl}
+          alt=""
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          loading="lazy"
+        />
       </div>
       <div className="p-4">
         <div className="flex items-center gap-2 text-[0.68rem] uppercase tracking-wide text-[var(--copper-strong)] font-display font-semibold mb-1.5">

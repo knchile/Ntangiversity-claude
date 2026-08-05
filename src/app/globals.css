@@ -22,6 +22,12 @@
   --deep: #171009;
   --deep-raised: #211609;
   --deep-line: rgba(249, 246, 240, 0.14);
+
+  /* Warm, brown-toned shadow scale — see tailwind.config.ts boxShadow. */
+  --shadow-sm: 0 1px 2px rgba(23, 16, 9, 0.07);
+  --shadow-md: 0 6px 16px rgba(23, 16, 9, 0.10), 0 2px 5px rgba(23, 16, 9, 0.07);
+  --shadow-lg: 0 16px 32px rgba(23, 16, 9, 0.16), 0 4px 10px rgba(23, 16, 9, 0.08);
+  --shadow-xl: 0 28px 56px rgba(23, 16, 9, 0.22), 0 8px 18px rgba(23, 16, 9, 0.10);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -42,6 +48,11 @@
     --good: #35b27c;
     --warn: #e0a63f;
     --crit: #e2685b;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 20px 42px rgba(0, 0, 0, 0.55), 0 6px 14px rgba(0, 0, 0, 0.35);
+    --shadow-xl: 0 32px 64px rgba(0, 0, 0, 0.6), 0 10px 22px rgba(0, 0, 0, 0.4);
   }
 }
 
@@ -54,11 +65,74 @@ body {
   color: var(--ink);
 }
 
+::selection {
+  background: var(--copper-soft);
+}
+
+/* Every link/button gets a smooth hover instead of an instant snap — most
+   of the app never adds `transition-*` per instance, so without this,
+   hover states across the whole product feel flat and cheap. */
+a,
+button {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
 .card-surface {
   background: var(--paper-raised);
   border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
 }
 
-::selection {
-  background: var(--copper-soft);
+/* ---- Sitewide elevation for existing card/button patterns ----
+ * These target the exact combinations of Tailwind utility classes already
+ * repeated across dozens of pages (bordered/raised content boxes, primary
+ * copper CTAs, pine CTAs, and bordered secondary buttons) so the whole
+ * product gains real depth and tactility without touching every file that
+ * uses them. Anything with `rounded-full` (badges, pills, the chat bubble)
+ * is deliberately excluded since those aren't card/button surfaces.
+ */
+.border.border-\[var\(--line-strong\)\].bg-\[var\(--paper-raised\)\].rounded,
+.border.border-\[var\(--line-strong\)\].bg-\[var\(--paper-raised\)\].rounded-md,
+.border.border-\[var\(--line-strong\)\].bg-\[var\(--paper-raised\)\].rounded-lg,
+.border-2.border-\[var\(--pine\)\].bg-\[var\(--paper-raised\)\].rounded {
+  box-shadow: var(--shadow-sm);
+}
+.border.border-\[var\(--line-strong\)\].bg-\[var\(--paper-raised\)\].rounded:hover,
+.border.border-\[var\(--line-strong\)\].bg-\[var\(--paper-raised\)\].rounded-md:hover,
+.border.border-\[var\(--line-strong\)\].bg-\[var\(--paper-raised\)\].rounded-lg:hover,
+.border-2.border-\[var\(--pine\)\].bg-\[var\(--paper-raised\)\].rounded:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.bg-\[var\(--copper\)\].hover\:bg-\[var\(--copper-strong\)\].rounded,
+.bg-\[var\(--pine\)\].hover\:opacity-90.rounded {
+  box-shadow: var(--shadow-md);
+}
+.bg-\[var\(--copper\)\].hover\:bg-\[var\(--copper-strong\)\].rounded:hover,
+.bg-\[var\(--pine\)\].hover\:opacity-90.rounded:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+.bg-\[var\(--copper\)\].hover\:bg-\[var\(--copper-strong\)\].rounded:active,
+.bg-\[var\(--pine\)\].hover\:opacity-90.rounded:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.border.border-\[var\(--line-strong\)\].rounded.hover\:bg-\[var\(--paper-sunk\)\] {
+  box-shadow: var(--shadow-sm);
+}
+.border.border-\[var\(--line-strong\)\].rounded.hover\:bg-\[var\(--paper-sunk\)\]:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+/* ---- Section background washes, used selectively on marketing pages ---- */
+.bg-wash-copper {
+  background: radial-gradient(ellipse 80% 60% at 15% 0%, var(--copper-soft) 0%, transparent 60%), var(--paper);
+}
+.bg-wash-pine {
+  background: radial-gradient(ellipse 80% 60% at 85% 100%, var(--pine-soft) 0%, transparent 60%), var(--paper);
 }
