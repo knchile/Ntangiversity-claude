@@ -39,6 +39,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     : 0;
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+      <head>
+        {/* Safety net for the <Reveal> scroll-fade-in component: if JS never
+            runs (disabled, blocked, failed to load), content wrapped in
+            `.reveal` would otherwise stay permanently at opacity:0. */}
+        <noscript>
+          <style>{`.reveal { opacity: 1 !important; transform: none !important; }`}</style>
+        </noscript>
+      </head>
       <body className="font-body min-h-screen flex flex-col">
         <Nav user={user ? { fullName: user.fullName, role: user.role } : null} unreadCount={unreadCount} />
         <main className="flex-1">{children}</main>

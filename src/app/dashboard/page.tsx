@@ -4,29 +4,42 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getCourseProgressPercent } from "@/lib/progress";
 import { getOrderedLessons } from "@/lib/learn";
+import { computeStreakDays } from "@/lib/streak";
 import { CATEGORY_LABELS, ENROLLMENT_SOURCE_LABEL, formatZmw, formatDate, formatDateTime } from "@/lib/format";
 import { PRO_MONTHLY_PRICE_ZMW } from "@/lib/pricing";
+import { ProgressRing } from "@/components/ProgressRing";
+
+// Fixed weekly target used for the "weekly goal" widget below. There's no
+// per-user configurable goal in the schema (and this pass deliberately
+// doesn't add one) — a flat, sensible default keeps the widget honest
+// without inventing a settings feature that doesn't exist yet.
+const WEEKLY_LESSON_GOAL = 5;
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const [enrollments, certificates, payments, subscription, referralRewards, consultations] = await Promise.all([
-    prisma.enrollment.findMany({
-      where: { studentId: user.id },
-      include: { course: true },
-      orderBy: { enrolledAt: "desc" },
-    }),
-    prisma.certificate.findMany({ where: { studentId: user.id }, include: { course: true } }),
-    prisma.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 10 }),
-    prisma.subscription.findUnique({ where: { userId: user.id } }),
-    prisma.referralReward.findMany({ where: { referrerId: user.id } }),
-    prisma.consultationBooking.findMany({
-      where: { studentId: user.id, status: "confirmed" },
-      include: { instructor: true, course: true, slot: true },
-      orderBy: { slot: { startsAt: "asc" } },
-    }),
-  ]);
+  const [enrollments, certificates, payments, subscription, referralRewards, consultations, completedProgress] =
+    await Promise.all([
+      prisma.enrollment.findMany({
+        where: { studentId: user.id },
+        include: { course: true },
+        orderBy: { enrolledAt: "desc" },
+      }),
+      prisma.certificate.findMany({ where: { studentId: user.id }, include: { course: true } }),
+      prisma.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 10 }),
+      prisma.subscription.findUnique({ where: { userId: user.id } }),
+      prisma.referralReward.findMany({ where: { referrerId: user.id } }),
+      prisma.consultationBooking.findMany({
+        where: { studentId: user.id, status: "confirmed" },
+        include: { instructor: true, course: true, slot: true },
+        orderBy: { slot: { startsAt: "asc" } },
+      }),
+      prisma.lessonProgress.findMany({
+        where: { enrollment: { studentId: user.id }, status: "completed", completedAt: { not: null } },
+        select: { completedAt: true },
+      }),
+    ]);
 
   const withProgress = await Promise.all(
     enrollments.map(async (e) => ({
@@ -67,25 +80,114 @@ export default async function DashboardPage() {
   const certByCourse = new Map(certificates.map((c) => [c.courseId, c]));
   const referralLink = `https://www.ntangiversity.com/signup?ref=${user.referralCode}`;
 
+  // ---- Derived stats — all computed from data the app already records,
+  // nothing new stored anywhere. ----
+  const completedAtDates = completedProgress.map((p) => p.completedAt!);
+  const streakDays = computeStreakDays(completedAtDates);
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const lessonsThisWeek = completedAtDates.filter((d) => d >= sevenDaysAgo).length;
+  const coursesInProgressCount = withProgress.filter((e) => e.status === "active" && e.progress < 100).length;
+  const isProActive = Boolean(subscription && subscription.status === "active");
+
+  const achievements = [
+    { icon: "🎓", label: "First Certificate", earned: certificates.length >= 1 },
+    { icon: "📚", label: "3 Courses Enrolled", earned: enrollments.length >= 3 },
+    { icon: "🔥", label: "7-Day Streak", earned: streakDays >= 7 },
+    { icon: "🤝", label: "First Referral", earned: referralRewards.length >= 1 },
+    { icon: "⭐", label: "Pro Member", earned: isProActive },
+  ];
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-10">
-      <h1 className="font-display font-bold text-3xl">Welcome back, {user.fullName.split(" ")[0]}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display font-bold text-3xl">Welcome back, {user.fullName.split(" ")[0]}</h1>
+        {streakDays > 0 && (
+          <span className="badge bg-[var(--copper-soft)] text-[var(--copper-strong)] text-sm">
+            🔥 {streakDays}-day streak
+          </span>
+        )}
+      </div>
+
+      {/* Stat tiles */}
+      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { label: "Day streak", value: streakDays, accent: "copper" },
+          { label: "Lessons completed", value: completedAtDates.length, accent: "pine" },
+          { label: "Certificates", value: certificates.length, accent: "copper" },
+          { label: "In progress", value: coursesInProgressCount, accent: "pine" },
+        ].map((stat) => (
+          <div key={stat.label} className="rounded-lg border border-[var(--line-strong)] bg-[var(--paper-raised)] p-4">
+            <div
+              className={`font-display font-bold text-2xl mb-0.5 ${
+                stat.accent === "pine" ? "text-[var(--pine)]" : "text-[var(--copper-strong)]"
+              }`}
+            >
+              {stat.value}
+            </div>
+            <div className="text-xs text-[var(--slate)]">{stat.label}</div>
+          </div>
+        ))}
+      </section>
 
       {inProgress && continueLessonId && (
         <section>
           <h2 className="font-display font-bold text-lg mb-3 text-[var(--pine)]">Continue learning</h2>
           <Link
             href={`/learn/${inProgress.id}/${continueLessonId}`}
-            className="block border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5 hover:bg-[var(--paper-sunk)]"
+            className="flex items-center gap-5 border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-5"
           >
-            <div className="font-display font-bold text-lg mb-2">{inProgress.course.title}</div>
-            <div className="h-2 rounded-full bg-[var(--line-strong)] overflow-hidden mb-1">
-              <div className="h-full bg-[var(--pine)]" style={{ width: `${inProgress.progress}%` }} />
+            <ProgressRing percent={inProgress.progress} size={72} strokeWidth={6}>
+              <span className="font-display font-bold text-sm">{inProgress.progress}%</span>
+            </ProgressRing>
+            <div className="min-w-0 flex-1">
+              <div className="font-display font-bold text-lg mb-1 truncate">{inProgress.course.title}</div>
+              <div className="text-sm text-[var(--slate)]">Resume where you left off →</div>
             </div>
-            <div className="text-xs font-mono text-[var(--slate)]">{inProgress.progress}% complete · Resume →</div>
           </Link>
         </section>
       )}
+
+      {/* Weekly goal */}
+      <section>
+        <h2 className="font-display font-bold text-lg mb-3">This week's goal</h2>
+        <div className="flex items-center gap-5 border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-5">
+          <ProgressRing
+            percent={Math.min(100, (lessonsThisWeek / WEEKLY_LESSON_GOAL) * 100)}
+            size={56}
+            strokeWidth={5}
+            color={lessonsThisWeek >= WEEKLY_LESSON_GOAL ? "var(--pine)" : "var(--copper)"}
+          >
+            <span className="text-xs font-display font-bold">
+              {lessonsThisWeek}/{WEEKLY_LESSON_GOAL}
+            </span>
+          </ProgressRing>
+          <div>
+            <div className="font-display font-semibold mb-0.5">
+              {lessonsThisWeek >= WEEKLY_LESSON_GOAL
+                ? "Goal reached — nice work this week."
+                : `${WEEKLY_LESSON_GOAL - lessonsThisWeek} more lesson${WEEKLY_LESSON_GOAL - lessonsThisWeek === 1 ? "" : "s"} to hit your weekly goal.`}
+            </div>
+            <p className="text-sm text-[var(--ink-soft)]">{WEEKLY_LESSON_GOAL} lessons completed per week keeps momentum going.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Achievements */}
+      <section>
+        <h2 className="font-display font-bold text-lg mb-3">Achievements</h2>
+        <div className="flex flex-wrap gap-2.5">
+          {achievements.map((a) => (
+            <span
+              key={a.label}
+              className={`badge ${
+                a.earned ? "bg-[var(--pine-soft)] text-[var(--pine)]" : "bg-[var(--paper-sunk)] text-[var(--slate)] opacity-60"
+              }`}
+            >
+              <span className={a.earned ? "" : "grayscale"}>{a.icon}</span> {a.label}
+            </span>
+          ))}
+        </div>
+      </section>
 
       <section>
         <h2 className="font-display font-bold text-lg mb-3">My courses</h2>
@@ -104,19 +206,21 @@ export default async function DashboardPage() {
                 <Link
                   key={e.id}
                   href={`/courses/${e.course.slug}`}
-                  className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 hover:bg-[var(--paper-sunk)] relative"
+                  className="flex items-center gap-4 border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-4"
                 >
-                  {cert && (
-                    <span className="absolute top-3 right-3 text-xs font-mono text-[var(--pine)] bg-[var(--pine-soft)] px-2 py-0.5 rounded">
-                      🎓 certified
-                    </span>
-                  )}
-                  <div className="font-display font-semibold mb-2 pr-16">{e.course.title}</div>
-                  <div className="h-1.5 rounded-full bg-[var(--line-strong)] overflow-hidden mb-1">
-                    <div className="h-full bg-[var(--pine)]" style={{ width: `${e.progress}%` }} />
-                  </div>
-                  <div className="text-xs font-mono text-[var(--slate)]">
-                    {e.progress}% · {ENROLLMENT_SOURCE_LABEL[e.source] ?? "Enrolled"}
+                  <ProgressRing percent={e.progress} size={48} strokeWidth={4}>
+                    <span className="text-[0.65rem] font-display font-bold">{e.progress}%</span>
+                  </ProgressRing>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-display font-semibold mb-1 truncate">{e.course.title}</div>
+                    <div className="flex items-center gap-2 text-xs font-mono text-[var(--slate)]">
+                      <span>{ENROLLMENT_SOURCE_LABEL[e.source] ?? "Enrolled"}</span>
+                      {cert && (
+                        <span className="text-[var(--pine)] bg-[var(--pine-soft)] px-1.5 py-0.5 rounded">
+                          🎓 certified
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               );
@@ -130,7 +234,7 @@ export default async function DashboardPage() {
           <h2 className="font-display font-bold text-lg mb-3">Certificates</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             {certificates.map((c) => (
-              <div key={c.id} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4">
+              <div key={c.id} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-4">
                 <div className="font-display font-semibold mb-1">{c.course.title}</div>
                 <div className="text-xs font-mono text-[var(--slate)] mb-3">{c.certificateNumber}</div>
                 <div className="flex gap-3 text-sm">
@@ -152,7 +256,7 @@ export default async function DashboardPage() {
               <Link
                 key={c.id}
                 href={`/courses/${c.slug}`}
-                className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 hover:bg-[var(--paper-sunk)]"
+                className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-4"
               >
                 <div className="text-xs uppercase text-[var(--copper-strong)] font-semibold mb-1">
                   {CATEGORY_LABELS[c.category]}
@@ -166,11 +270,11 @@ export default async function DashboardPage() {
 
       <section>
         <h2 className="font-display font-bold text-lg mb-3">Ntangiversity Pro</h2>
-        {subscription && subscription.status === "active" ? (
-          <div className="border border-[var(--line-strong)] bg-[var(--pine-soft)] rounded p-4 text-sm">
+        {isProActive ? (
+          <div className="border border-[var(--line-strong)] bg-[var(--pine-soft)] rounded-lg p-4 text-sm">
             <div className="font-semibold mb-0.5">
-              {subscription.interval === "annual" ? "Annual" : "Monthly"} plan — active until{" "}
-              {formatDate(subscription.currentPeriodEnd)}
+              {subscription!.interval === "annual" ? "Annual" : "Monthly"} plan — active until{" "}
+              {formatDate(subscription!.currentPeriodEnd)}
             </div>
             <p className="text-[var(--ink-soft)]">
               You have access to every Pro-included course, no extra payment needed.{" "}
@@ -182,7 +286,7 @@ export default async function DashboardPage() {
         ) : (
           <Link
             href="/pro"
-            className="block border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 hover:bg-[var(--paper-sunk)] text-sm"
+            className="block border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-4 text-sm"
           >
             Unlimited access to Pro courses for {formatZmw(PRO_MONTHLY_PRICE_ZMW)}/month →
           </Link>
@@ -191,7 +295,7 @@ export default async function DashboardPage() {
 
       <section>
         <h2 className="font-display font-bold text-lg mb-3">Refer a friend</h2>
-        <div className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 text-sm space-y-3">
+        <div className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-4 text-sm space-y-3">
           <p className="text-[var(--ink-soft)]">
             Share your link. When someone you refer completes their first paid course or subscription, you get a{" "}
             <strong className="text-[var(--ink)]">free month of Ntangiversity Pro</strong> — automatically, no
@@ -223,7 +327,7 @@ export default async function DashboardPage() {
           <h2 className="font-display font-bold text-lg mb-3">Upcoming consultations</h2>
           <div className="space-y-2">
             {consultations.map((c) => (
-              <div key={c.id} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-4 text-sm">
+              <div key={c.id} className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded-lg p-4 text-sm">
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-semibold">{c.instructor.fullName}</span>
                   <span className="font-mono text-xs text-[var(--slate)]">
@@ -241,7 +345,7 @@ export default async function DashboardPage() {
       {payments.length > 0 && (
         <section>
           <h2 className="font-display font-bold text-lg mb-3">Payments</h2>
-          <div className="border border-[var(--line-strong)] rounded overflow-hidden">
+          <div className="border border-[var(--line-strong)] rounded-lg overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-[var(--paper-sunk)]">
                 <tr>

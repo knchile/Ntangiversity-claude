@@ -136,3 +136,104 @@ button {
 .bg-wash-pine {
   background: radial-gradient(ellipse 80% 60% at 85% 100%, var(--pine-soft) 0%, transparent 60%), var(--paper);
 }
+
+/* Subtle dot-grid texture for dark sections, so they read as intentional
+   depth rather than a flat black rectangle. Applied via `.bg-dot-grid`. */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(245, 239, 230, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ---- Focus states — a real focus ring everywhere, not the browser default ---- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--copper-soft), 0 0 0 1px var(--copper);
+}
+
+/* ---- Form field polish — targets the repeated input/select/textarea
+   utility-class combination used across every form in the app. ---- */
+input.border.border-\[var\(--line-strong\)\].rounded,
+select.border.border-\[var\(--line-strong\)\].rounded,
+textarea.border.border-\[var\(--line-strong\)\].rounded {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input.border.border-\[var\(--line-strong\)\].rounded:hover,
+select.border.border-\[var\(--line-strong\)\].rounded:hover,
+textarea.border.border-\[var\(--line-strong\)\].rounded:hover {
+  border-color: var(--slate);
+}
+input.border.border-\[var\(--line-strong\)\].rounded:focus,
+select.border.border-\[var\(--line-strong\)\].rounded:focus,
+textarea.border.border-\[var\(--line-strong\)\].rounded:focus {
+  border-color: var(--copper);
+}
+
+/* ---- Badges / status pills — small reusable components for the dashboard
+   and hero widgets (achievements, streaks, status indicators). ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: var(--font-display), sans-serif;
+  white-space: nowrap;
+}
+.badge-copper {
+  background: var(--copper-soft);
+  color: var(--copper-strong);
+}
+.badge-pine {
+  background: var(--pine-soft);
+  color: var(--pine);
+}
+.badge-deep {
+  background: rgba(245, 239, 230, 0.1);
+  color: #f5efe6;
+  border: 1px solid var(--deep-line);
+}
+
+/* ---- Skeleton loading shimmer, for any async/empty state that wants one ---- */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--paper-sunk) 25%,
+    var(--paper-raised) 50%,
+    var(--paper-sunk) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* ---- Gradient text, used sparingly for hero emphasis ---- */
+.text-gradient-copper {
+  background: linear-gradient(90deg, var(--copper), #f2b25c, var(--copper));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Scroll-reveal support for the <Reveal> client component ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
