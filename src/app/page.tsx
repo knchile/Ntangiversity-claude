@@ -434,7 +434,9 @@ export default async function LandingPage({
                 Connect with other learners right where you already check messages.
               </p>
               <a
-                href="https://wa.me/260964490577"
+                href="https://chat.whatsapp.com/Kw8gJHzWAp521pTfmxcjft"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-block border border-[var(--line-strong)] font-display font-semibold rounded px-6 py-3 hover:bg-[var(--paper-sunk)]"
               >
                 Join on WhatsApp
