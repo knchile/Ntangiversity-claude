@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
 <rect width="640" height="360" fill="#171009"/>
-<circle cx="590" cy="60" r="140" fill="#C2630F" opacity="0.35"/>
-<circle cx="50" cy="330" r="120" fill="#E07A1F" opacity="0.25"/>
+<path d="M420 320 C 460 200, 520 260, 540 120 C 555 40, 610 60, 630 10" fill="none" stroke="#C2630F" stroke-width="16" stroke-linecap="round" opacity="0.75"/>
+<path d="M440 300 C 480 200, 530 240, 555 130" fill="none" stroke="#E07A1F" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
 <text x="40" y="150" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">Practical Mandarin</text>
 <text x="40" y="188" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">for Work &amp; Trade</text>
 <text x="40" y="232" font-family="monospace" font-size="15" fill="#E07A1F">INCOME GENERATION · GET HIRED</text>

@@ -1,7 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
 <rect width="640" height="360" fill="#171009"/>
-<circle cx="560" cy="40" r="140" fill="#E07A1F" opacity="0.35"/>
-<circle cx="60" cy="340" r="120" fill="#0F7A4C" opacity="0.3"/>
+<circle cx="70" cy="330" r="120" fill="#0F7A4C" opacity="0.2"/>
+<g stroke="#E07A1F" stroke-width="1.5" opacity="0.55">
+<line x1="470" y1="95" x2="540" y2="55"/>
+<line x1="470" y1="95" x2="562" y2="135"/>
+<line x1="470" y1="95" x2="500" y2="175"/>
+<line x1="562" y1="135" x2="612" y2="95"/>
+<line x1="562" y1="135" x2="592" y2="205"/>
+<line x1="500" y1="175" x2="592" y2="205"/>
+<line x1="540" y1="55" x2="612" y2="95"/>
+</g>
+<g fill="#E07A1F">
+<circle cx="470" cy="95" r="7"/>
+<circle cx="540" cy="55" r="5"/>
+<circle cx="562" cy="135" r="8"/>
+<circle cx="612" cy="95" r="5"/>
+<circle cx="500" cy="175" r="6"/>
+<circle cx="592" cy="205" r="6"/>
+</g>
 <text x="40" y="150" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">AI Fundamentals</text>
 <text x="40" y="188" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">for the Modern</text>
 <text x="40" y="226" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">Workplace</text>
