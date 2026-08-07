@@ -6,6 +6,7 @@ import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/ChatWidget";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { MetaPixelPageviews } from "@/components/MetaPixelPageviews";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -89,6 +90,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Suspense>
           </>
         )}
+        {/* Keeps the notification bell (new chat messages, escalations, etc.)
+            live-updating while an admin browses anywhere on the site, not
+            just after they next navigate — so a new live-chat message
+            actually surfaces without them needing to already be watching
+            /admin/chats. */}
+        {user?.role === "admin" && <AutoRefresh intervalMs={20000} />}
         <Nav user={user ? { fullName: user.fullName, role: user.role } : null} unreadCount={unreadCount} />
         <main className="flex-1">{children}</main>
         <Footer />

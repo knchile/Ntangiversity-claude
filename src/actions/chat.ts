@@ -100,7 +100,18 @@ export async function sendVisitorMessageAction(conversationId: string, rawText: 
 
   // A human is already handling this, or it's already been flagged — don't
   // let the bot jump back in; the polling loop will surface the admin's reply.
+  // The visitor's *first* message after a hand-off already notified admins
+  // via escalate() below — but every message after that went completely
+  // unnotified, so an admin who stepped away had no way to know the visitor
+  // kept talking. Re-notify on every follow-up while a human is expected,
+  // so admins can genuinely "get back to them" instead of only catching the
+  // very first message.
   if (conversation.status === "human_active" || conversation.status === "escalated") {
+    await notifyAdmins({
+      templateName: "chat_followup",
+      body: "A visitor sent a new message in an active live chat.",
+      linkUrl: `/admin/chats/${conversationId}`,
+    });
     return loadState(conversationId);
   }
 

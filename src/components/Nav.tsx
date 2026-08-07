@@ -58,8 +58,11 @@ export function Nav({
               <Link href="/notifications" className="relative text-sm text-[var(--ink-soft)] hover:text-[var(--ink)]" aria-label="Notifications">
                 🔔
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-[var(--copper)] text-white text-[0.6rem] font-mono rounded-full px-1.5 py-0.5 leading-none">
-                    {unreadCount}
+                  <span className="absolute -top-1.5 -right-2 flex">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--copper)] opacity-60 animate-ping" />
+                    <span className="relative bg-[var(--copper)] text-white text-[0.6rem] font-mono rounded-full px-1.5 py-0.5 leading-none">
+                      {unreadCount}
+                    </span>
                   </span>
                 )}
               </Link>
