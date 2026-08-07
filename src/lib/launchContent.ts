@@ -1767,6 +1767,476 @@ You've now covered the core digital skills this course set out to build — emai
       },
     ],
   },
+  {
+    title: "Practical Mandarin for Work & Trade",
+    slug: "practical-mandarin-for-work-and-trade",
+    category: "income_generation",
+    level: "beginner",
+    description:
+      "A practical, spoken-first introduction to Mandarin Chinese for the real opportunities in front of Zambians today — working with Chinese-owned businesses, trading partners, and employers, not classroom grammar drills.",
+    shortPitch: "The Mandarin you actually need for real jobs, trade, and business — not a language degree.",
+    learningOutcomes: [
+      "Hold a basic everyday conversation in Mandarin — greetings, introductions, numbers, and directions",
+      "Use practical workplace Mandarin for meetings, customer service, and simple negotiation",
+      "Read pinyin confidently and recognize the most essential everyday characters",
+      "Understand the cultural context that helps you work well with Chinese colleagues, clients, or partners",
+    ],
+    requirements: "A smartphone or computer with internet access. No prior Mandarin or language-learning experience needed.",
+    thumbnailUrl: "/thumbnails/practical-mandarin.svg",
+    priceZmw: 179,
+    totalDurationMinutes: 220,
+    modules: [
+      {
+        title: "Getting Started: Sounds, Tones, and Pinyin",
+        lessons: [
+          {
+            title: "Why Mandarin Is Worth Learning in Zambia Today",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## A real, practical opportunity — not just a language hobby
+
+Chinese-owned businesses, investment, and trade have become a real and growing part of Zambia's economy — in mining, construction, manufacturing, and retail. That means real, everyday opportunities for Zambians who can communicate even a little in Mandarin: better jobs, smoother business relationships, and doors that stay closed to everyone else.
+
+This course isn't about becoming fluent overnight, and it isn't a university language degree. It's built around one question: what's the smallest set of real, usable Mandarin that gets you taken seriously in a work or business setting, as fast as possible.
+
+## Who this is actually for
+
+**Job seekers** applying to Chinese-owned companies, where even basic spoken Mandarin is a genuine differentiator on a CV or in an interview.
+
+**Small business owners and traders** who deal with Chinese suppliers, wholesalers, or partners and want to build trust and communicate more directly.
+
+**Anyone curious** who wants a real, practical skill that's rare enough in the local job market to actually stand out.
+
+## What "practical" means in this course
+
+Every lesson is built around phrases and situations you'd actually use — introducing yourself, negotiating a price, greeting a colleague — not abstract grammar rules you'll never use in a real conversation. You'll be able to use small pieces of what you learn from the very first module.
+
+## Setting an honest expectation
+
+By the end of this course, you won't be fluent — nobody becomes fluent in any language from one course. But you'll be able to hold a basic real conversation, read essential characters, and — most importantly — you'll have built the habit and confidence to keep going. That combination is what actually opens doors.`,
+          },
+          {
+            title: "Understanding Tones: The Key to Being Understood",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## The single most important idea in this course
+
+Mandarin is a tonal language — the same syllable said with a different pitch pattern is a genuinely different word with a different meaning. This is the single biggest thing that trips up beginners, and understanding it early saves you months of confusion later.
+
+## The four tones, in plain terms
+
+**1st tone (flat, high):** held steady and high, like humming one note.
+
+**2nd tone (rising):** starts middle, rises like you're asking a question — "huh?"
+
+**3rd tone (dipping):** starts middle, dips low, then rises slightly — like a short "oh really" of mild surprise.
+
+**4th tone (falling, sharp):** starts high and drops fast and firm, like a confident command — "stop!"
+
+The classic example: "ma" said in each of the four tones means four completely different things — mother, hemp, horse, and to scold. Getting the tone wrong doesn't just sound "off" — it can genuinely change what you're saying.
+
+## How to actually practice this
+
+Don't try to master tones by reading about them — say them out loud, exaggerating the pitch changes more than feels natural at first. Record yourself on your phone and listen back; most people are surprised by how flat their tones sound compared to what they intended.
+
+## You don't need to be perfect to be understood
+
+Native speakers are used to hearing accented, imperfect tones from learners and will usually understand you from context, especially in a real conversation with facial expressions and gestures helping along. Don't let fear of getting a tone wrong stop you from speaking — speaking imperfectly and being corrected is how you actually improve.`,
+          },
+          {
+            title: "Reading Pinyin: Your Bridge Into Mandarin",
+            lessonType: "text",
+            contentBody: `## What pinyin actually is
+
+Pinyin is the official system for writing Mandarin sounds using the Latin alphabet you already know — it's not a simplified or "fake" version of Chinese, it's the standard tool every learner (and most Chinese schoolchildren) uses to learn pronunciation before tackling characters.
+
+## Reading pinyin correctly
+
+Most letters sound close to what you'd expect, with a few important exceptions worth learning early:
+
+**x** sounds like a soft "sh," further forward in the mouth than English "sh."
+
+**q** sounds like "ch," also further forward — think of it as a lighter, sharper "ch."
+
+**c** sounds like "ts," as in "cats" — not like an English "c."
+
+**zh** sounds like a harder English "j."
+
+Tone marks appear directly above the vowel — nǐ hǎo (你好, "hello") shows a 3rd tone on both syllables, which is why "hello" often sounds like it dips twice when said correctly.
+
+## Why this matters before anything else
+
+Every phrase in this course is written with pinyin and tone marks, and being able to read them correctly is what lets you practice pronunciation accurately on your own, without needing someone else to say every phrase out loud for you first.
+
+## A five-minute daily habit
+
+Spend five minutes today reading the pinyin for 10 random words or phrases out loud, focusing only on getting the tones right, not on understanding the meaning yet. This single habit, repeated daily, is what makes pronunciation start to feel natural instead of effortful.`,
+          },
+          {
+            title: "Module Check: Sounds and Tones",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "Why does getting a tone wrong in Mandarin matter more than in English?",
+                questionType: "multiple_choice",
+                options: [
+                  "It doesn't really matter, tones are just for emphasis",
+                  "The same syllable with a different tone can be a completely different word",
+                  "Tones only matter in written Chinese, not spoken",
+                  "Tones are only used by formal speakers",
+                ],
+                correctAnswer: "The same syllable with a different tone can be a completely different word",
+              },
+              {
+                questionText: "Pinyin uses the Latin alphabet to represent Mandarin sounds.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Everyday Conversations",
+        lessons: [
+          {
+            title: "Greetings and Introductions",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## Your first real Mandarin conversation
+
+Every conversation starts somewhere, and greetings are the most-used phrases in any language — worth over-practicing until they feel automatic.
+
+## Core phrases to learn first
+
+**你好 (nǐ hǎo)** — "hello," the most basic and universally understood greeting.
+
+**你好吗？(nǐ hǎo ma?)** — "how are you?" — a natural, common follow-up.
+
+**我很好，谢谢 (wǒ hěn hǎo, xièxiè)** — "I'm well, thank you" — a simple, complete response.
+
+**我叫... (wǒ jiào...)** — "my name is..." — followed by your name.
+
+**很高兴认识你 (hěn gāoxìng rènshi nǐ)** — "nice to meet you" — a phrase that consistently lands well in a first real conversation.
+
+## Putting it together
+
+> "你好，我叫Chanda。很高兴认识你。"
+> (Nǐ hǎo, wǒ jiào Chanda. Hěn gāoxìng rènshi nǐ.)
+> "Hello, my name is Chanda. Nice to meet you."
+
+That's a genuinely complete, natural introduction — and it's entirely within reach after this one lesson.
+
+## Practice today
+
+Say this exact introduction out loud five times, using your own name, until it feels automatic rather than something you're reading. This is the sentence you'll use the most in real situations, so it's worth the extra repetition now.`,
+          },
+          {
+            title: "Numbers, Time, and Money",
+            lessonType: "text",
+            contentBody: `## Why numbers come early in this course
+
+Numbers show up constantly in real, practical Mandarin — prices, phone numbers, quantities, time — which makes them one of the highest-value things to learn early, especially for trade and business use.
+
+## Counting from one to ten
+
+一 (yī) one, 二 (èr) two, 三 (sān) three, 四 (sì) four, 五 (wǔ) five, 六 (liù) six, 七 (qī) seven, 八 (bā) eight, 九 (jiǔ) nine, 十 (shí) ten.
+
+Mandarin numbers beyond ten follow a simple, logical pattern — eleven is "ten-one" (十一, shí yī), twenty is "two-ten" (二十, èr shí), and this pattern continues predictably, making bigger numbers far easier to learn than in many languages.
+
+## Talking about money
+
+Asking a price is one of the single most useful phrases for trade and business: **多少钱？(duōshǎo qián?)** — "how much money?" or simply "how much?"
+
+A simple, real exchange:
+
+> "多少钱？" — "How much?"
+> "一百块。" (yìbǎi kuài) — "One hundred kwacha/yuan." (块, kuài, is the everyday spoken word for the base currency unit.)
+
+## Practice this week
+
+Practice counting from one to twenty out loud daily until it's automatic, then practice asking "多少钱？" about five random objects around you, imagining a real answer each time.`,
+          },
+          {
+            title: "Asking and Answering Simple Questions",
+            lessonType: "text",
+            contentBody: `## The questions that unlock real conversation
+
+Once you can greet someone and introduce yourself, the next real skill is asking simple questions — this is what turns a memorized greeting into an actual two-way conversation.
+
+## Essential question patterns
+
+**你是哪里人？(nǐ shì nǎlǐ rén?)** — "where are you from?" — a natural, common question in any first conversation.
+
+**你会说英语吗？(nǐ huì shuō yīngyǔ ma?)** — "do you speak English?" — genuinely useful when you reach the limit of your Mandarin.
+
+**这个多少钱？(zhège duōshǎo qián?)** — "how much is this?" — combining what you learned in the last lesson with "this" (这个, zhège).
+
+**洗手间在哪里？(xǐshǒujiān zài nǎlǐ?)** — "where is the bathroom?" — a small phrase that solves a real, common problem.
+
+## The 吗 (ma) pattern worth remembering
+
+Adding 吗 (ma) to the end of a simple statement turns it into a yes/no question — 你好吗 you already know ("are you well?"), and this same pattern applies broadly: 你忙吗？(nǐ máng ma?) — "are you busy?"
+
+## Responding simply
+
+You don't need complex answers — 是 (shì, "yes/is") and 不是 (bú shì, "no/is not") cover a huge number of real situations, alongside 会 (huì, "can/know how to") and 不会 (bú huì, "cannot/don't know how to") for ability-based questions like the English-speaking one above.
+
+## This week's practice
+
+Pick three questions from this lesson and practice asking them out loud, then practice answering as if someone asked you the same questions — both directions matter for a real conversation.`,
+          },
+          {
+            title: "Practice: Introduce Yourself in Mandarin",
+            lessonType: "assignment",
+            contentBody:
+              "Write out a short, complete self-introduction in Mandarin (using pinyin), including:\n\n1. A greeting.\n2. Your name.\n3. Where you're from (using the pattern from this module).\n4. One simple question you'd ask the other person back.\n\nPaste your introduction below, then record yourself saying it out loud at least three times and note how it felt — smoother each time, or still shaky? Both are a completely normal part of learning.",
+          },
+        ],
+      },
+      {
+        title: "Mandarin for Work and Business",
+        lessons: [
+          {
+            title: "Meeting and Greeting Colleagues and Clients Professionally",
+            lessonType: "text",
+            contentBody: `## Professional Mandarin is a small step up from casual Mandarin
+
+Once you're comfortable with basic greetings, professional situations mostly need a slightly more formal register and a few specific workplace phrases — not an entirely new vocabulary.
+
+## Formal greetings worth knowing
+
+**您好 (nín hǎo)** — the formal version of "hello," using 您 (nín) instead of 你 (nǐ) — appropriate for a boss, client, or anyone you'd address respectfully.
+
+**久仰 (jiǔyǎng)** — a formal, slightly flattering "I've heard a lot about you" — useful when meeting someone more senior for the first time.
+
+**这是我的名片 (zhè shì wǒ de míngpiàn)** — "this is my business card" — exchanging cards is a genuinely important business custom worth being ready for.
+
+## Handling business cards respectfully
+
+In many Chinese business contexts, business cards are exchanged and received with both hands, and it's respectful to take a moment to actually look at the card you receive rather than pocketing it immediately — a small cultural detail that's noticed and appreciated.
+
+## A simple professional exchange
+
+> "您好，久仰。这是我的名片。"
+> (Nín hǎo, jiǔyǎng. Zhè shì wǒ de míngpiàn.)
+> "Hello, I've heard a lot about you. Here's my card."
+
+## Practice for this lesson
+
+Practice this exchange out loud, and if you have real business cards, physically practice presenting one with both hands — small physical habits like this build real confidence for an actual meeting.`,
+          },
+          {
+            title: "Common Business Phrases for Meetings and Negotiations",
+            lessonType: "text",
+            contentBody: `## Phrases that carry real weight in a business setting
+
+A small set of business-specific phrases can make you sound far more prepared and professional than your actual fluency level — worth learning even before broader conversational Mandarin.
+
+## Meeting essentials
+
+**我们可以开始吗？(wǒmen kěyǐ kāishǐ ma?)** — "shall we begin?" — a natural way to open a meeting.
+
+**我需要考虑一下 (wǒ xūyào kǎolǜ yíxià)** — "I need to think about it" — a genuinely useful, non-committal phrase for negotiation, buying yourself time without saying no outright.
+
+**可以便宜一点吗？(kěyǐ piányi yìdiǎn ma?)** — "can it be a little cheaper?" — a direct, commonly used negotiation phrase in trade and retail contexts.
+
+**谢谢你的时间 (xièxiè nǐ de shíjiān)** — "thank you for your time" — a respectful, professional close to any meeting.
+
+## Why these specific phrases matter
+
+These aren't random vocabulary — they're the exact moments in a real business interaction where saying even a little Mandarin, correctly, makes the strongest impression: opening a meeting, negotiating respectfully, and closing professionally.
+
+## Practice exercise
+
+Imagine a simple negotiation over a price — practice saying "可以便宜一点吗？", then "我需要考虑一下" as if you were actually buying time to think, then close with "谢谢你的时间." Run through this sequence out loud three times.`,
+          },
+          {
+            title: "Customer Service and Everyday Workplace Mandarin",
+            lessonType: "text",
+            contentBody: `## Mandarin for the moments that happen every single day at work
+
+Beyond meetings and negotiations, most real workplace Mandarin is small, repeated, everyday exchanges — worth having ready without thinking.
+
+## Common workplace phrases
+
+**请稍等 (qǐng shāo děng)** — "please wait a moment" — genuinely useful anytime you need a second to help, check something, or find someone.
+
+**我马上回来 (wǒ mǎshàng huílái)** — "I'll be right back" — a small, natural phrase used constantly in customer-facing roles.
+
+**有什么可以帮您的吗？(yǒu shénme kěyǐ bāng nín de ma?)** — "how can I help you?" — the core phrase of any customer-service interaction.
+
+**不好意思 (bù hǎoyìsi)** — literally "embarrassing," used constantly and casually the way English speakers use "sorry" or "excuse me" — for a small mistake, to get someone's attention, or for a minor inconvenience.
+
+## Why 不好意思 deserves special attention
+
+This phrase is used far more often in everyday Mandarin than a direct translation like 对不起 (duìbùqǐ, a more serious "I'm sorry") — using 不好意思 naturally in small everyday moments is one of the fastest ways to sound genuinely comfortable in the language, not just accurate.
+
+## This week's practice
+
+Pick one of these four phrases and use it (even just spoken to yourself) at least once a day this week in a moment where it would genuinely fit — waiting for something, needing to leave briefly, or a small mistake.`,
+          },
+          {
+            title: "Module Check: Mandarin for Work",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What's a respectful way to receive a business card in many Chinese business contexts?",
+                questionType: "multiple_choice",
+                options: [
+                  "Pocket it immediately without looking at it",
+                  "Receive it with both hands and take a moment to look at it",
+                  "Hand your own card back immediately without looking",
+                  "Avoid exchanging cards altogether",
+                ],
+                correctAnswer: "Receive it with both hands and take a moment to look at it",
+              },
+              {
+                questionText: "不好意思 (bù hǎoyìsi) is commonly used the way English speakers use \"sorry\" or \"excuse me\" in everyday moments.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Reading, Writing, and Characters",
+        lessons: [
+          {
+            title: "Understanding How Chinese Characters Work",
+            lessonType: "text",
+            contentBody: `## Characters look intimidating — the logic behind them isn't
+
+Chinese characters can look overwhelming to a complete beginner, but understanding a few core ideas makes them far less mysterious, even if mastering thousands of them is a long-term project well beyond this course.
+
+## A few key ideas
+
+**Characters represent meaning, not just sound.** Unlike English letters, a character carries meaning on its own — 人 (rén) means "person," and that meaning stays attached to it wherever it appears.
+
+**Many characters combine simpler pieces.** 好 (hǎo, "good") is literally made of 女 (woman) and 子 (child) placed together — many characters build meaning this way, which makes them easier to remember once you notice the pattern, not harder.
+
+**Radicals are recurring building blocks.** A "radical" is a component that appears across many characters and often hints at meaning or category — recognizing common radicals is one of the fastest ways to make new characters feel familiar instead of random.
+
+## You don't need thousands of characters to start being useful
+
+Realistic research on reading fluency suggests a few hundred of the most common characters cover a large majority of everyday written Mandarin — this course focuses on a small, high-value set rather than trying to cover everything.
+
+## A mindset shift worth adopting
+
+Treat characters less like abstract symbols to memorize by brute force, and more like small pictures and stories with an internal logic — this genuinely makes them stick better and feel less like rote memorization.`,
+          },
+          {
+            title: "30 Essential Characters to Recognize Immediately",
+            lessonType: "text",
+            contentBody: `## A focused, high-value starting set
+
+Rather than trying to learn characters randomly, here's a focused set of some of the most useful, frequently seen characters — worth being able to recognize on sight before anything else.
+
+## People and basics
+
+人 (rén) person · 我 (wǒ) I/me · 你 (nǐ) you · 他/她 (tā) he/she · 好 (hǎo) good · 大 (dà) big · 小 (xiǎo) small
+
+## Numbers you already know from pinyin
+
+一二三四五六七八九十 (yī èr sān sì wǔ liù qī bā jiǔ shí) — one through ten, worth being able to recognize as characters, not just say aloud.
+
+## Everyday essentials
+
+钱 (qián) money · 谢 (xiè, as in 谢谢 "thank you") · 是 (shì) is/yes · 不 (bù) not/no · 请 (qǐng) please · 水 (shuǐ) water · 中国 (zhōngguó) China · 公司 (gōngsī) company
+
+## A practical recognition exercise
+
+Cover the pinyin and English above with your hand, then look only at the characters and try to recall the meaning of each — this "recognition" direction (character → meaning) is generally more useful early on than the reverse (writing from memory), since reading comes before writing for most real-world Mandarin use.
+
+## Building this into a habit
+
+Review this list for five minutes daily this week — recognition improves quickly with short, frequent repetition, far more than one long study session.`,
+          },
+          {
+            title: "Practice: Writing and Recognizing Your First Characters",
+            lessonType: "assignment",
+            contentBody:
+              "Using the 30 characters from this module:\n\n1. Pick 10 characters and write each one by hand at least 5 times, saying the pronunciation out loud as you write.\n2. Cover the pinyin/English and test yourself on all 30 — note which ones you recognized instantly and which you struggled with.\n3. Pick your 5 hardest characters and write one sentence (in English is fine) describing a small visual story or memory trick to help you remember each one.\n\nPaste your notes and your 5 memory tricks below.",
+          },
+        ],
+      },
+      {
+        title: "Culture, Confidence, and Next Steps",
+        lessons: [
+          {
+            title: "Cultural Context That Helps You Work Well With Chinese Partners",
+            lessonType: "text",
+            contentBody: `## Language is only part of communicating well
+
+Speaking some Mandarin gets you in the door — understanding a few cultural expectations is what actually builds trust and makes working relationships genuinely smooth.
+
+## A few things worth knowing
+
+**Relationships (关系, guānxi) matter deeply.** Business in many Chinese contexts is built on ongoing relationships and trust, not just a single transaction — a little patience and consistency goes further than rushing straight to business.
+
+**"Saving face" is a real, everyday consideration.** Avoiding direct public criticism or embarrassment — for yourself or the other person — is genuinely valued; if there's a problem, raising it privately and respectfully is usually better received than addressing it directly in front of others.
+
+**Hospitality is often part of doing business.** Being offered tea, a meal, or a small gift is common and is usually a genuine gesture of goodwill worth accepting graciously, not something to be suspicious of.
+
+**Modesty is generally well received.** Downplaying your own achievements slightly, rather than promoting them assertively, often lands better in these contexts than it might in other business cultures.
+
+## The bigger picture
+
+None of this replaces genuine respect and normal good judgment — but knowing these patterns in advance means you're less likely to misread a normal cultural moment as something it isn't, and more likely to build the kind of trust that leads to real, lasting opportunities.`,
+          },
+          {
+            title: "Building a Habit: How to Keep Improving After This Course",
+            lessonType: "text",
+            contentBody: `## This course is a foundation, not a finish line
+
+What you've built so far — tones, pinyin, everyday and workplace phrases, a starting set of characters, and cultural context — is a genuinely solid foundation. The real skill now is turning this into a habit that keeps compounding after the course ends.
+
+## A realistic weekly practice rhythm
+
+**Speak out loud daily, even briefly.** Five minutes of speaking practice, even alone, keeps pronunciation and recall sharp far better than passive listening alone.
+
+**Revisit this course's phrases regularly.** Spaced repetition — reviewing the same material a few times over several weeks — is far more effective for real retention than reviewing something once and moving on.
+
+**Look for real opportunities to use it.** A Chinese-owned shop, a colleague, an online language exchange partner — even a single short real exchange is worth more than an hour of solo study.
+
+## Where to go from here
+
+If this course sparked real interest, continuing with more structured vocabulary, more characters, and more complex sentence patterns is a natural next step — but the single most important thing is not letting the habit drop to zero after finishing this course.
+
+## Final assessment next
+
+The final assessment checks your understanding across everything in this course — a good moment to see how much has genuinely stuck.`,
+          },
+          {
+            title: "Final Assessment",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What does 关系 (guānxi) refer to in a Chinese business context?",
+                questionType: "multiple_choice",
+                options: [
+                  "A type of business contract",
+                  "Ongoing relationships and trust built over time",
+                  "A formal greeting phrase",
+                  "A government trade regulation",
+                ],
+                correctAnswer: "Ongoing relationships and trust built over time",
+              },
+              {
+                questionText: "Reviewing the same material a few times over several weeks (spaced repetition) is more effective for retention than one long study session.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export type PublishResult = {
