@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#171009"/>
+<circle cx="70" cy="330" r="120" fill="#E07A1F" opacity="0.18"/>
+<rect x="430" y="60" width="180" height="130" rx="8" fill="none" stroke="#0F7A4C" stroke-width="2" opacity="0.7"/>
+<rect x="430" y="60" width="180" height="26" rx="8" fill="#0F7A4C" opacity="0.25"/>
+<circle cx="444" cy="73" r="4" fill="#0F7A4C"/>
+<circle cx="458" cy="73" r="4" fill="#0F7A4C" opacity="0.6"/>
+<circle cx="472" cy="73" r="4" fill="#0F7A4C" opacity="0.35"/>
+<line x1="446" y1="110" x2="560" y2="110" stroke="#0F7A4C" stroke-width="3" opacity="0.5"/>
+<line x1="446" y1="130" x2="590" y2="130" stroke="#0F7A4C" stroke-width="3" opacity="0.35"/>
+<line x1="446" y1="150" x2="520" y2="150" stroke="#0F7A4C" stroke-width="3" opacity="0.35"/>
+<rect x="446" y="167" width="10" height="16" fill="#E07A1F" opacity="0.85"/>
+<text x="40" y="150" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">Building Websites</text>
+<text x="40" y="188" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#F5EFE6">&amp; Apps with AI</text>
+<text x="40" y="232" font-family="monospace" font-size="15" fill="#E07A1F">TECHNOLOGY · CREATE INCOME</text>
+</svg>

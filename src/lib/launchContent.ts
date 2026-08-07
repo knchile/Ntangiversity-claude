@@ -2237,6 +2237,536 @@ The final assessment checks your understanding across everything in this course 
       },
     ],
   },
+  {
+    title: "Building Websites & Apps with AI",
+    slug: "building-websites-and-apps-with-ai",
+    category: "technology",
+    level: "beginner",
+    description:
+      "A practical, no-prior-coding-required course on using AI tools to actually build and publish real websites and simple apps — for anyone who's wanted to build something online but assumed it required a computer science degree.",
+    shortPitch: "Build and publish a real website or app — no coding background needed.",
+    learningOutcomes: [
+      "Use AI tools to generate, edit, and understand working website and app code",
+      "Plan a project properly before writing a single prompt",
+      "Publish a real website or app online that anyone can visit",
+      "Know how to turn this skill into freelance income or a small business",
+    ],
+    requirements: "A smartphone or computer with internet access. No prior coding or technical experience needed.",
+    thumbnailUrl: "/thumbnails/building-with-ai.svg",
+    priceZmw: 199,
+    totalDurationMinutes: 220,
+    modules: [
+      {
+        title: "Getting Started: How AI Changes Building Software",
+        lessons: [
+          {
+            title: "Why You Don't Need to Be a \"Programmer\" Anymore",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## The barrier just moved
+
+Until recently, building a website or app meant years of learning programming languages before you could build anything real. That barrier hasn't disappeared, but it has genuinely moved — AI tools can now write working code from a plain description of what you want, which means the skill that matters most today is knowing what to build and how to guide the AI toward it, not memorizing syntax.
+
+This course is built around that shift. You won't come out of it as a professional software engineer, and that's not the goal — the goal is that by the end, you can plan, build, and actually publish a real, working website or simple app, using AI to handle the code.
+
+## What "AI-assisted building" actually looks like
+
+You describe what you want in plain language — "a landing page for a hair salon in Lusaka, with a booking button and a gallery of photos" — and an AI tool generates real, working code for it. You then look at what it built, ask for changes in plain language when something's wrong or missing, and repeat until it matches what you had in mind. This back-and-forth, sometimes called "vibe coding," is a genuinely different way of building software than the traditional path, and it's now good enough to produce real, usable results.
+
+## Who this is realistically for
+
+**Small business owners** who want a real website without paying a developer thousands of kwacha.
+
+**Freelancers and side-hustlers** who want to offer "I can build you a website" as a real service.
+
+**Anyone curious** who's always wanted to build something online and assumed it was out of reach.
+
+## An honest expectation
+
+You'll be able to build genuinely real, functional websites and simple apps by the end of this course — but complex, large-scale software (banking systems, large e-commerce platforms) still benefits from real engineering expertise. This course focuses on the huge, realistic middle ground: the kind of website or simple app a small business, a personal brand, or a small project genuinely needs.`,
+          },
+          {
+            title: "The Tools That Make This Possible",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## The tools worth knowing
+
+You don't need every AI coding tool that exists — a small set covers almost everything in this course.
+
+**General AI assistants (ChatGPT, Claude, Gemini).** These can write, explain, and fix code through plain conversation — useful for smaller pieces, explanations, and planning.
+
+**AI app-building tools (like Replit, bolt.new, or v0).** These are built specifically for generating and running full working websites or apps from a description, often letting you see and interact with what you built immediately in the browser — no separate setup required.
+
+**AI-assisted code editors (like Cursor, or GitHub Copilot).** These work alongside more traditional coding, suggesting and writing code as you go — more relevant once you're comfortable and want more control, less essential for your very first project.
+
+## Which one to start with
+
+For this course, we'll primarily use an AI app-building tool (the "describe it, see it built, refine it" style) since it gives you a real, visible result fastest, with the least setup — the same core skills transfer directly to the other tools once you're comfortable.
+
+## Setting up
+
+Most of these tools offer a free tier that's genuinely enough to complete this entire course. Go to your chosen tool's website, sign up with an email or phone number, and you're ready — no software to install, no development environment to configure.
+
+## This week's step
+
+Before the next lesson, sign up for one AI app-building tool and simply describe something small — "a simple page that says hello and has a button" — just to see the process work once, start to finish.`,
+          },
+          {
+            title: "How a Website and an App Are Actually Built",
+            lessonType: "text",
+            contentBody: `## A simple mental model, not a technical deep-dive
+
+You don't need to master web development theory to build real things with AI — but a simple, accurate mental model makes every later lesson easier to follow.
+
+## The three layers of a website
+
+**Structure (HTML)** — the actual content and layout: text, images, buttons, sections. Think of this as the skeleton.
+
+**Style (CSS)** — colors, fonts, spacing, how things look. Think of this as the appearance layered on top of the skeleton.
+
+**Behavior (JavaScript)** — what happens when you click, type, or interact with something. Think of this as what makes a page actually respond to you, not just sit there.
+
+You'll never need to memorize these languages — AI writes them for you — but understanding that a website is these three things working together helps you describe what you want more precisely, and understand what the AI shows you.
+
+## What makes something an "app" instead of just a "website"
+
+There's no strict line, but generally: a website mostly displays information, while an app lets you do something — save data, log in, interact with your own personal content. Module 3 covers this distinction in more depth once you've built your first simple website.
+
+## Where it all lives: hosting
+
+A finished website or app needs to live somewhere so other people can visit it — this is called hosting, and it's covered in detail in Module 4. For now, just know that "building" and "publishing so others can see it" are two separate, both-necessary steps.
+
+## Module check next
+
+The next lesson checks your understanding of these basics before you start building.`,
+          },
+          {
+            title: "Module Check: How Building Works",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What does CSS control on a website?",
+                questionType: "multiple_choice",
+                options: [
+                  "The actual content and layout",
+                  "Colors, fonts, spacing, and appearance",
+                  "What happens when you click something",
+                  "Where the website is hosted",
+                ],
+                correctAnswer: "Colors, fonts, spacing, and appearance",
+              },
+              {
+                questionText: "AI app-building tools require you to install special software before you can start.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "False",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Building Your First Website with AI",
+        lessons: [
+          {
+            title: "Planning What You're Building Before You Prompt",
+            lessonType: "text",
+            isPreviewable: true,
+            contentBody: `## The mistake that wastes the most time
+
+The single biggest reason beginners get frustrated with AI-built websites isn't the AI failing — it's starting to prompt before having a clear picture of what they actually want. A few minutes of planning saves far more time than it costs.
+
+## A simple planning framework
+
+**Who is this for?** A customer, an employer, a friend — knowing your real audience shapes everything else.
+
+**What's the one thing a visitor should do?** Book something, buy something, contact you, learn something — pick one main action, even if the page does more.
+
+**What sections does it actually need?** A header, an introduction, maybe a gallery or list of services, a way to get in touch — sketch this as a simple list before you touch the AI tool.
+
+**What's the tone?** Professional, friendly, bold, minimal — this shapes colors, wording, and layout choices.
+
+## A real example
+
+> Who: small business owners looking to hire a graphic designer.
+> Main action: message on WhatsApp to get a quote.
+> Sections: header with name and tagline, a few portfolio images, a short "about me," a WhatsApp contact button.
+> Tone: friendly but professional.
+
+This plan takes five minutes and turns into a prompt that produces something close to what you actually wanted on the first try, instead of several frustrating rounds of guessing.
+
+## This week's exercise
+
+Before the next lesson, write this exact plan (who, main action, sections, tone) for a real website you'd genuinely like to build — your own business, a friend's, or a practice idea.`,
+          },
+          {
+            title: "Writing Prompts That Generate Working Code",
+            lessonType: "text",
+            contentBody: `## Turning your plan into a prompt
+
+Once you have a plan (from the previous lesson), writing a strong prompt is mostly just describing it clearly and specifically — AI app-building tools are good at filling in reasonable details you don't specify, but the more specific you are about what matters to you, the closer the first result lands.
+
+## A prompt structure that works
+
+> "Build a [type of site] for [who it's for]. It should have [list your sections]. The main action should be [your main action]. Keep the tone [your tone] with [any color/style preferences]."
+
+**Example:** "Build a one-page website for a small graphic design freelancer in Lusaka. It should have a header with my name and tagline, a gallery of 4 portfolio images, a short about-me section, and a WhatsApp contact button. Keep the tone friendly but professional, using warm orange and dark brown colors."
+
+## What happens next
+
+The tool will generate a real, working first version — often surprisingly close to what you described. This is a genuine starting point, not a finished product, and that's completely expected and normal.
+
+## The habit that matters most
+
+Don't aim for a perfect prompt on the first try — aim for a reasonable starting point, then refine it through conversation (covered in the next lesson). Trying to write one "perfect" giant prompt usually produces worse results than a good starting prompt followed by a few rounds of specific refinement.
+
+## Practice today
+
+Take the plan you wrote in the last lesson and turn it into one prompt using this structure. Run it in your chosen AI tool and see what comes back.`,
+          },
+          {
+            title: "Editing and Improving AI-Generated Code Without Coding Skills",
+            lessonType: "text",
+            contentBody: `## Your first result won't be perfect — that's normal
+
+Almost nobody gets exactly what they wanted on the first prompt, and that's completely fine — the real skill in this course is refining, not getting it perfect immediately.
+
+## How to give useful feedback to the AI
+
+Be specific about what's wrong and what you want instead, the same way you'd give feedback to a person:
+
+**Weak feedback:** "Make it better."
+
+**Strong feedback:** "Make the header text bigger and change the button color to green. Also, the gallery images are too small — make them fill more of the section."
+
+## Common first-round fixes
+
+**Layout feels cramped or empty** — ask for more or less spacing between sections.
+
+**Wrong tone** — ask to make the wording more casual, more professional, shorter, or more detailed.
+
+**Missing something** — simply ask for it to be added, referencing where: "add a footer at the bottom with my phone number."
+
+**Colors feel off** — describe the feeling you want ("warmer," "more premium," "brighter") or give exact colors if you have brand colors already.
+
+## You're allowed to iterate a lot
+
+Five or ten rounds of small, specific feedback is completely normal and expected — this is genuinely how AI-assisted building works, not a sign you're doing something wrong. Professional results usually come from iteration, not a single perfect prompt.
+
+## Practice for this lesson
+
+Take the result from your previous prompt and give it at least three rounds of specific feedback, noticing how each round moves it closer to your original plan.`,
+          },
+          {
+            title: "Practice: Build a Simple Landing Page",
+            lessonType: "assignment",
+            contentBody:
+              "Using everything from this module:\n\n1. Write your plan (who, main action, sections, tone) for a real landing page — your own business, a friend's, or a practice idea.\n2. Turn it into a first prompt and generate a first version.\n3. Give it at least three rounds of specific feedback to improve it.\n4. Paste your final plan, your prompts, and a short note on what changed between your first and final version.",
+          },
+        ],
+      },
+      {
+        title: "From Website to Web App: Adding Real Functionality",
+        lessons: [
+          {
+            title: "What Makes an \"App\" Different From a Website",
+            lessonType: "text",
+            contentBody: `## Moving from displaying to doing
+
+A basic website mostly shows information — text, images, a contact button. An app lets someone actually do something and have the app remember or respond to it — sign up, save an entry, see personalized results. This module is about that step up.
+
+## Common app-like features worth knowing
+
+**Forms** — collecting information from a visitor (a name, email, or message) instead of just displaying information to them.
+
+**Buttons that do something beyond linking** — like adding an item to a list, submitting a request, or showing/hiding content.
+
+**Simple data storage** — remembering what a user entered, even just for that session, rather than everything resetting on refresh.
+
+## You don't need to jump straight to "complex app"
+
+Most real, useful projects sit on a spectrum between "simple website" and "complex app" — a booking form, a simple sign-up list, a basic feedback form are all genuinely useful, genuinely achievable "small app" features worth adding to an otherwise simple website, without needing to build something as complex as a full mobile banking app.
+
+## Setting expectations for this module
+
+By the end of this module, you'll understand how to describe and add these kinds of features using AI, and you'll have a working example with at least one real interactive feature — not a complete, complex application, but a genuine, working step beyond a static page.`,
+          },
+          {
+            title: "Adding Forms, Buttons, and Interactivity with AI's Help",
+            lessonType: "text",
+            contentBody: `## Describing interactivity to AI
+
+Interactive features are described the same way as everything else in this course — plain language, specific about what should happen.
+
+## Example prompts that work
+
+**A contact form:** "Add a contact form with fields for name, email, and message, with a submit button that shows a 'thank you, I'll get back to you soon' message after submitting."
+
+**A show/hide section:** "Add a button that shows more details about each service when clicked, and hides them again when clicked a second time."
+
+**A simple counter or list:** "Add a way for visitors to see how many people have signed up so far, and add their name to a visible list when they submit the form."
+
+## What to check after adding a feature
+
+Test it yourself immediately — click the button, submit the form, try to break it a little (submit it empty, click it twice fast) — and describe exactly what happened if something's wrong: "when I submit the form with an empty name field, nothing happens and there's no message telling me why."
+
+## A realistic expectation about data
+
+Simple, AI-built interactive features are genuinely great for basic use cases, but for anything storing important, permanent data (real customer orders, payments, sensitive information), that's a signal to bring in more serious technical help before relying on it fully — this course gives you the foundation to build and understand a real prototype, not necessarily a production payment system on day one.
+
+## Practice for this lesson
+
+Add one interactive feature (a form, a button that does something, or a simple counter) to the project you've been building, and test it thoroughly.`,
+          },
+          {
+            title: "Working with Data: Forms, Sign-ups, and Simple Databases",
+            lessonType: "text",
+            contentBody: `## Where the information actually goes
+
+When someone fills out a form on your site, that information has to go somewhere — this lesson covers the basic, realistic options for a beginner project.
+
+## Simple options worth knowing
+
+**Email notifications.** The simplest option — a form submission sends you an email or WhatsApp-style notification directly, with no separate storage needed. Good enough for many small business use cases like inquiries or bookings.
+
+**A simple connected spreadsheet.** Some AI app-building tools can connect a form directly to a spreadsheet, so every submission becomes a new row you can review later — genuinely useful and easy to understand.
+
+**A built-in simple database.** More advanced AI app-building tools include a basic database feature, letting your app remember information properly between visits — worth exploring once you're comfortable with the basics from this course.
+
+## Asking AI to set this up
+
+You can describe the outcome you want without needing to understand the technical implementation: "when someone submits this form, save their name and message somewhere I can review later" — the AI tool will typically suggest or set up a reasonable approach, which you can then ask it to explain in plain language if you want to understand it better.
+
+## A healthy habit: always ask what happened
+
+After setting up any data feature, ask the AI directly: "where exactly is this information being saved, and how do I see it?" — understanding this, even at a basic level, matters more than the specific technical method used.
+
+## Module check next
+
+The next check covers this module's core ideas before you move into publishing your project in Module 4.`,
+          },
+          {
+            title: "Module Check: Building Real Functionality",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What's a realistic, simple way to handle a contact form's submissions on a beginner project?",
+                questionType: "multiple_choice",
+                options: [
+                  "It's impossible without advanced coding skills",
+                  "Email notifications or a connected spreadsheet are simple, realistic options",
+                  "You must build a full custom database from scratch",
+                  "Forms can't be added to AI-built websites",
+                ],
+                correctAnswer: "Email notifications or a connected spreadsheet are simple, realistic options",
+              },
+              {
+                questionText: "For anything storing sensitive or important permanent data, it's wise to get more serious technical help beyond a basic AI-built prototype.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "True",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Publishing, Hosting, and Making It Real",
+        lessons: [
+          {
+            title: "Getting Your Site Online: Domains and Hosting Explained Simply",
+            lessonType: "text",
+            contentBody: `## The difference between "built" and "live"
+
+A website that only exists inside your AI tool isn't truly finished until it's published somewhere anyone with a link can visit — this is what "hosting" means, and it's a genuinely simple step once you understand it.
+
+## Two things you'll deal with
+
+**Hosting** — the actual place your website's files live and get served from when someone visits. Many AI app-building tools include one-click publishing to their own hosting, which is the simplest starting point.
+
+**A domain name** — the actual web address (like yourbusiness.com) people type to visit your site. You can start with a free address the hosting tool provides, and add a custom domain later once you're ready to invest in one.
+
+## What "publishing" actually looks like
+
+Most AI app-building tools have a clear "publish" or "deploy" button — clicking it takes your project from something only you can see to something anyone with the link can visit, usually within seconds to a couple of minutes.
+
+## A realistic first step
+
+For your first project, use the free hosting and free address your tool provides — there's no need to buy a custom domain until you're confident the project is worth that investment, and it costs you nothing to test with real visitors first.
+
+## What's next
+
+The next lesson covers specific free and low-cost hosting options, since not every AI tool includes hosting the same way.`,
+          },
+          {
+            title: "Free and Low-Cost Hosting Options for Beginners",
+            lessonType: "text",
+            contentBody: `## You genuinely don't need to spend money to start
+
+For a beginner project, real, reliable hosting is available for free or very cheaply — worth knowing so cost never becomes the reason a project doesn't get published.
+
+## Realistic starting options
+
+**Built-in hosting from your AI app-building tool.** The simplest path — many tools that generate your site can also publish it with one click, often free for basic projects.
+
+**Free static hosting services.** Several reputable hosting providers offer genuinely free hosting for simple websites, with paid upgrades only needed once you have real, significant traffic or need advanced features.
+
+**A custom domain, when you're ready.** Domain names are usually a small yearly cost (often well under a year's worth of a single client payment once you're freelancing) — a reasonable investment once you've validated a project is worth it, not a required first step.
+
+## What to watch out for
+
+Be cautious of any hosting option that asks for a large upfront payment before you've even confirmed your project works and is worth publishing — start free, prove the idea works, then invest.
+
+## This week's step
+
+Publish your current project using free hosting, even if it's not fully finished — seeing something live, with a real shareable link, is a genuine milestone worth reaching early rather than waiting for perfection.`,
+          },
+          {
+            title: "Testing on Real Phones and Fixing Common Problems",
+            lessonType: "text",
+            contentBody: `## Why this matters especially here
+
+Most visitors to a real website in Zambia and across Africa will view it on a phone, often on a slower connection — testing specifically for this, not just how it looks on your own computer screen, is essential, not optional.
+
+## A simple testing checklist
+
+**Open it on an actual phone**, not just a resized browser window on a computer — real phone behavior (touch, screen size, keyboards) can reveal problems a computer preview won't show.
+
+**Check loading speed on mobile data**, not just fast wifi — a page that loads instantly on wifi can feel painfully slow on a mobile connection, which matters enormously for real usage.
+
+**Try every button and form** on the actual phone — tap targets that are too small, or forms that are hard to fill on a small screen, are common, fixable problems.
+
+**Ask a friend to try it** without explaining anything first — watching someone else get genuinely confused reveals problems you've become blind to from building it yourself.
+
+## Common problems and how to describe them to AI
+
+**"Text is too small on mobile"** — ask AI to make text sizes responsive or increase mobile font sizes specifically.
+
+**"Images load slowly"** — ask AI to optimize or compress images for faster loading.
+
+**"Buttons are hard to tap on a phone"** — ask AI to increase button size and spacing specifically for mobile screens.
+
+## The habit that separates good projects from great ones
+
+Testing on a real phone, with real (even slow) internet, before considering anything "done" is the single habit that most separates amateur-feeling projects from genuinely professional-feeling ones.`,
+          },
+          {
+            title: "Practice: Publish Your Project Live",
+            lessonType: "assignment",
+            contentBody:
+              "Using this module:\n\n1. Publish your project using a free hosting option, and get a real, shareable link.\n2. Open it on an actual phone and test every button, form, and section.\n3. Ask at least one other person to try it without explaining anything first, and note what confused them.\n4. Paste your live link, your testing notes, and at least one fix you made based on real testing.",
+          },
+        ],
+      },
+      {
+        title: "Turning This Into Income and What's Next",
+        lessons: [
+          {
+            title: "Freelancing as an AI-Assisted Builder",
+            lessonType: "text",
+            contentBody: `## A real, realistic income opportunity
+
+Small businesses across Zambia and the region need websites and simple apps constantly, and most can't afford a traditional developer's full rate — this is exactly the gap AI-assisted building fills, and it's a genuinely realistic freelance offer today, not a distant future skill.
+
+## Your first offer, kept simple
+
+Don't try to offer "I can build anything" — offer something specific and achievable: "I build simple, professional one-page websites for small businesses, with a contact form and gallery, published and live within a few days."
+
+## Building proof before your first paid client
+
+Use everything from this course to build 2-3 sample projects — even for a fictional business — that you can show a potential client as proof of what you can do, exactly the same portfolio approach used in Ntangiversity's freelancing course, applied here to website building specifically.
+
+## Pricing honestly as a beginner
+
+Price your first few real projects lower than your long-term goal, in exchange for a genuine testimonial and permission to use the finished project in your portfolio — the same honest-pricing approach that applies to any freelance skill.
+
+## Where to find your first client
+
+Your own network is usually fastest — a local business you already know that clearly needs a better online presence is a much easier first conversation than a cold stranger.`,
+          },
+          {
+            title: "Common Mistakes Beginners Make (and How to Avoid Them)",
+            lessonType: "text",
+            contentBody: `## Mistakes worth knowing about in advance
+
+Learning from common beginner mistakes now saves real frustration later.
+
+## Trying to build everything in one giant prompt
+
+Describing an entire complex project in one massive prompt usually produces a confusing, hard-to-fix result. Build in smaller, specific pieces instead — get one section working well before moving to the next.
+
+## Skipping the planning step
+
+Jumping straight into prompting without a clear plan (from Module 2) is the single most common cause of frustrating, directionless building sessions. The five minutes of planning genuinely pays for itself.
+
+## Never testing on a real phone
+
+A project that only gets tested on a computer screen frequently has real, embarrassing problems on mobile — where most real visitors will actually be.
+
+## Not understanding what was built, even roughly
+
+You don't need to become a programmer, but never asking "explain what this does, in simple terms" leaves you unable to describe your own project confidently to a client, or troubleshoot even small issues yourself.
+
+## Giving up after the first rough result
+
+The first version from any prompt is a starting point, not a verdict on whether AI-assisted building "works" — the real skill, and the real results, come from the iteration covered in Module 2.
+
+## Turning this into a habit
+
+Keep this list nearby for your first few real projects — most beginner frustration traces back to one of these five patterns, and simply knowing them in advance helps you catch and avoid them.`,
+          },
+          {
+            title: "Where to Go From Here: Leveling Up Your Skills",
+            lessonType: "text",
+            contentBody: `## What you've built by finishing this course
+
+You can now plan a real project properly, generate and refine working code using AI, add real interactive functionality, publish something live, and test it properly on mobile. That's a genuinely complete, real foundation — not a token introduction.
+
+## Realistic next steps
+
+**Build more projects.** Each new project teaches you patterns and prompting instincts that compound — your fifth project will go noticeably faster and smoother than your first.
+
+**Get comfortable reading the code, even a little.** You don't need to become a professional developer, but recognizing basic patterns in the code AI generates makes you faster at describing fixes and changes precisely.
+
+**Explore AI-assisted code editors** (like Cursor) once you're comfortable with the basics — these give you more control for more complex projects, once you're ready for it.
+
+**Keep building for real people**, not just practice projects — a real client or a real friend's business gives you real feedback and real stakes that accelerate learning faster than solo practice alone.
+
+## The bigger picture
+
+Building software used to be a skill locked behind years of specialized training. It genuinely isn't anymore, at least not for the wide range of real, useful projects this course focused on — and that's a real, practical opportunity for anyone willing to put in the practice this course has given you the foundation for.
+
+## Final assessment next
+
+The final assessment checks your understanding across the whole course.`,
+          },
+          {
+            title: "Final Assessment",
+            lessonType: "quiz",
+            quiz: [
+              {
+                questionText: "What's the recommended approach to prompting for a complex project?",
+                questionType: "multiple_choice",
+                options: [
+                  "Describe the entire project in one giant prompt",
+                  "Build in smaller, specific pieces and refine each one",
+                  "Avoid planning and start prompting immediately",
+                  "Only test on a computer screen, never a phone",
+                ],
+                correctAnswer: "Build in smaller, specific pieces and refine each one",
+              },
+              {
+                questionText: "Testing a project on an actual phone before considering it finished is an optional, minor step.",
+                questionType: "true_false",
+                options: ["True", "False"],
+                correctAnswer: "False",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export type PublishResult = {
