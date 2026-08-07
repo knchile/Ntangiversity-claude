@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatZmw } from "@/lib/format";
-import { approveCourseAction, rejectCourseAction } from "@/actions/admin";
+import { approveCourseAction, rejectCourseAction, archiveCourseAction, restoreCourseAction } from "@/actions/admin";
 
 export default async function AdminCoursesPage({
   searchParams,
 }: {
-  searchParams: { approved?: string; rejected?: string };
+  searchParams: {
+    approved?: string;
+    rejected?: string;
+    archived?: string;
+    restored?: string;
+    deleted?: string;
+    deleteError?: string;
+  };
 }) {
   const pending = await prisma.course.findMany({
     where: { status: "pending_review" },
@@ -19,9 +26,18 @@ export default async function AdminCoursesPage({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10">
       <h1 className="font-display font-bold text-3xl">Course approvals</h1>
 
-      {(searchParams.approved || searchParams.rejected) && (
+      {(searchParams.approved || searchParams.rejected || searchParams.archived || searchParams.restored || searchParams.deleted) && (
         <div className="border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
-          {searchParams.approved ? "Course approved and published." : "Course sent back to draft with feedback."}
+          {searchParams.approved && "Course approved and published."}
+          {searchParams.rejected && "Course sent back to draft with feedback."}
+          {searchParams.archived && "Course archived — removed from the public catalog. Anyone already enrolled keeps access."}
+          {searchParams.restored && "Course restored and published again."}
+          {searchParams.deleted && "Course deleted permanently."}
+        </div>
+      )}
+      {searchParams.deleteError && (
+        <div className="border-l-2 border-[var(--crit)] bg-[var(--copper-soft)] px-4 py-3 text-sm">
+          {searchParams.deleteError === "1" ? "Course not found." : searchParams.deleteError}
         </div>
       )}
 
@@ -92,9 +108,25 @@ export default async function AdminCoursesPage({
                   <td className="px-3 py-2 font-mono text-xs uppercase">{c.status}</td>
                   <td className="px-3 py-2 font-mono">{c.isFree ? "Free" : formatZmw(c.priceZmw)}</td>
                   <td className="px-3 py-2">
-                    <Link href={`/instructor/courses/${c.id}`} className="text-xs font-semibold text-[var(--copper-strong)]">
-                      Edit →
-                    </Link>
+                    <div className="flex items-center gap-3 whitespace-nowrap">
+                      <Link href={`/instructor/courses/${c.id}`} className="text-xs font-semibold text-[var(--copper-strong)]">
+                        Edit →
+                      </Link>
+                      {c.status === "archived" ? (
+                        <form action={restoreCourseAction}>
+                          <input type="hidden" name="courseId" value={c.id} />
+                          <button className="text-xs font-semibold text-[var(--good)]">Restore</button>
+                        </form>
+                      ) : (
+                        <form action={archiveCourseAction}>
+                          <input type="hidden" name="courseId" value={c.id} />
+                          <button className="text-xs font-semibold text-[var(--warn)]">Archive</button>
+                        </form>
+                      )}
+                      <Link href={`/admin/courses/${c.id}/delete`} className="text-xs font-semibold text-[var(--crit)]">
+                        Delete
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               ))}

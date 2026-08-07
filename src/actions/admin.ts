@@ -38,6 +38,85 @@ export async function rejectCourseAction(formData: FormData) {
   redirect("/admin/courses?rejected=1");
 }
 
+/**
+ * Takes a course out of the public catalog/homepage/recommendations
+ * without touching any real student data — enrollments, certificates,
+ * and lesson access are all keyed off Enrollment, not course.status, so
+ * anyone already enrolled keeps full access to what they paid for. This
+ * is the safe, reversible alternative to deleteCourseAction below for any
+ * course that already has real students.
+ */
+export async function archiveCourseAction(formData: FormData) {
+  await requireAdmin();
+  const courseId = String(formData.get("courseId") ?? "");
+  await prisma.course.update({ where: { id: courseId }, data: { status: "archived", isFeatured: false } });
+  redirect("/admin/courses?archived=1");
+}
+
+export async function restoreCourseAction(formData: FormData) {
+  await requireAdmin();
+  const courseId = String(formData.get("courseId") ?? "");
+  await prisma.course.update({ where: { id: courseId }, data: { status: "published" } });
+  redirect("/admin/courses?restored=1");
+}
+
+/** Used by both the delete confirmation page (to show what's blocking it) and deleteCourseAction (to actually enforce it). */
+export async function getCourseActivityCounts(courseId: string) {
+  const [enrollments, certificates, reviews, payments, bundleUses, subscriptionUses, events, consultations, questions] =
+    await Promise.all([
+      prisma.enrollment.count({ where: { courseId } }),
+      prisma.certificate.count({ where: { courseId } }),
+      prisma.courseReview.count({ where: { courseId } }),
+      prisma.payment.count({ where: { courseId } }),
+      prisma.bundleCourse.count({ where: { courseId } }),
+      prisma.subscriptionCourse.count({ where: { courseId } }),
+      prisma.event.count({ where: { courseId } }),
+      prisma.consultationBooking.count({ where: { courseId } }),
+      prisma.lessonQuestion.count({ where: { lesson: { module: { courseId } } } }),
+    ]);
+  return { enrollments, certificates, reviews, payments, bundleUses, subscriptionUses, events, consultations, questions };
+}
+
+function hasAnyActivity(counts: Awaited<ReturnType<typeof getCourseActivityCounts>>) {
+  return Object.values(counts).some((n) => n > 0);
+}
+
+/**
+ * Permanently deletes a course — only ever allowed when nobody has real
+ * activity tied to it (no enrollments, certificates, reviews, payments,
+ * bundle/subscription inclusion, calendar events, consultations, or
+ * student questions). Modules/lessons/quiz questions cascade-delete
+ * automatically. Anything with real student history should be archived
+ * instead, never deleted — this is re-checked here even though the
+ * confirmation page already checks it, so a direct form submission can't
+ * bypass the safeguard.
+ */
+export async function deleteCourseAction(formData: FormData) {
+  await requireAdmin();
+  const courseId = String(formData.get("courseId") ?? "");
+  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  if (!course) redirect("/admin/courses?deleteError=1");
+
+  if (hasAnyActivity(await getCourseActivityCounts(courseId))) {
+    redirect(
+      `/admin/courses?deleteError=${encodeURIComponent(
+        "This course has real student activity on it — archive it instead of deleting."
+      )}`
+    );
+  }
+
+  try {
+    await prisma.course.delete({ where: { id: courseId } });
+  } catch {
+    redirect(
+      `/admin/courses?deleteError=${encodeURIComponent(
+        "Couldn't delete — something is still linked to this course. Try archiving it instead."
+      )}`
+    );
+  }
+  redirect("/admin/courses?deleted=1");
+}
+
 export async function suspendUserAction(formData: FormData) {
   await requireAdmin();
   const userId = String(formData.get("userId") ?? "");
