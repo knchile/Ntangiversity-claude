@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { CourseCard } from "@/components/CourseCard";
-import { toCourseCards } from "@/lib/courses";
+import { toCourseCards, withPinnedFirst } from "@/lib/courses";
 import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/format";
 import { PromoBanners } from "@/components/PromoBanners";
 
@@ -61,7 +61,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   if (searchParams.price === "paid") where.isFree = false;
   if (searchParams.dataSaver === "1") where.dataSaverAvailable = true;
 
-  const courses = await prisma.course.findMany({ where, orderBy: { createdAt: "desc" } });
+  const courses = withPinnedFirst(await prisma.course.findMany({ where, orderBy: { createdAt: "desc" } }));
   const cards = await toCourseCards(courses);
 
   const chip = (active: boolean) =>

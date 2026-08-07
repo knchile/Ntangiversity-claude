@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { CourseCard } from "@/components/CourseCard";
-import { toCourseCards } from "@/lib/courses";
+import { toCourseCards, getFeaturedCourses } from "@/lib/courses";
 import { CATEGORY_LABELS } from "@/lib/format";
 import { PromoBanners } from "@/components/PromoBanners";
 import { Reveal } from "@/components/Reveal";
@@ -96,11 +96,7 @@ export default async function LandingPage({
 }: {
   searchParams?: { newsletterSubscribed?: string; newsletterError?: string };
 }) {
-  const featured = await prisma.course.findMany({
-    where: { status: "published", isInternal: false },
-    orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-    take: 6,
-  });
+  const featured = await getFeaturedCourses(6);
   const featuredCards = await toCourseCards(featured);
 
   const categoryCourseCounts = await prisma.course.groupBy({
