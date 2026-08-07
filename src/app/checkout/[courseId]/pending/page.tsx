@@ -43,7 +43,7 @@ export default async function PendingPaymentPage({
     });
     if (enrollment) {
       const firstLessonId = await getFirstLessonId(params.courseId);
-      redirect(`/learn/${enrollment.id}/${firstLessonId}?justEnrolled=1`);
+      redirect(`/learn/${enrollment.id}/${firstLessonId}?justEnrolled=1&value=${payment.amount}`);
     }
   }
   if (payment.status === "failed") redirect(`/checkout/${params.courseId}?failed=1`);

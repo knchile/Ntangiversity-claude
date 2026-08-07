@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { saveInterestsAction } from "@/actions/auth";
 import { CATEGORY_LABELS } from "@/lib/format";
+import { SignupConversionPixel } from "@/components/SignupConversionPixel";
 
 export default async function InterestsPage() {
   const user = await getCurrentUser();
@@ -9,6 +11,9 @@ export default async function InterestsPage() {
 
   return (
     <div className="max-w-lg mx-auto px-4 py-12 sm:py-16">
+      <Suspense fallback={null}>
+        <SignupConversionPixel />
+      </Suspense>
       <h1 className="font-display font-bold text-3xl mb-2">What do you want to learn?</h1>
       <p className="text-[var(--ink-soft)] mb-8">Pick as many as you like — we'll use this to recommend your first course.</p>
 

@@ -5,16 +5,17 @@ import { prisma } from "@/lib/db";
 import { getSessionUserId, randomReferenceCode } from "@/lib/auth";
 import { isAstragateConfigured, initiateCollection } from "@/lib/astragate";
 import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
-import { PRO_MONTHLY_PRICE_ZMW, PRO_ANNUAL_PRICE_ZMW } from "@/lib/pricing";
+import { PRO_ANNUAL_PRICE_ZMW, getMonthlyProPriceForUser } from "@/lib/pricing";
 
 export async function initiateSubscriptionPaymentAction(formData: FormData) {
   const paymentMethod = String(formData.get("paymentMethod") ?? "mtn_momo");
   const momoPhone = String(formData.get("momoPhone") ?? "");
   const interval = String(formData.get("interval") ?? "monthly") === "annual" ? "annual" : "monthly";
-  const amount = interval === "annual" ? PRO_ANNUAL_PRICE_ZMW : PRO_MONTHLY_PRICE_ZMW;
 
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
+
+  const amount = interval === "annual" ? PRO_ANNUAL_PRICE_ZMW : await getMonthlyProPriceForUser(userId!);
 
   if (!momoPhone.trim()) redirect("/pro?failed=1");
 
@@ -54,9 +55,10 @@ export async function initiateSubscriptionPaymentAction(formData: FormData) {
  */
 export async function simulateSubscriptionApprovalAction(formData: FormData) {
   const paymentId = String(formData.get("paymentId") ?? "");
+  const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
   const result = await finalizeSuccessfulPayment(paymentId);
   if (result.kind !== "subscription") redirect("/pro?failed=1");
-  redirect("/dashboard?proActive=1");
+  redirect(`/dashboard?proActive=1&value=${payment?.amount ?? 0}`);
 }
 
 export async function simulateSubscriptionFailureAction(formData: FormData) {

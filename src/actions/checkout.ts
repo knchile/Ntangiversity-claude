@@ -67,7 +67,7 @@ export async function initiatePaymentAction(formData: FormData) {
   if (amount <= 0) {
     const result = await finalizeSuccessfulPayment(payment.id);
     if (result.kind !== "course") redirect(`/checkout/${courseId}?failed=1`);
-    redirect(`/learn/${result.enrollmentId}/${result.firstLessonId}?justEnrolled=1`);
+    redirect(`/learn/${result.enrollmentId}/${result.firstLessonId}?justEnrolled=1&value=${amount}`);
   }
 
   if (isAstragateConfigured()) {
@@ -96,10 +96,11 @@ export async function simulateApprovalAction(formData: FormData) {
   const paymentId = String(formData.get("paymentId") ?? "");
   const courseId = String(formData.get("courseId") ?? "");
 
+  const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
   const result = await finalizeSuccessfulPayment(paymentId);
   if (result.kind !== "course") redirect(`/checkout/${courseId}?failed=1`);
 
-  redirect(`/learn/${result.enrollmentId}/${result.firstLessonId}?justEnrolled=1`);
+  redirect(`/learn/${result.enrollmentId}/${result.firstLessonId}?justEnrolled=1&value=${payment?.amount ?? 0}`);
 }
 
 export async function simulateFailureAction(formData: FormData) {

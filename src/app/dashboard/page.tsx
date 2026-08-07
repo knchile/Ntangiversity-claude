@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -8,6 +9,7 @@ import { computeStreakDays } from "@/lib/streak";
 import { CATEGORY_LABELS, ENROLLMENT_SOURCE_LABEL, formatZmw, formatDate, formatDateTime } from "@/lib/format";
 import { PRO_MONTHLY_PRICE_ZMW } from "@/lib/pricing";
 import { ProgressRing } from "@/components/ProgressRing";
+import { PurchaseConversionPixel } from "@/components/PurchaseConversionPixel";
 
 // Fixed weekly target used for the "weekly goal" widget below. There's no
 // per-user configurable goal in the schema (and this pass deliberately
@@ -99,6 +101,9 @@ export default async function DashboardPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+      <Suspense fallback={null}>
+        <PurchaseConversionPixel triggerParam="proActive" />
+      </Suspense>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display font-bold text-3xl">Welcome back, {user.fullName.split(" ")[0]}</h1>
         {streakDays > 0 && (

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatZmw, formatDate } from "@/lib/format";
-import { PRO_MONTHLY_PRICE_ZMW, PRO_ANNUAL_PRICE_ZMW } from "@/lib/pricing";
+import { PRO_MONTHLY_PRICE_ZMW, PRO_ANNUAL_PRICE_ZMW, PRO_MONTHLY_NEW_SUBSCRIBER_PRICE_ZMW, getMonthlyProPriceForUser } from "@/lib/pricing";
 import { initiateSubscriptionPaymentAction, cancelSubscriptionAction } from "@/actions/subscription";
 
 const ANNUAL_MONTHS_FREE = Math.round((PRO_MONTHLY_PRICE_ZMW * 12 - PRO_ANNUAL_PRICE_ZMW) / PRO_MONTHLY_PRICE_ZMW);
@@ -11,6 +11,13 @@ export default async function ProPage({ searchParams }: { searchParams: { failed
   const subscription = user ? await prisma.subscription.findUnique({ where: { userId: user.id } }) : null;
   const proCourses = await prisma.subscriptionCourse.findMany({ include: { course: true } });
   const isActive = subscription?.status === "active" && subscription.currentPeriodEnd > new Date();
+
+  // Logged-in visitors get their real, exact rate looked up; a logged-out
+  // visitor sees the promotional new-member framing (accurate for the vast
+  // majority of ad-driven signups — anyone who turns out not to qualify
+  // once logged in just sees their real price instead, never overcharged).
+  const monthlyPrice = user ? await getMonthlyProPriceForUser(user.id) : PRO_MONTHLY_NEW_SUBSCRIBER_PRICE_ZMW;
+  const isDiscountedMonthly = monthlyPrice === PRO_MONTHLY_NEW_SUBSCRIBER_PRICE_ZMW;
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12 sm:py-16">
@@ -49,9 +56,25 @@ export default async function ProPage({ searchParams }: { searchParams: { failed
 
       {!isActive && (
         <div className="grid sm:grid-cols-2 gap-5">
-          <div className="border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
-            <div className="font-display font-bold text-2xl mb-1">{formatZmw(PRO_MONTHLY_PRICE_ZMW)}/month</div>
-            <div className="text-sm text-[var(--ink-soft)] mb-4">Cancel anytime.</div>
+          <div className="relative border border-[var(--line-strong)] bg-[var(--paper-raised)] rounded p-5">
+            {isDiscountedMonthly && (
+              <span className="absolute -top-3 left-4 bg-[var(--copper)] text-white text-xs font-mono uppercase tracking-wide rounded-full px-3 py-1">
+                New member offer
+              </span>
+            )}
+            <div className="font-display font-bold text-2xl mb-1">
+              {isDiscountedMonthly && (
+                <span className="text-base font-normal text-[var(--slate)] line-through mr-2">
+                  {formatZmw(PRO_MONTHLY_PRICE_ZMW)}
+                </span>
+              )}
+              {formatZmw(monthlyPrice)}/month
+            </div>
+            <div className="text-sm text-[var(--ink-soft)] mb-4">
+              {isDiscountedMonthly
+                ? "25% off for as long as you stay subscribed. Cancel anytime."
+                : "Cancel anytime."}
+            </div>
             {!user ? (
               <a
                 href="/login"

@@ -99,7 +99,7 @@ export async function signupAction(formData: FormData) {
   }
 
   await createSession(user.id);
-  redirect("/interests");
+  redirect("/interests?newSignup=1");
 }
 
 export async function resendOtpAction(formData: FormData) {

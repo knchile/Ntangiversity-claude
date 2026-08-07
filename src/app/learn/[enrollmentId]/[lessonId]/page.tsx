@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect, notFound } from "next/navigation";
 import { marked } from "marked";
 import { prisma } from "@/lib/db";
@@ -8,6 +9,7 @@ import { getCourseProgressPercent } from "@/lib/progress";
 import { markLessonCompleteAction, downloadForOfflineAction, postQuestionAction, postAnswerAction } from "@/actions/learning";
 import { submitQuizAction, submitAssignmentAction } from "@/actions/assessments";
 import { formatDateShort } from "@/lib/format";
+import { PurchaseConversionPixel } from "@/components/PurchaseConversionPixel";
 
 const LESSON_ICON: Record<string, string> = {
   video: "▶",
@@ -63,6 +65,9 @@ export default async function LessonPlayerPage({
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid lg:grid-cols-[1fr_300px] gap-8">
+      <Suspense fallback={null}>
+        <PurchaseConversionPixel triggerParam="justEnrolled" />
+      </Suspense>
       <div>
         <div className="mb-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">

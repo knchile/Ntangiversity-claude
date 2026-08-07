@@ -67,7 +67,7 @@ export const LAUNCH_COURSES: CourseInput[] = [
     ],
     requirements: "A smartphone or computer with internet access. No prior AI or technical experience needed.",
     thumbnailUrl: "/thumbnails/ai-fundamentals-workplace.svg",
-    priceZmw: 149,
+    priceZmw: 99,
     totalDurationMinutes: 255,
     modules: [
       {
@@ -477,7 +477,7 @@ Being seen as someone who uses AI capably *and* responsibly is a stronger positi
     ],
     requirements: "You're running or planning to run a small business. A smartphone or computer with internet access.",
     thumbnailUrl: "/thumbnails/ai-tools-entrepreneurs.svg",
-    priceZmw: 199,
+    priceZmw: 99,
     totalDurationMinutes: 215,
     modules: [
       {
@@ -858,7 +858,7 @@ Rather than guessing, use your own numbers: if handling the extra work yourself 
     ],
     requirements: "A smartphone or computer with internet access. No prior freelancing experience needed.",
     thumbnailUrl: "/thumbnails/freelancing-remote-work.svg",
-    priceZmw: 129,
+    priceZmw: 99,
     totalDurationMinutes: 215,
     modules: [
       {
@@ -1783,7 +1783,7 @@ You've now covered the core digital skills this course set out to build — emai
     ],
     requirements: "A smartphone or computer with internet access. No prior Mandarin or language-learning experience needed.",
     thumbnailUrl: "/thumbnails/practical-mandarin.svg",
-    priceZmw: 179,
+    priceZmw: 99,
     totalDurationMinutes: 220,
     modules: [
       {
@@ -2253,7 +2253,7 @@ The final assessment checks your understanding across everything in this course 
     ],
     requirements: "A smartphone or computer with internet access. No prior coding or technical experience needed.",
     thumbnailUrl: "/thumbnails/building-with-ai.svg",
-    priceZmw: 199,
+    priceZmw: 99,
     totalDurationMinutes: 220,
     modules: [
       {

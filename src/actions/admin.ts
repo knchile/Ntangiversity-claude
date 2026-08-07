@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { notify } from "@/lib/notify";
-import { publishLaunchContent } from "@/lib/launchContent";
+import { publishLaunchContent, LAUNCH_COURSES } from "@/lib/launchContent";
 import { publishTestCourse } from "@/lib/testCourse";
 import { sendAnnouncementEmail, isEmailConfigured } from "@/lib/email";
 
@@ -312,6 +312,40 @@ export async function publishLaunchCoursesAction() {
     params.set("tempPassword", result.instructorTemporaryPassword);
   }
   redirect(`/admin/settings?${params.toString()}`);
+}
+
+/**
+ * publishLaunchContent is deliberately course-level create-only — it never
+ * touches the price of a course that's already live, so an admin's own
+ * manual pricing edits never get silently overwritten by a content sync.
+ * That's the right default, but it means a real pricing decision (like a
+ * campaign-wide price cut) needs its own explicit, admin-triggered sync
+ * instead of happening automatically. Safe to run more than once — a
+ * course already at the current LAUNCH_COURSES price is just skipped.
+ */
+export async function syncCoursePricesAction() {
+  await requireAdmin();
+  let updated = 0;
+  let skipped = 0;
+
+  for (const courseInput of LAUNCH_COURSES) {
+    const existing = await prisma.course.findUnique({ where: { slug: courseInput.slug } });
+    if (!existing) continue;
+
+    const isFree = courseInput.priceZmw === 0;
+    if (existing.priceZmw === courseInput.priceZmw && existing.isFree === isFree) {
+      skipped++;
+      continue;
+    }
+
+    await prisma.course.update({
+      where: { id: existing.id },
+      data: { priceZmw: courseInput.priceZmw, isFree },
+    });
+    updated++;
+  }
+
+  redirect(`/admin/settings?pricesUpdated=${updated}&pricesSkipped=${skipped}`);
 }
 
 export async function publishTestCourseAction() {

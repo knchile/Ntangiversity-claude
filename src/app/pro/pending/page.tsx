@@ -30,7 +30,7 @@ export default async function ProPendingPage({
   }
   if (!payment) notFound();
 
-  if (payment.status === "successful") redirect("/dashboard?proActive=1");
+  if (payment.status === "successful") redirect(`/dashboard?proActive=1&value=${payment.amount}`);
   if (payment.status === "failed") redirect("/pro?failed=1");
 
   return (

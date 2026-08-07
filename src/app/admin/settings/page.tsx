@@ -7,6 +7,7 @@ import {
   toggleFeaturedAction,
   publishLaunchCoursesAction,
   publishTestCourseAction,
+  syncCoursePricesAction,
 } from "@/actions/admin";
 import { LAUNCH_COURSES } from "@/lib/launchContent";
 import { TEST_COURSE_SLUG } from "@/lib/testCourse";
@@ -21,6 +22,8 @@ export default async function AdminSettingsPage({
     newInstructor?: string;
     tempPassword?: string;
     testCourseReady?: string;
+    pricesUpdated?: string;
+    pricesSkipped?: string;
   };
 }) {
   const coupons = await prisma.coupon.findMany({ orderBy: { id: "desc" } });
@@ -68,24 +71,47 @@ export default async function AdminSettingsPage({
             <strong>{publishedLaunchCount} of {LAUNCH_COURSES.length}</strong> launch courses are currently live:
             <ul className="mt-2 space-y-1">
               {LAUNCH_COURSES.map((c) => {
-                const isLive = courses.some((live) => live.slug === c.slug);
+                const live = courses.find((l) => l.slug === c.slug);
+                const priceMismatch = live && live.priceZmw !== c.priceZmw;
                 return (
                   <li key={c.slug} className="flex items-center gap-2">
-                    <span className={isLive ? "text-[var(--good)]" : "text-[var(--slate)]"}>
-                      {isLive ? "●" : "○"}
+                    <span className={live ? "text-[var(--good)]" : "text-[var(--slate)]"}>
+                      {live ? "●" : "○"}
                     </span>
                     <span>{c.title}</span>
-                    <span className="text-[var(--slate)] font-mono text-xs">{formatZmw(c.priceZmw)}</span>
+                    <span className="text-[var(--slate)] font-mono text-xs">
+                      {priceMismatch ? (
+                        <>
+                          <span className="line-through">{formatZmw(live!.priceZmw)}</span>{" "}
+                          <span className="text-[var(--warn)]">→ {formatZmw(c.priceZmw)} pending sync</span>
+                        </>
+                      ) : (
+                        formatZmw(c.priceZmw)
+                      )}
+                    </span>
                   </li>
                 );
               })}
             </ul>
           </div>
-          <form action={publishLaunchCoursesAction}>
-            <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5 text-sm">
-              {publishedLaunchCount === LAUNCH_COURSES.length ? "Sync launch content" : "Publish launch courses"}
-            </button>
-          </form>
+          <div className="flex flex-wrap gap-3">
+            <form action={publishLaunchCoursesAction}>
+              <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-5 py-2.5 text-sm">
+                {publishedLaunchCount === LAUNCH_COURSES.length ? "Sync launch content" : "Publish launch courses"}
+              </button>
+            </form>
+            <form action={syncCoursePricesAction}>
+              <button className="border border-[var(--line-strong)] font-semibold rounded px-5 py-2.5 text-sm hover:bg-[var(--paper-sunk)]">
+                Sync pricing to live courses
+              </button>
+            </form>
+          </div>
+          {searchParams.pricesUpdated !== undefined && (
+            <div className="mt-4 border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm">
+              {searchParams.pricesUpdated} course price{searchParams.pricesUpdated === "1" ? "" : "s"} updated
+              {Number(searchParams.pricesSkipped) > 0 ? `, ${searchParams.pricesSkipped} already matched` : ""}.
+            </div>
+          )}
         </div>
       </section>
 
