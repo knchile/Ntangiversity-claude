@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUserId, randomReferenceCode } from "@/lib/auth";
-import { isAstragateConfigured, initiateCollection } from "@/lib/astragate";
+import { isAstragateConfigured, initiateCollection, createCheckoutSession } from "@/lib/astragate";
 import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
 import { PRO_ANNUAL_PRICE_ZMW, getMonthlyProPriceForUser } from "@/lib/pricing";
 
@@ -17,7 +17,7 @@ export async function initiateSubscriptionPaymentAction(formData: FormData) {
 
   const amount = interval === "annual" ? PRO_ANNUAL_PRICE_ZMW : await getMonthlyProPriceForUser(userId!);
 
-  if (!momoPhone.trim()) redirect("/pro?failed=1");
+  if (paymentMethod !== "card" && !momoPhone.trim()) redirect("/pro?failed=1");
 
   const payment = await prisma.payment.create({
     data: {
@@ -31,6 +31,26 @@ export async function initiateSubscriptionPaymentAction(formData: FormData) {
       subscriptionInterval: interval,
     },
   });
+
+  if (paymentMethod === "card") {
+    if (isAstragateConfigured()) {
+      const user = await prisma.user.findUnique({ where: { id: userId! } });
+      const session = await createCheckoutSession({
+        amount,
+        correlatorId: payment.providerReference,
+        description: `Ntangiversity Pro subscription (${interval})`,
+        customerName: user?.fullName,
+        customerEmail: user?.email,
+        customerPhone: user?.phone,
+      });
+      if (!session.ok) {
+        await markPaymentFailed(payment.id);
+        redirect("/pro?failed=1");
+      }
+      redirect(session.redirectUrl);
+    }
+    redirect(`/pro/pending?paymentId=${payment.id}`);
+  }
 
   if (isAstragateConfigured()) {
     const result = await initiateCollection({

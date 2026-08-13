@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatZmw } from "@/lib/format";
 import { initiateBundlePaymentAction } from "@/actions/bundles";
+import { PaymentMethodFields } from "@/components/PaymentMethodFields";
 
 export default async function BundlesPage({ searchParams }: { searchParams: { failed?: string } }) {
   const user = await getCurrentUser();
@@ -37,18 +38,7 @@ export default async function BundlesPage({ searchParams }: { searchParams: { fa
             {user ? (
               <form action={initiateBundlePaymentAction} className="flex flex-wrap gap-2 items-center">
                 <input type="hidden" name="bundleId" value={b.id} />
-                <select name="paymentMethod" className="rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm">
-                  <option value="mtn_momo">MTN Mobile Money</option>
-                  <option value="airtel_money">Airtel Money</option>
-                  <option value="zamtel_money">Zamtel Money</option>
-                </select>
-                <input
-                  name="momoPhone"
-                  type="tel"
-                  required
-                  defaultValue={user.phone}
-                  className="rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm"
-                />
+                <PaymentMethodFields defaultPhone={user.phone} variant="select" />
                 <button className="bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-4 py-2 text-sm">
                   Enroll in bundle
                 </button>

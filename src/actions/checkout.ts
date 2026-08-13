@@ -6,7 +6,7 @@ import { getSessionUserId } from "@/lib/auth";
 import { randomReferenceCode } from "@/lib/auth";
 import { computeDiscountedPrice } from "@/lib/payments";
 import { getFirstLessonId } from "@/lib/learn";
-import { isAstragateConfigured, initiateCollection } from "@/lib/astragate";
+import { isAstragateConfigured, initiateCollection, createCheckoutSession } from "@/lib/astragate";
 import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
 
 const METHOD_PREFIX: Record<string, string> = {
@@ -26,7 +26,7 @@ export async function initiatePaymentAction(formData: FormData) {
   const userId = await getSessionUserId();
   if (!userId) redirect(`/login`);
 
-  if (!momoPhone.trim()) redirect(`/checkout/${courseId}?failed=1`);
+  if (paymentMethod !== "card" && !momoPhone.trim()) redirect(`/checkout/${courseId}?failed=1`);
 
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course || course.status !== "published") redirect("/courses");
@@ -68,6 +68,28 @@ export async function initiatePaymentAction(formData: FormData) {
     const result = await finalizeSuccessfulPayment(payment.id);
     if (result.kind !== "course") redirect(`/checkout/${courseId}?failed=1`);
     redirect(`/learn/${result.enrollmentId}/${result.firstLessonId}?justEnrolled=1&value=${amount}`);
+  }
+
+  if (paymentMethod === "card") {
+    if (isAstragateConfigured()) {
+      const user = await prisma.user.findUnique({ where: { id: userId! } });
+      const session = await createCheckoutSession({
+        amount,
+        correlatorId: payment.providerReference,
+        description: `Ntangiversity — ${course!.title}`,
+        customerName: user?.fullName,
+        customerEmail: user?.email,
+        customerPhone: user?.phone,
+      });
+      if (!session.ok) {
+        await markPaymentFailed(payment.id);
+        redirect(`/checkout/${courseId}?failed=1`);
+      }
+      redirect(session.redirectUrl);
+    }
+    // Not configured locally — same dev fallback as mobile money, just
+    // without a phone number to display.
+    redirect(`/checkout/${courseId}/pending?paymentId=${payment.id}`);
   }
 
   if (isAstragateConfigured()) {

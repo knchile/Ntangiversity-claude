@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { formatZmw, formatDate } from "@/lib/format";
 import { PRO_MONTHLY_PRICE_ZMW, PRO_ANNUAL_PRICE_ZMW, PRO_MONTHLY_NEW_SUBSCRIBER_PRICE_ZMW, getMonthlyProPriceForUser } from "@/lib/pricing";
 import { initiateSubscriptionPaymentAction, cancelSubscriptionAction } from "@/actions/subscription";
+import { PaymentMethodFields } from "@/components/PaymentMethodFields";
 
 const ANNUAL_MONTHS_FREE = Math.round((PRO_MONTHLY_PRICE_ZMW * 12 - PRO_ANNUAL_PRICE_ZMW) / PRO_MONTHLY_PRICE_ZMW);
 
@@ -85,18 +86,7 @@ export default async function ProPage({ searchParams }: { searchParams: { failed
             ) : (
               <form action={initiateSubscriptionPaymentAction} className="space-y-3">
                 <input type="hidden" name="interval" value="monthly" />
-                <select name="paymentMethod" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm">
-                  <option value="mtn_momo">MTN Mobile Money</option>
-                  <option value="airtel_money">Airtel Money</option>
-                  <option value="zamtel_money">Zamtel Money</option>
-                </select>
-                <input
-                  name="momoPhone"
-                  type="tel"
-                  required
-                  defaultValue={user.phone}
-                  className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm"
-                />
+                <PaymentMethodFields defaultPhone={user.phone} variant="select" />
                 <button className="w-full bg-[var(--copper)] hover:bg-[var(--copper-strong)] text-white font-semibold rounded px-4 py-2.5 text-sm">
                   Subscribe monthly
                 </button>
@@ -122,18 +112,7 @@ export default async function ProPage({ searchParams }: { searchParams: { failed
             ) : (
               <form action={initiateSubscriptionPaymentAction} className="space-y-3">
                 <input type="hidden" name="interval" value="annual" />
-                <select name="paymentMethod" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm">
-                  <option value="mtn_momo">MTN Mobile Money</option>
-                  <option value="airtel_money">Airtel Money</option>
-                  <option value="zamtel_money">Zamtel Money</option>
-                </select>
-                <input
-                  name="momoPhone"
-                  type="tel"
-                  required
-                  defaultValue={user.phone}
-                  className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 text-sm"
-                />
+                <PaymentMethodFields defaultPhone={user.phone} variant="select" />
                 <button className="w-full bg-[var(--pine)] hover:opacity-90 text-white font-semibold rounded px-4 py-2.5 text-sm">
                   Subscribe annually
                 </button>

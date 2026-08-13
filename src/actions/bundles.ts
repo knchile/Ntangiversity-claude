@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUserId, randomReferenceCode } from "@/lib/auth";
-import { isAstragateConfigured, initiateCollection } from "@/lib/astragate";
+import { isAstragateConfigured, initiateCollection, createCheckoutSession } from "@/lib/astragate";
 import { finalizeSuccessfulPayment, markPaymentFailed } from "@/lib/paymentFinalize";
 
 export async function initiateBundlePaymentAction(formData: FormData) {
@@ -14,7 +14,7 @@ export async function initiateBundlePaymentAction(formData: FormData) {
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
 
-  if (!momoPhone.trim()) redirect("/bundles?failed=1");
+  if (paymentMethod !== "card" && !momoPhone.trim()) redirect("/bundles?failed=1");
 
   const bundle = await prisma.bundle.findUnique({ where: { id: bundleId } });
   if (!bundle) redirect("/bundles");
@@ -30,6 +30,26 @@ export async function initiateBundlePaymentAction(formData: FormData) {
       bundleId,
     },
   });
+
+  if (paymentMethod === "card") {
+    if (isAstragateConfigured()) {
+      const user = await prisma.user.findUnique({ where: { id: userId! } });
+      const session = await createCheckoutSession({
+        amount: bundle!.priceZmw,
+        correlatorId: payment.providerReference,
+        description: `Ntangiversity bundle — ${bundle!.title}`,
+        customerName: user?.fullName,
+        customerEmail: user?.email,
+        customerPhone: user?.phone,
+      });
+      if (!session.ok) {
+        await markPaymentFailed(payment.id);
+        redirect("/bundles?failed=1");
+      }
+      redirect(session.redirectUrl);
+    }
+    redirect(`/bundles/pending?bundleId=${bundleId}&paymentId=${payment.id}`);
+  }
 
   if (isAstragateConfigured()) {
     const result = await initiateCollection({

@@ -126,22 +126,29 @@ Two categories of third-party integration are deliberately stubbed, because
 they require real accounts with an external provider that this build can't
 create on your behalf:
 
-- **Mobile money (MTN/Airtel) is real** once `ASTRAGATE_CLIENT_ID` /
-  `ASTRAGATE_CLIENT_SECRET` are configured (see `src/lib/astragate.ts`).
-  Checkout calls Astragate's real collection API, which sends a live
-  USSD/push approval prompt to the customer's phone. Astragate's callback
+- **Mobile money (MTN/Airtel/Zamtel) and card (Visa/Mastercard) are both
+  real** once `ASTRAGATE_CLIENT_ID` / `ASTRAGATE_CLIENT_SECRET` are
+  configured (see `src/lib/astragate.ts`), via two different Astragate
+  APIs. Mobile money calls Astragate's collection API, which sends a live
+  USSD/push approval prompt to the customer's phone; Astragate's callback
   payload isn't signed, so the webhook handler
   (`src/app/api/webhooks/astragate/route.ts`) never trusts it directly — it
   only uses the callback as a hint to re-check, then calls Astragate's own
   status endpoint (authenticated with our bearer token) before enrolling
-  anyone. The "waiting" pages also independently re-poll that same status
-  endpoint on every render, so enrollment still happens promptly even if a
-  callback is delayed or dropped. When Astragate isn't configured (e.g.
-  local dev), checkout falls back to an on-screen "Simulate approval on
-  phone" button so the flow stays testable without real credentials —
-  that fallback never runs in production once the env vars are set. See
-  "Setting up real mobile money payments" below for the credentials and
-  Merchant Portal webhook URL you need to configure.
+  anyone. Card payments use Astragate's hosted Checkout Sessions API
+  instead — the customer is redirected to Astragate's own page to enter
+  their card details (this app never sees or stores the card number), and
+  Astragate redirects back to `/checkout/return`
+  (`src/app/checkout/return/page.tsx`), which applies the same
+  never-trust-the-redirect-alone pattern before enrolling anyone. The
+  "waiting" pages also independently re-poll that same status endpoint on
+  every render, so enrollment still happens promptly even if a callback or
+  redirect is delayed. When Astragate isn't configured (e.g. local dev),
+  checkout falls back to on-screen "Simulate approval" buttons so the flow
+  stays testable without real credentials — that fallback never runs in
+  production once the env vars are set. See "Setting up real payments"
+  below for the credentials and the two separate Merchant Portal URLs you
+  need to configure.
 - **Auth OTP delivery is real** (email via Brevo — see "Authentication"
   above) once `BREVO_API_KEY` is configured; it's the one piece of "mocked"
   functionality from the original build that's now actually wired up.
@@ -178,25 +185,43 @@ create on your behalf:
   Data Saver toggle, progress tracking, and "mark complete" flow all work
   against this placeholder exactly as they would against real video.
 
-## Setting up real mobile money payments
+## Setting up real payments (mobile money + card)
 
-1. In the Astragate Merchant Portal, find your API credentials (client ID
-   and client secret) and add them to Vercel as `ASTRAGATE_CLIENT_ID` /
-   `ASTRAGATE_CLIENT_SECRET` (Project Settings → Environment Variables),
-   same way you added `DATABASE_URL` and `BREVO_API_KEY`.
-2. In the Merchant Portal's callback configuration, set the Collection
-   callback URL to `https://<your-domain>/api/webhooks/astragate`.
-3. Test with a small real transaction first (Astragate's sandbox
-   environment if available, or a small real one) and confirm it flows
-   through to a real enrollment. The exact response field names Astragate
-   returns weren't fully confirmed when this was built (their docs didn't
-   expose the response schema) — `src/lib/astragate.ts` parses defensively
-   and logs the raw response, so if a real transaction doesn't finalize as
-   expected, check the Vercel function logs for the logged raw response and
-   adjust the field names it checks for.
-4. Once confirmed, redeploy — every checkout (single course, bundle, Pro
-   subscription) automatically starts using the real gateway; no further
-   code changes are needed.
+Mobile money (MTN/Airtel/Zamtel) and card (Visa/Mastercard) both go through
+Astragate but use two different Astragate APIs, so there are two things to
+configure in the Merchant Portal:
+
+1. Find your API credentials (client ID and client secret) and add them to
+   Vercel as `ASTRAGATE_CLIENT_ID` / `ASTRAGATE_CLIENT_SECRET` (Project
+   Settings → Environment Variables), same way you added `DATABASE_URL` and
+   `BREVO_API_KEY`. Both mobile money and card use the same credentials.
+2. **Mobile money** — in the Merchant Portal's callback configuration, set
+   the Collection callback URL to `https://<your-domain>/api/webhooks/astragate`.
+   This is a server-to-server push: the customer approves a USSD prompt on
+   their phone, Astragate calls this webhook, and the app independently
+   re-verifies via Astragate's status endpoint before enrolling anyone
+   (never trusts the callback body alone — see `src/app/api/webhooks/astragate/route.ts`).
+3. **Card** — under "Setup Core Routes" (or wherever the Merchant Portal
+   exposes checkout-session return destinations), set the return URL to
+   `https://<your-domain>/checkout/return`. This is a browser redirect, not
+   a webhook: the customer enters their card details on Astragate's own
+   hosted page (this app never sees the card number), and Astragate
+   redirects the browser back to that URL when done. Same defensive
+   pattern applies — `src/app/checkout/return/page.tsx` re-verifies the
+   real status itself rather than trusting the redirect.
+4. Test both with a small real transaction first (Astragate's sandbox
+   environment if available, or a small real one) and confirm each flows
+   through to a real enrollment. Astragate's sandbox test card is
+   `4111 1111 1111 1111` with any name/expiry/CVV. The exact response field
+   names Astragate returns for mobile money weren't fully confirmed when
+   that part was built (their docs didn't expose the response schema) —
+   `src/lib/astragate.ts` parses defensively and logs the raw response, so
+   if a real transaction doesn't finalize as expected, check the Vercel
+   function logs for the logged raw response and adjust the field names it
+   checks for.
+5. Once confirmed, redeploy — every checkout (single course, bundle, Pro
+   subscription) automatically starts using the real gateway for whichever
+   payment method the customer picks; no further code changes are needed.
 
 ## Setting up real WhatsApp notifications
 
@@ -257,8 +282,9 @@ scripts/smoke-test.mjs      End-to-end Playwright smoke test
 ## Next steps toward production
 
 1. Add `ASTRAGATE_CLIENT_ID` / `ASTRAGATE_CLIENT_SECRET` to Vercel and
-   configure the Merchant Portal callback URL (see above) — the code is
-   already wired up, this is just credentials + configuration.
+   configure both Merchant Portal URLs — the mobile money callback and the
+   card checkout-session return URL (see above) — the code is already
+   wired up, this is just credentials + configuration.
 2. Add `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` /
    `WHATSAPP_VERIFY_TOKEN` to Vercel and configure the Meta App webhook
    (see above) — same story, code's already wired up.

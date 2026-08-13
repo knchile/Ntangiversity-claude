@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { formatZmw } from "@/lib/format";
 import { computeDiscountedPrice } from "@/lib/payments";
 import { initiatePaymentAction } from "@/actions/checkout";
+import { PaymentMethodFields } from "@/components/PaymentMethodFields";
 
 export default async function CheckoutPage({
   params,
@@ -72,34 +73,7 @@ export default async function CheckoutPage({
         <input type="hidden" name="courseId" value={course.id} />
         <input type="hidden" name="couponCode" value={coupon?.code ?? ""} />
 
-        <fieldset>
-          <legend className="text-sm font-medium mb-2">Payment method</legend>
-          <div className="space-y-2">
-            <label className="flex items-center gap-3 border border-[var(--line-strong)] rounded px-4 py-3 bg-[var(--paper-raised)] cursor-pointer has-[:checked]:border-[var(--copper)] has-[:checked]:bg-[var(--copper-soft)]">
-              <input type="radio" name="paymentMethod" value="mtn_momo" defaultChecked className="w-4 h-4" />
-              <span className="font-semibold">MTN Mobile Money</span>
-            </label>
-            <label className="flex items-center gap-3 border border-[var(--line-strong)] rounded px-4 py-3 bg-[var(--paper-raised)] cursor-pointer has-[:checked]:border-[var(--copper)] has-[:checked]:bg-[var(--copper-soft)]">
-              <input type="radio" name="paymentMethod" value="airtel_money" className="w-4 h-4" />
-              <span className="font-semibold">Airtel Money</span>
-            </label>
-            <label className="flex items-center gap-3 border border-[var(--line-strong)] rounded px-4 py-3 bg-[var(--paper-raised)] cursor-pointer has-[:checked]:border-[var(--copper)] has-[:checked]:bg-[var(--copper-soft)]">
-              <input type="radio" name="paymentMethod" value="zamtel_money" className="w-4 h-4" />
-              <span className="font-semibold">Zamtel Money</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <div>
-          <label className="block text-sm font-medium mb-1">Mobile money number</label>
-          <input
-            name="momoPhone"
-            type="tel"
-            required
-            defaultValue={user.phone}
-            className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2"
-          />
-        </div>
+        <PaymentMethodFields defaultPhone={user.phone} variant="radio" />
 
         <button
           type="submit"

@@ -138,6 +138,88 @@ export async function initiateCollection(params: {
   }
 }
 
+export type CheckoutSessionResult = { ok: true; redirectUrl: string } | { ok: false };
+
+/**
+ * Starts a hosted Checkout Session — used for card (Visa/Mastercard)
+ * payments. Unlike initiateCollection (a "push" to the customer's phone
+ * that we then poll the status of), this returns a URL we redirect the
+ * customer's browser to; they enter their card details on Astragate's own
+ * hosted page, which this app never sees or stores, and Astragate
+ * redirects the browser back to /checkout/return once payment finishes
+ * (see that route).
+ *
+ * Where that return URL is configured is important and easy to miss: it's
+ * NOT a request parameter here — Astragate's docs call it "Setup Core
+ * Routes: define your default global return destination paths inside the
+ * Astragate Merchant Portal." That's a one-time, account-wide setting that
+ * has to be pointed at https://<your-domain>/checkout/return (see README).
+ *
+ * paymentMode "CARD" restricts the hosted page to card only. Astragate's
+ * docs also define a "MOBILE_MOBILE" mode (their spelling, not a typo on
+ * our end) for a mobile-money-only hosted page, but this app doesn't use
+ * it — mobile money keeps using the existing push flow via
+ * initiateCollection, which is already tested and working; this function
+ * is additive, not a replacement.
+ */
+export async function createCheckoutSession(params: {
+  amount: number;
+  correlatorId: string;
+  description: string;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+}): Promise<CheckoutSessionResult> {
+  try {
+    const res = await authedFetch("/v1/payment/checkout-sessions", {
+      method: "POST",
+      body: JSON.stringify({
+        lineItems: [
+          {
+            itemId: params.correlatorId,
+            name: params.description,
+            quantity: 1,
+            unitPrice: params.amount,
+          },
+        ],
+        currency: "ZMW",
+        correlatorId: params.correlatorId,
+        description: params.description,
+        paymentMode: "CARD",
+        metadata: {
+          customer_name: params.customerName,
+          customer_email: params.customerEmail,
+          customer_phone: params.customerPhone,
+        },
+      }),
+    });
+    const raw = await res.json().catch(() => null);
+    // Always logged, same reasoning as initiateCollection — the raw body
+    // is the only way to see what really happened if a real transaction
+    // doesn't behave as documented.
+    console.log("Astragate createCheckoutSession", { httpStatus: res.status, correlatorId: params.correlatorId, raw });
+
+    const success = (raw as Record<string, unknown> | null)?.success;
+    const data = (raw as Record<string, unknown> | null)?.data as Record<string, unknown> | undefined;
+    const checkoutUrl = typeof data?.checkoutUrl === "string" ? data.checkoutUrl : null;
+    const token = typeof data?.token === "string" ? data.token : null;
+
+    if (!res.ok || success === false || !checkoutUrl) {
+      return { ok: false };
+    }
+
+    // Astragate's own sample frontend code appends `token` onto checkoutUrl
+    // as a query param before navigating — mirrored here so callers get a
+    // single ready-to-redirect URL.
+    const target = new URL(checkoutUrl);
+    if (token) target.searchParams.set("token", token);
+    return { ok: true, redirectUrl: target.toString() };
+  } catch (err) {
+    console.error("Astragate createCheckoutSession threw", err);
+    return { ok: false };
+  }
+}
+
 export type TransactionStatus = "successful" | "failed" | "pending" | "unknown";
 
 export type StatusResult = {

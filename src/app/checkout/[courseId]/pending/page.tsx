@@ -48,6 +48,7 @@ export default async function PendingPaymentPage({
   }
   if (payment.status === "failed") redirect(`/checkout/${params.courseId}?failed=1`);
 
+  const isCard = payment.paymentMethod === "card";
   const methodLabel =
     payment.paymentMethod === "mtn_momo"
       ? "MTN Mobile Money"
@@ -59,11 +60,20 @@ export default async function PendingPaymentPage({
     <div className="max-w-md mx-auto px-4 py-16 text-center">
       {astragateOn && <AutoRefresh intervalMs={4000} />}
       <div className="mx-auto w-14 h-14 rounded-full border-4 border-[var(--copper)] border-t-transparent animate-spin mb-6" />
-      <h1 className="font-display font-bold text-2xl mb-2">Check your phone</h1>
-      <p className="text-[var(--ink-soft)] mb-1">
-        We sent a {methodLabel} approval request to <span className="font-mono">{searchParams.phone}</span>.
-      </p>
-      <p className="text-[var(--ink-soft)] mb-8">Approve it to pay {formatZmw(payment.amount)}.</p>
+      {isCard ? (
+        <>
+          <h1 className="font-display font-bold text-2xl mb-2">Confirming your payment</h1>
+          <p className="text-[var(--ink-soft)] mb-8">Finishing up your card payment of {formatZmw(payment.amount)}.</p>
+        </>
+      ) : (
+        <>
+          <h1 className="font-display font-bold text-2xl mb-2">Check your phone</h1>
+          <p className="text-[var(--ink-soft)] mb-1">
+            We sent a {methodLabel} approval request to <span className="font-mono">{searchParams.phone}</span>.
+          </p>
+          <p className="text-[var(--ink-soft)] mb-8">Approve it to pay {formatZmw(payment.amount)}.</p>
+        </>
+      )}
 
       {astragateOn ? (
         <p className="text-sm text-[var(--ink-soft)]">
@@ -72,7 +82,7 @@ export default async function PendingPaymentPage({
       ) : (
         <>
           <div className="border-l-2 border-[var(--pine)] bg-[var(--pine-soft)] px-4 py-3 text-sm text-left mb-8">
-            <strong>Dev mode:</strong> no mobile money aggregator is connected yet, so approval is simulated here. In
+            <strong>Dev mode:</strong> no payment gateway is connected yet, so approval is simulated here. In
             production this screen polls until Astragate confirms the payment.
           </div>
           <div className="flex flex-col gap-3">
@@ -80,7 +90,7 @@ export default async function PendingPaymentPage({
               <input type="hidden" name="paymentId" value={payment.id} />
               <input type="hidden" name="courseId" value={params.courseId} />
               <button className="w-full bg-[var(--pine)] hover:opacity-90 text-white font-semibold rounded px-4 py-3">
-                Simulate approval on phone
+                {isCard ? "Simulate successful card payment" : "Simulate approval on phone"}
               </button>
             </form>
             <form action={simulateFailureAction}>
