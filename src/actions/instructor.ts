@@ -63,7 +63,7 @@ export async function createCourseAction(formData: FormData) {
   redirect(`/instructor/courses/${course.id}`);
 }
 
-async function requireOwnCourse(courseId: string) {
+export async function requireOwnCourse(courseId: string) {
   const user = await requireInstructor();
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course || (course.instructorId !== user.id && user.role !== "admin")) redirect("/instructor");

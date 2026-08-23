@@ -13,6 +13,7 @@ import {
   updateLessonAction,
   deleteLessonAction,
 } from "@/actions/instructor";
+import { VideoUploadField } from "@/components/VideoUploadField";
 
 const LESSON_ICON: Record<string, string> = {
   video: "▶",
@@ -248,17 +249,19 @@ export default async function EditCoursePage({
                           rows={3}
                           className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
                         />
-                        <input
+                        <VideoUploadField
                           name="contentUrl"
-                          defaultValue={l.contentUrl ?? ""}
-                          placeholder="Video URL (mp4/webm, if applicable)"
-                          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
+                          defaultValue={l.contentUrl}
+                          courseId={course.id}
+                          kind="video"
+                          label="Lesson video"
                         />
-                        <input
+                        <VideoUploadField
                           name="lowBandwidthAudioUrl"
-                          defaultValue={l.lowBandwidthAudioUrl ?? ""}
-                          placeholder="Audio-only URL (mp3, for Data Saver — optional)"
-                          className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2"
+                          defaultValue={l.lowBandwidthAudioUrl}
+                          courseId={course.id}
+                          kind="audio"
+                          label="Audio-only version (for Data Saver — optional)"
                         />
                         <input
                           name="videoDurationSeconds"
@@ -290,8 +293,13 @@ export default async function EditCoursePage({
                     <option value="live_session_link">Live session link</option>
                   </select>
                   <textarea name="contentBody" placeholder="Text/markdown content or assignment instructions" rows={3} className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
-                  <input name="contentUrl" placeholder="Video URL (mp4/webm, if applicable)" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
-                  <input name="lowBandwidthAudioUrl" placeholder="Audio-only URL (mp3, for Data Saver — optional)" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
+                  <VideoUploadField name="contentUrl" courseId={course.id} kind="video" label="Lesson video" />
+                  <VideoUploadField
+                    name="lowBandwidthAudioUrl"
+                    courseId={course.id}
+                    kind="audio"
+                    label="Audio-only version (for Data Saver — optional)"
+                  />
                   <input name="videoDurationSeconds" type="number" placeholder="Video duration (seconds)" className="w-full rounded border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2" />
                   <label className="flex items-center gap-2">
                     <input type="checkbox" name="isPreviewable" className="w-4 h-4" /> Free preview

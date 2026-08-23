@@ -179,11 +179,18 @@ create on your behalf:
   conversation force-escalates after 40 messages, and rapid-fire
   duplicate sends are dropped. There's no per-day cost cap across the
   whole site yet — worth adding before high traffic if cost is a concern.
-- **Video hosting.** Lesson videos render as a labeled placeholder frame
-  rather than a real player, since there's no CDN video host connected yet
-  (that's a Phase 2 item in the scalability plan, not an MVP blocker). The
-  Data Saver toggle, progress tracking, and "mark complete" flow all work
-  against this placeholder exactly as they would against real video.
+- **Video hosting is real** once `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` /
+  `R2_SECRET_ACCESS_KEY` / `R2_BUCKET_NAME` / `R2_PUBLIC_URL_BASE` are
+  configured (see `src/lib/r2.ts`) — the instructor course editor gets a
+  real "Upload video file" button that uploads straight to Cloudflare R2
+  and fills in the lesson's video URL. Without those set, a lesson with no
+  `contentUrl` still falls back to a labeled placeholder frame rather than
+  a broken player; the Data Saver toggle, progress tracking, and "mark
+  complete" flow all work against real video exactly as they did against
+  the placeholder. See "Setting up video hosting" below. Adaptive
+  bitrate/quality switching and signed, non-shareable playback URLs are a
+  deliberate Phase 2 (see that section for why), not something this build
+  does yet.
 
 ## Setting up real payments (mobile money + card)
 
@@ -222,6 +229,63 @@ configure in the Merchant Portal:
 5. Once confirmed, redeploy — every checkout (single course, bundle, Pro
    subscription) automatically starts using the real gateway for whichever
    payment method the customer picks; no further code changes are needed.
+
+## Setting up video hosting
+
+Lesson videos play through a plain HTML `<video>` element
+(`src/app/learn/[enrollmentId]/[lessonId]/page.tsx`) — it just needs a
+working file URL in `Lesson.contentUrl`. Cloudflare R2 is the recommended
+place to put that file: no egress fees (unlike S3 or most CDNs, which
+matters a lot once students are actually streaming video), cheap storage,
+and it serves files with proper HTTP range-request support so seeking
+works.
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to **R2 →
+   Create bucket**. Name it anything (e.g. `ntangiversity-lessons`).
+2. Open the bucket → **Settings → Public access** and either enable "Allow
+   Access" (gives you a free `https://pub-<id>.r2.dev` URL) or connect a
+   custom domain (e.g. `videos.ntangiversity.com`) — either works as
+   `R2_PUBLIC_URL_BASE` below. A custom domain looks more credible to
+   students and lets you switch storage providers later without breaking
+   old lesson links.
+3. Go to **R2 → Manage API tokens → Create API token**, scoped to this
+   bucket, with **Object Read & Write** permission. Copy the Access Key ID,
+   Secret Access Key, and Account ID it gives you.
+4. Add these to Vercel (Project Settings → Environment Variables), same way
+   as `DATABASE_URL`:
+   - `R2_ACCOUNT_ID`
+   - `R2_ACCESS_KEY_ID`
+   - `R2_SECRET_ACCESS_KEY`
+   - `R2_BUCKET_NAME` — the bucket name from step 1
+   - `R2_PUBLIC_URL_BASE` — the public URL from step 2 (no trailing slash)
+5. Redeploy. The instructor course editor (`/instructor/courses/[id]`) now
+   shows an **"Upload video file"** button next to each lesson's video/audio
+   field — it uploads straight from the browser to R2 via a short-lived
+   presigned URL (`src/app/api/instructor/upload-url/route.ts`,
+   `src/lib/r2.ts`) and fills in the URL automatically. The file never
+   passes through a Vercel function, which matters because Vercel's request
+   body limit would reject anything but a tiny clip. The plain URL text
+   field is still there too, for pasting a link to a video hosted elsewhere.
+
+**Before uploading, compress the source video** — target roughly 720p
+H.264 at a 1.5–2.5 Mbps bitrate. That keeps file sizes reasonable for the
+mobile networks the Data Saver toggle already exists for, e.g.:
+
+```
+ffmpeg -i source.mov -vf scale=-2:720 -c:v libx264 -b:v 2M -c:a aac -b:a 128k lesson.mp4
+```
+
+**Current limits, worth knowing:** a single MP4/WebM file is served as one
+quality — there's no adaptive bitrate switching for varying connection
+speed (the Data Saver toggle, which swaps to an audio-only file, is the
+current answer to that). The upload URL a student's browser receives is
+also just the plain public file URL, not signed/expiring, so anyone with
+the link could redistribute it. Neither is an MVP blocker, but once watch
+volume justifies the switch, moving to Cloudflare Stream (or Bunny Stream /
+Mux) adds real adaptive HLS streaming and signed, expiring playback URLs —
+that upgrade needs a small player change (an HLS-aware player instead of a
+plain `<video>` tag), so treat it as a deliberate next project rather than
+part of this setup.
 
 ## Setting up real WhatsApp notifications
 
