@@ -164,9 +164,9 @@ create on your behalf:
   outside that window Meta requires a pre-approved message template
   instead, which isn't implemented here. See "Setting up real WhatsApp
   notifications" below.
-- **AI chat widget is real** once `ANTHROPIC_API_KEY` is configured (see
+- **AI chat widget is real** once `GEMINI_API_KEY` is configured (see
   `src/lib/chatbot.ts`). A floating chat bubble on every public page (not
-  admin pages) answers visitor questions using Claude, grounded in the
+  admin pages) answers visitor questions using Gemini, grounded in the
   site's live data — the system prompt is rebuilt from the database on
   every reply (current published courses, prices, bundles, how
   payment/certificates/instructor applications work), so it's never
@@ -305,11 +305,10 @@ part of this setup.
 
 ## Setting up the AI chat widget
 
-1. Create an account at console.anthropic.com and generate an API key
-   (Settings → API Keys). This is billed to you based on usage — small
-   per-conversation cost, not free, but no separate "training" step or
-   account approval wait like WhatsApp/Astragate.
-2. Add `ANTHROPIC_API_KEY` to Vercel and redeploy.
+1. Create an API key at aistudio.google.com/apikey. This is billed to you
+   based on usage — small per-conversation cost, not free, but no separate
+   "training" step or account approval wait like WhatsApp/Astragate.
+2. Add `GEMINI_API_KEY` to Vercel and redeploy.
 3. Visit the live site and try the chat bubble (bottom-right, not shown
    on `/admin/*` pages) — ask something answerable from the course
    catalog, then try "let me talk to a person" and confirm you get
@@ -352,7 +351,7 @@ scripts/smoke-test.mjs      End-to-end Playwright smoke test
 2. Add `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` /
    `WHATSAPP_VERIFY_TOKEN` to Vercel and configure the Meta App webhook
    (see above) — same story, code's already wired up.
-3. Add `ANTHROPIC_API_KEY` to Vercel for the AI chat widget (see above).
+3. Add `GEMINI_API_KEY` to Vercel for the AI chat widget (see above).
 4. Move video to a CDN-backed host (Bunny Stream, Cloudflare Stream, or
    similar) once course catalog size and viewership justify it.
 5. Deploy (see above) — Postgres, Vercel, Brevo, Astragate, Meta, and
