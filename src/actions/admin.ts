@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { notify } from "@/lib/notify";
+import { purgeUsers } from "@/lib/spam";
 import { publishLaunchContent, LAUNCH_COURSES } from "@/lib/launchContent";
 import { publishTestCourse } from "@/lib/testCourse";
 import { sendAnnouncementEmail, isEmailConfigured } from "@/lib/email";
@@ -165,30 +166,7 @@ export async function deleteUserAction(formData: FormData) {
     );
   }
 
-  await prisma.$transaction(async (tx) => {
-    const enrollments = await tx.enrollment.findMany({ where: { studentId: userId }, select: { id: true } });
-    const enrollmentIds = enrollments.map((e) => e.id);
-    const questions = await tx.lessonQuestion.findMany({ where: { studentId: userId }, select: { id: true } });
-    const questionIds = questions.map((q) => q.id);
-
-    await tx.lessonAnswer.deleteMany({ where: { OR: [{ authorId: userId }, { questionId: { in: questionIds } }] } });
-    await tx.lessonQuestion.deleteMany({ where: { studentId: userId } });
-    await tx.assignmentSubmission.deleteMany({ where: { studentId: userId } });
-    await tx.quizResponse.deleteMany({ where: { studentId: userId } });
-    await tx.courseReview.deleteMany({ where: { studentId: userId } });
-    await tx.certificate.deleteMany({ where: { studentId: userId } });
-    if (enrollmentIds.length) {
-      await tx.lessonProgress.deleteMany({ where: { enrollmentId: { in: enrollmentIds } } });
-    }
-    await tx.payment.deleteMany({ where: { userId } });
-    await tx.enrollment.deleteMany({ where: { studentId: userId } });
-    await tx.subscription.deleteMany({ where: { userId } });
-    await tx.instructorApplication.deleteMany({ where: { userId } });
-    await tx.notificationLog.deleteMany({ where: { userId } });
-    await tx.referralReward.deleteMany({ where: { referrerId: userId } });
-    await tx.otpCode.deleteMany({ where: { phone: user!.phone } });
-    await tx.user.delete({ where: { id: userId } });
-  });
+  await prisma.$transaction((tx) => purgeUsers(tx, [userId]));
 
   redirect("/admin/users?deleted=1");
 }

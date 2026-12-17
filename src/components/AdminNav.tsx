@@ -7,6 +7,7 @@ const links = [
   ["/admin/chats", "Chats"],
   ["/admin/leads", "Leads"],
   ["/admin/users", "Users"],
+  ["/admin/spam-cleanup", "Spam cleanup"],
   ["/admin/payments", "Payments"],
   ["/admin/payouts", "Payouts"],
   ["/admin/analytics", "Analytics"],

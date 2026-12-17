@@ -7,6 +7,7 @@ import { createSession, clearSession } from "@/lib/auth";
 import { issueOtp, verifyOtp } from "@/lib/otp";
 import { sendOtpEmail, sendWelcomeEmail, EmailSendError } from "@/lib/email";
 import { notifyAdmins } from "@/lib/notify";
+import { checkSignupSpike } from "@/lib/spam";
 
 function randomReferralCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -91,6 +92,7 @@ export async function signupAction(formData: FormData) {
     body: `${user.fullName} just signed up (${user.phone}).`,
     linkUrl: "/admin/users",
   });
+  await checkSignupSpike();
 
   try {
     await sendWelcomeEmail({ to: user.email, toName: user.fullName });
