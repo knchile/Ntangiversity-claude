@@ -1,27 +1,38 @@
 import { prisma } from "@/lib/db";
 import {
+  countSpamCandidates,
+  countSpamNotifications,
   findSpamCandidates,
-  spamNotificationWhere,
   SPAM_PATTERNS,
   MAX_NAME_LENGTH,
   SIGNUP_SPIKE_THRESHOLD,
 } from "@/lib/spam";
 import { deleteSpamUsersAction, deleteSpamNotificationsAction } from "@/actions/spam";
 import { SelectAllCheckbox, ConfirmSubmitButton } from "@/components/SpamSelectControls";
+import { SPAM_PAGE_SIZE } from "@/lib/spamConfig";
 
 export const dynamic = "force-dynamic";
+// Bulk deletes run as server actions on this page; give them room beyond the 10–15s default.
+export const maxDuration = 60;
 
 const FORM_ID = "spam-users-form";
 
 export default async function SpamCleanupPage({
   searchParams,
 }: {
-  searchParams: { deletedUsers?: string; skipped?: string; deletedNotifications?: string; error?: string };
+  searchParams: {
+    deletedUsers?: string;
+    skipped?: string;
+    deletedNotifications?: string;
+    moreNotifications?: string;
+    error?: string;
+  };
 }) {
   const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-  const [candidates, spamNotificationCount, signupsLastHour] = await Promise.all([
-    findSpamCandidates(prisma),
-    prisma.notificationLog.count({ where: spamNotificationWhere }),
+  const [candidates, totalFlagged, spamNotificationCount, signupsLastHour] = await Promise.all([
+    findSpamCandidates(prisma, { limit: SPAM_PAGE_SIZE }),
+    countSpamCandidates(prisma),
+    countSpamNotifications(prisma),
     prisma.user.count({ where: { createdAt: { gte: oneHourAgo } } }),
   ]);
 
@@ -55,7 +66,13 @@ export default async function SpamCleanupPage({
               : ""
           }`
         )}
-      {searchParams.deletedNotifications && banner("good", `Deleted ${searchParams.deletedNotifications} notification(s).`)}
+      {searchParams.deletedNotifications &&
+        banner(
+          "good",
+          `Deleted ${searchParams.deletedNotifications} notification(s).${
+            searchParams.moreNotifications ? " More remain — click the delete button again to continue." : ""
+          }`
+        )}
       {searchParams.error && banner("crit", searchParams.error)}
       {signupsLastHour > SIGNUP_SPIKE_THRESHOLD &&
         banner("crit", `${signupsLastHour} signups in the last hour — above the alert threshold of ${SIGNUP_SPIKE_THRESHOLD}.`)}
@@ -64,7 +81,7 @@ export default async function SpamCleanupPage({
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-display font-bold text-xl">
-            Suspected spam accounts: <span className="text-[var(--crit)]">{candidates.length}</span>
+            Suspected spam accounts: <span className="text-[var(--crit)]">{totalFlagged.toLocaleString()}</span>
           </h2>
           {candidates.length > 0 && (
             <ConfirmSubmitButton
@@ -75,6 +92,13 @@ export default async function SpamCleanupPage({
             </ConfirmSubmitButton>
           )}
         </div>
+
+        {totalFlagged > candidates.length && (
+          <p className="text-sm text-[var(--ink-soft)]">
+            Showing the newest {candidates.length.toLocaleString()} of {totalFlagged.toLocaleString()}. Delete these and the
+            next batch loads automatically.
+          </p>
+        )}
 
         {candidates.length === 0 ? (
           <p className="text-sm text-[var(--ink-soft)]">No suspicious accounts found.</p>
