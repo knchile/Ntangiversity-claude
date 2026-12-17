@@ -30,6 +30,7 @@ model User {
   interests         String? // JSON string array
   referralCode      String   @unique
   referredBy        String? // another user's referralCode
+  signupIp          String? // client IP at signup — used only for the per-IP signup rate limit
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -51,6 +52,8 @@ model User {
   availabilitySlots     AvailabilitySlot[]     @relation("InstructorAvailability")
   consultationsBooked   ConsultationBooking[]  @relation("ConsultationsBooked")
   consultationsTeaching ConsultationBooking[]  @relation("ConsultationsTeaching")
+
+  @@index([signupIp, createdAt])
 }
 
 // category: ai_skills | digital_skills | entrepreneurship | technology | income_generation

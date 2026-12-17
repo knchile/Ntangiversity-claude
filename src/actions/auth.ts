@@ -1,12 +1,20 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { createSession, clearSession } from "@/lib/auth";
 import { issueOtp, verifyOtp } from "@/lib/otp";
 import { sendOtpEmail, sendWelcomeEmail, EmailSendError } from "@/lib/email";
 import { notifyAdmins } from "@/lib/notify";
+import {
+  checkSignupSpike,
+  clientIpFrom,
+  HONEYPOT_FIELD,
+  signupContentError,
+  signupIpLimitReached,
+} from "@/lib/spam";
 
 function randomReferralCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -52,10 +60,31 @@ export async function signupAction(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const referredByCode = String(formData.get("ref") ?? "").trim() || undefined;
 
+  // Bot trap: the hidden field is invisible to people, so anything in it is
+  // a form-filling bot. Send it away looking like success and create nothing,
+  // so the bot gets no signal to adapt to.
+  if (String(formData.get(HONEYPOT_FIELD) ?? "").trim()) {
+    redirect("/");
+  }
+
   if (!fullName || !phone || !email || password.length < 6) {
     redirect(
       `/signup?error=${encodeURIComponent(
         "Please fill in your name, phone, email, and a password of at least 6 characters."
+      )}`
+    );
+  }
+
+  const contentError = signupContentError({ fullName, phone });
+  if (contentError) {
+    redirect(`/signup?error=${encodeURIComponent(contentError)}`);
+  }
+
+  const signupIp = clientIpFrom(headers());
+  if (await signupIpLimitReached(signupIp)) {
+    redirect(
+      `/signup?error=${encodeURIComponent(
+        "Too many accounts have been created from your connection in the last hour. Please try again later."
       )}`
     );
   }
@@ -83,6 +112,7 @@ export async function signupAction(formData: FormData) {
       status: "active",
       referralCode: randomReferralCode(),
       referredBy: referredByCode,
+      signupIp,
     },
   });
 
@@ -91,6 +121,7 @@ export async function signupAction(formData: FormData) {
     body: `${user.fullName} just signed up (${user.phone}).`,
     linkUrl: "/admin/users",
   });
+  await checkSignupSpike();
 
   try {
     await sendWelcomeEmail({ to: user.email, toName: user.fullName });

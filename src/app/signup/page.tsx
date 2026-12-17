@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signupAction } from "@/actions/auth";
 import { PasswordField } from "@/components/PasswordField";
+import { HONEYPOT_FIELD } from "@/lib/spam";
 
 export default function SignupPage({
   searchParams,
@@ -20,6 +21,13 @@ export default function SignupPage({
 
       <form action={signupAction} className="space-y-4">
         {searchParams.ref && <input type="hidden" name="ref" value={searchParams.ref} />}
+        {/* Bot trap — hidden from people (and screen readers); bots fill it in. See signupAction. */}
+        <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+          <label>
+            Leave this empty
+            <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" defaultValue="" />
+          </label>
+        </div>
         <div>
           <label className="block text-sm font-medium mb-1">Full name</label>
           <input
