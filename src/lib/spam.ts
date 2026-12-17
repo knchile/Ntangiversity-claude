@@ -180,3 +180,53 @@ export async function checkSignupSpike() {
     console.error("checkSignupSpike failed", err);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Signup blocking (prevention, applied in signupAction before an account is
+// created). Uses the same rules as the cleanup page, so anything the cleanup
+// page would flag can no longer be created in the first place.
+// ---------------------------------------------------------------------------
+
+/**
+ * Hidden "trap" field on the signup form. People never see it; form-filling
+ * bots fill in every field they find. Any value here means a bot.
+ */
+export const HONEYPOT_FIELD = "website";
+
+/** Max accounts one IP address can create per rolling hour. Loose on purpose: offices, campuses and mobile carriers put many real people behind one IP. */
+export const MAX_SIGNUPS_PER_IP_PER_HOUR = 3;
+
+/**
+ * The visitor's IP as reported by the hosting proxy. Takes the first
+ * X-Forwarded-For entry (the original client), falling back to X-Real-IP.
+ * Returns null when neither is present (e.g. local dev) — the per-IP limit
+ * is then skipped rather than lumping every visitor into one bucket.
+ */
+export function clientIpFrom(headers: { get(name: string): string | null }): string | null {
+  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ip = forwarded || headers.get("x-real-ip")?.trim();
+  return ip ? ip.slice(0, 64) : null;
+}
+
+/**
+ * Why a signup with this name/phone should be refused, as a message shown
+ * to the person — or null if it's fine. Messages are deliberately plain and
+ * don't list the spam patterns, so they help a real student fix a typo
+ * without teaching a bot author what to avoid.
+ */
+export function signupContentError(input: { fullName: string; phone: string }): string | null {
+  const reasons = spamReasons(input);
+  if (!reasons.length) return null;
+  if (reasons.every((r) => r === "invalid +260 phone")) {
+    return "Please enter a valid Zambian mobile number, e.g. 0977 123 456 or +260 977 123 456.";
+  }
+  return `Please enter your real full name (up to ${MAX_NAME_LENGTH} characters, no links or emoji).`;
+}
+
+/** True if this IP has already created MAX_SIGNUPS_PER_IP_PER_HOUR accounts in the last hour. */
+export async function signupIpLimitReached(ip: string | null): Promise<boolean> {
+  if (!ip) return false;
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  const recent = await prisma.user.count({ where: { signupIp: ip, createdAt: { gte: oneHourAgo } } });
+  return recent >= MAX_SIGNUPS_PER_IP_PER_HOUR;
+}
