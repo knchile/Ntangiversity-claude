@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { notifyAdmins } from "@/lib/notify";
 import { normalizeZambianMsisdn } from "@/lib/phone";
@@ -14,9 +14,12 @@ export const SPAM_PATTERNS = ["http", "www", "* * *", ".ru", ".php", "$3000", "M
 
 export const MAX_NAME_LENGTH = 60;
 
-// Extended_Pictographic covers emoji (😀, 🚀, ✅…) without catching normal
-// accented letters or punctuation that real Zambian names may contain.
-const EMOJI_RE = /\p{Extended_Pictographic}/u;
+// Emoji blocks (pictographs, symbols, dingbats, arrows/stars). Kept as plain
+// code-point ranges so the exact same set can be matched inside Postgres
+// (EMOJI_PG) — the cleanup page filters in the database, so both sides must
+// agree on what counts as spam.
+const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
+const EMOJI_PG = "[\\U0001F000-\\U0001FAFF\\u2600-\\u27BF\\u2B00-\\u2BFF]";
 
 /**
  * A valid Zambian mobile number, after normalising 0XX / +260 / 260 input
@@ -25,7 +28,7 @@ const EMOJI_RE = /\p{Extended_Pictographic}/u;
  * Anything with letters, too few/many digits or a foreign country code fails.
  */
 export function isValidZambianPhone(phone: string): boolean {
-  if (/[^\d+\s\-()]/.test(phone)) return false;
+  if (/[^0-9+()\s-]/.test(phone)) return false;
   return /^260[79]\d{8}$/.test(normalizeZambianMsisdn(phone));
 }
 
@@ -36,7 +39,8 @@ export function spamReasons(user: { fullName: string; phone: string }): string[]
   for (const pattern of SPAM_PATTERNS) {
     if (lowerName.includes(pattern.toLowerCase())) reasons.push(`name contains "${pattern}"`);
   }
-  if (user.fullName.length > MAX_NAME_LENGTH) reasons.push(`name is ${user.fullName.length} chars`);
+  const nameLength = [...user.fullName].length; // code points, same as Postgres char_length
+  if (nameLength > MAX_NAME_LENGTH) reasons.push(`name is ${nameLength} chars`);
   if (EMOJI_RE.test(user.fullName)) reasons.push("name contains emoji");
   if (!isValidZambianPhone(user.phone)) reasons.push("invalid +260 phone");
   return reasons;
@@ -51,49 +55,80 @@ export type SpamCandidate = {
   reasons: string[];
 };
 
-/**
- * Every account that looks like spam AND has no real activity. Accounts are
- * excluded (never offered for deletion) if they have any payment (any
- * status), any enrolment or lesson progress, a certificate, a subscription, any courses
- * taught, or are admins/instructors.
- */
-export async function findSpamCandidates(db: PrismaClient | Prisma.TransactionClient, onlyIds?: string[]) {
-  const users = await db.user.findMany({
-    where: {
-      role: "student",
-      ...(onlyIds ? { id: { in: onlyIds } } : {}),
-      payments: { none: {} },
-      // LessonProgress rows can only exist under an Enrollment, so "no
-      // enrolments" also guarantees "no lesson progress".
-      enrollments: { none: {} },
-      certificates: { none: {} },
-      subscription: { is: null },
-      coursesTaught: { none: {} },
-    },
-    select: {
-      id: true,
-      fullName: true,
-      email: true,
-      phone: true,
-      createdAt: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
+type Db = PrismaClient | Prisma.TransactionClient;
 
-  const candidates: SpamCandidate[] = [];
-  for (const u of users) {
-    const reasons = spamReasons(u);
-    if (reasons.length) {
-      candidates.push({ id: u.id, fullName: u.fullName, email: u.email, phone: u.phone, createdAt: u.createdAt, reasons });
-    }
-  }
-  return candidates;
+const LIKE_PATTERNS = SPAM_PATTERNS.map((p) => `%${p}%`);
+
+/**
+ * The spam rules as SQL, mirroring spamReasons() exactly, plus the safety
+ * exclusions: only students, and never anyone with a payment (any status),
+ * an enrolment (lesson progress only exists under one), a certificate, a
+ * subscription or a course they teach. Done in the database so the cleanup
+ * page never loads the whole user table into memory — the first version
+ * did, and ran out of memory in production.
+ */
+function spamCandidateWhere(onlyIds?: string[]) {
+  return Prisma.sql`
+    u."role" = 'student'
+    ${onlyIds ? Prisma.sql`AND u."id" = ANY(${onlyIds})` : Prisma.empty}
+    AND (
+      u."fullName" ILIKE ANY(${LIKE_PATTERNS})
+      OR char_length(u."fullName") > ${MAX_NAME_LENGTH}
+      OR u."fullName" ~ ${EMOJI_PG}
+      OR u."phone" !~ ${"^[0-9+()[:space:]-]+$"}
+      OR regexp_replace(u."phone", ${"[^0-9]"}, '', 'g') !~ ${"^(260|0)[79][0-9]{8}$"}
+    )
+    AND NOT EXISTS (SELECT 1 FROM "Payment" p WHERE p."userId" = u."id")
+    AND NOT EXISTS (SELECT 1 FROM "Enrollment" e WHERE e."studentId" = u."id")
+    AND NOT EXISTS (SELECT 1 FROM "Certificate" c WHERE c."studentId" = u."id")
+    AND NOT EXISTS (SELECT 1 FROM "Subscription" s WHERE s."userId" = u."id")
+    AND NOT EXISTS (SELECT 1 FROM "Course" co WHERE co."instructorId" = u."id")
+  `;
 }
 
-/** Prisma filter for notifications whose body contains any spam pattern. */
-export const spamNotificationWhere: Prisma.NotificationLogWhereInput = {
-  OR: SPAM_PATTERNS.map((p) => ({ body: { contains: p, mode: "insensitive" as const } })),
-};
+/** How many accounts are currently flagged (cheap: a single COUNT in the database). */
+export async function countSpamCandidates(db: Db): Promise<number> {
+  const rows = await db.$queryRaw<{ n: number }[]>`
+    SELECT count(*)::int AS n FROM "User" u WHERE ${spamCandidateWhere()}`;
+  return rows[0]?.n ?? 0;
+}
+
+/** Up to `limit` flagged accounts, newest first — or, with onlyIds, which of those ids are still flagged. */
+export async function findSpamCandidates(db: Db, opts: { limit: number; onlyIds?: string[] }) {
+  const rows = await db.$queryRaw<Omit<SpamCandidate, "reasons">[]>`
+    SELECT u."id", u."fullName", u."email", u."phone", u."createdAt"
+    FROM "User" u
+    WHERE ${spamCandidateWhere(opts.onlyIds)}
+    ORDER BY u."createdAt" DESC
+    LIMIT ${opts.limit}`;
+  return rows.map((u) => ({ ...u, reasons: spamReasons(u) }));
+}
+
+/** Notifications whose message contains any spam pattern. */
+export async function countSpamNotifications(db: Db): Promise<number> {
+  const rows = await db.$queryRaw<{ n: number }[]>`
+    SELECT count(*)::int AS n FROM "NotificationLog" WHERE "body" ILIKE ANY(${LIKE_PATTERNS})`;
+  return rows[0]?.n ?? 0;
+}
+
+/**
+ * Deletes spam notifications in batches until none are left or the time
+ * budget runs out (so a huge backlog can't time out the request). Returns
+ * how many were deleted and whether any remain.
+ */
+export async function deleteSpamNotifications(db: Db, budgetMs = 40_000) {
+  const started = Date.now();
+  let deleted = 0;
+  for (;;) {
+    const n = await db.$executeRaw`
+      DELETE FROM "NotificationLog" WHERE "id" IN (
+        SELECT "id" FROM "NotificationLog" WHERE "body" ILIKE ANY(${LIKE_PATTERNS}) LIMIT 5000
+      )`;
+    deleted += n;
+    if (n === 0) return { deleted, more: false };
+    if (Date.now() - started > budgetMs) return { deleted, more: true };
+  }
+}
 
 /**
  * Deletes users and everything attached to them, in FK-safe order. Used by
